@@ -13,6 +13,13 @@ const GUIDES = [
       "Let Claude Code, Codex or a script open sessions, send prompts and read the screen — in terminals you can watch. Setup, MCP, REST and safety rules.",
     badge: "New in v1.9",
   },
+  {
+    href: "/docs/how-it-runs",
+    title: "How a team of agents runs",
+    description:
+      "An example setup: a chief session, a lead per domain and their work sessions. The shared folder, how a lead starts, and how lead guides stay current.",
+    badge: "Example setup",
+  },
 ]
 
 export default function DocsPage() {

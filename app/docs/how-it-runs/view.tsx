@@ -2,7 +2,7 @@
 
 // 「How a team of agents runs」 화면 — 언어 전환(영어 · 한국어), 그림 점 → 아래 설명 열기, 메모 · 복사.
 // 메모는 방문자 브라우저(localStorage)에만 남는다 — 서버로 안 보낸다. 저장소가 막혀도(시크릿 창) 화면은 그대로 돈다.
-// 메모 · 복사는 피드백 버튼이 켜진 브라우저(관리자)에만 보인다 — 사람 지시 2026-11-30. 판정은 FeedbackGate 와 같은 관문(lib/use-feedback-unlocked).
+// 메모 · 복사 · 드래그 피드백(drag-feedback.tsx)은 피드백 버튼이 켜진 브라우저(관리자)에만 보인다 — 사람 지시 2026-11-30. 판정은 FeedbackGate 와 같은 관문(lib/use-feedback-unlocked).
 import Link from "next/link"
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -13,9 +13,11 @@ import { COPY_IGNORE_ATTR, sectionToMarkdown } from "../ai-control-api/copy-butt
 import { DocsMobileToc, DocsSidebar } from "../ai-control-api/docs-sidebar"
 import { CONTENT, LANGS, type Content, type Lang, type Point, type Table as TableData } from "./content"
 import { GuideLoopDiagram, LeadStartDiagram, WhoDoesWhatDiagram } from "./diagrams"
+import { DragFeedback, FEEDBACK_ROOT_ATTR, FeedbackList, feedbackMarkdown, type FeedbackItem } from "./drag-feedback"
 
 const LANG_KEY = "how-it-runs:lang"
 const MEMO_KEY = "how-it-runs:memos"
+const FEEDBACK_KEY = "how-it-runs:feedback"
 const COPIED_MS = 1600
 const POINT_PREFIX = "p-"
 const LANG_NAMES: Record<Lang, string> = { en: "EN", ko: "한국어" }
@@ -305,6 +307,7 @@ export function HowItRunsView() {
   const [lang, setLang] = useState<Lang>("en")
   const [active, setActive] = useState<string | null>(null)
   const [memos, setMemos] = useState<Memos>({})
+  const [feedback, setFeedback] = useState<FeedbackItem[]>([])
   const t = CONTENT[lang]
 
   // 처음 한 번 — ?lang=ko · 저장한 언어 · 브라우저 언어 순, 주소의 #p-<점> 이면 그 설명을 연다
@@ -316,6 +319,13 @@ export function HowItRunsView() {
     if (fromUrl && pick === fromUrl) writeStore(LANG_KEY, pick) // 주소로 고른 언어도 다음 방문에 남긴다
     try {
       setMemos(JSON.parse(readStore(MEMO_KEY) ?? "{}") as Memos)
+    } catch {
+      /* 깨진 저장값은 버린다 */
+    }
+    try {
+      const saved = JSON.parse(readStore(FEEDBACK_KEY) ?? "[]")
+      // 모양이 깨진 항목(quote · note 가 문자열이 아님)은 버린다 — 그대로 두면 .slice 에서 페이지가 죽는다(CLI 팀장 리뷰)
+      if (Array.isArray(saved)) setFeedback(saved.filter((x): x is FeedbackItem => typeof x?.quote === "string" && typeof x?.note === "string" && typeof x?.id === "string"))
     } catch {
       /* 깨진 저장값은 버린다 */
     }
@@ -340,6 +350,15 @@ export function HowItRunsView() {
     })
   }, [])
   const admin = useFeedbackUnlocked()
+  const saveFeedback = useCallback((update: (prev: FeedbackItem[]) => FeedbackItem[]) => {
+    setFeedback((prev) => {
+      const next = update(prev)
+      writeStore(FEEDBACK_KEY, JSON.stringify(next))
+      return next
+    })
+  }, [])
+  const addFeedback = useCallback((item: FeedbackItem) => saveFeedback((prev) => [...prev, item]), [saveFeedback])
+  const removeFeedback = useCallback((id: string) => saveFeedback((prev) => prev.filter((it) => it.id !== id)), [saveFeedback])
   const api: MemoApi = { memos, setMemo, admin }
 
   // 그림을 누르면 — 그 설명을 열고 아래로 굴린다. 같은 점을 다시 누르면 닫는다(설명 머리를 눌렀을 때만)
@@ -361,8 +380,17 @@ export function HowItRunsView() {
     return map
   }, [t])
   const memoEntries = Object.entries(memos).filter(([, v]) => v.trim())
+  // 메모와 드래그 피드백을 한 번에 — 에이전트 대화에 그대로 붙여 넣는 꼴
+  const noteCount = memoEntries.length + feedback.length
   const allMemos = () =>
-    [`# ${t.title} — ${t.ui.memo}`, window.location.href.split("#")[0], ...memoEntries.map(([k, v]) => `## ${labels[k] ?? k}\n${v.trim()}`)].join("\n\n")
+    [
+      `# ${t.title} — ${t.ui.memo}`,
+      window.location.href.split("#")[0],
+      ...memoEntries.map(([k, v]) => `## ${labels[k] ?? k}\n${v.trim()}`),
+      feedbackMarkdown(feedback, t.ui),
+    ]
+      .filter(Boolean)
+      .join("\n\n")
   const [allCopied, copyAll] = useCopied()
 
   return (
@@ -370,7 +398,7 @@ export function HowItRunsView() {
       <div className="w-full max-w-[1060px] mx-auto px-4 md:px-8 pb-20 grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
         <DocsSidebar groups={t.nav} />
 
-        <article className="min-w-0 flex flex-col gap-12" lang={lang}>
+        <article className="min-w-0 flex flex-col gap-12" lang={lang} {...{ [FEEDBACK_ROOT_ATTR]: "" }}>
           <header className="pt-8 pb-8 border-b border-[rgba(55,50,47,0.12)] flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <Link href="/docs" className="text-[#605A57] hover:text-[#37322F] text-sm font-sans w-fit">
@@ -394,19 +422,27 @@ export function HowItRunsView() {
                 <button
                   type="button"
                   onClick={() => copyAll(allMemos())}
-                  disabled={!memoEntries.length}
-                  title={memoEntries.length ? t.ui.memoNote : t.ui.noMemos}
+                  disabled={!noteCount}
+                  title={noteCount ? t.ui.memoNote : t.ui.noMemos}
                   className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {allCopied ? t.ui.copied : t.ui.copyAll(memoEntries.length)}
+                  {allCopied ? t.ui.copied : t.ui.copyAll(noteCount)}
                 </button>
                 ) : null}
               </div>
             </div>
             <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">{t.title}</h1>
             <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">{t.lead}</p>
-            {admin ? <p className="text-[#605A57] text-sm font-sans">{t.ui.memoNote}</p> : null}
+            {admin ? (
+              <>
+                <p className="text-[#605A57] text-sm font-sans">
+                  {t.ui.memoNote} {t.ui.dragHint}
+                </p>
+                <FeedbackList items={feedback} ui={t.ui} onRemove={removeFeedback} />
+                <DragFeedback ui={t.ui} onAdd={addFeedback} />
+              </>
+            ) : null}
             <DocsMobileToc groups={t.nav} />
           </header>
 

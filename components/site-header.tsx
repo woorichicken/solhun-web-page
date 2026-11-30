@@ -26,6 +26,7 @@ const NAV_MENUS = {
       { href: "/docs", label: "Docs" },
       { href: API_DOCS_HREF, label: "AI Control API" },
       { href: "/docs/how-it-runs", label: "How agents run" },
+      { href: "/docs/plugins", label: "Plugins" },
       { href: "/gallery", label: "Gallery" },
       { href: "/changelog", label: "Changelog" },
     ],
@@ -288,7 +289,7 @@ export function SiteHeader() {
                 </svg>
               </button>
 
-              {/* 확장된 하위 메뉴 — 항목 5개(Resources: 한 줄 40px + 간격)가 다 보이도록 max-h-72. max-h-60 은 5개에 16px 여유뿐, max-h-40 이면 네 번째가 잘린다 */}
+              {/* 확장된 하위 메뉴 — 항목 6개(Resources: 한 줄 40px + 간격 4px + 위아래 4px = 268px)가 다 보이도록 max-h-72(288px). max-h-60 은 6개에서 잘리고, max-h-40 이면 네 번째가 잘린다 */}
               <div
                 className={`overflow-hidden transition-all duration-200 ${mobileExpandedMenu === menuKey ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'}`}
               >

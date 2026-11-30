@@ -324,7 +324,8 @@ export function HowItRunsView() {
     }
     try {
       const saved = JSON.parse(readStore(FEEDBACK_KEY) ?? "[]")
-      if (Array.isArray(saved)) setFeedback(saved as FeedbackItem[])
+      // 모양이 깨진 항목(quote · note 가 문자열이 아님)은 버린다 — 그대로 두면 .slice 에서 페이지가 죽는다(CLI 팀장 리뷰)
+      if (Array.isArray(saved)) setFeedback(saved.filter((x): x is FeedbackItem => typeof x?.quote === "string" && typeof x?.note === "string" && typeof x?.id === "string"))
     } catch {
       /* 깨진 저장값은 버린다 */
     }

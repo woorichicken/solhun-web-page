@@ -1,0 +1,447 @@
+"use client"
+
+// 「Writing a plugin」 화면 — 언어 전환(영어 · 한국어), 그림 점 → 아래 설명 열기, 메모 · 복사. how-it-runs/view.tsx 와 같은 구조(작은 조각은 복사 — 공용 모듈화는 사람 컨펌 뒤).
+// 메모는 방문자 브라우저(localStorage)에만 남는다 — 서버로 안 보낸다. 저장소가 막혀도(시크릿 창) 화면은 그대로 돈다.
+// 메모 · 복사는 피드백 버튼이 켜진 브라우저(관리자)에만 보인다 — 사람 지시 2026-11-30. 판정은 FeedbackGate 와 같은 관문(lib/use-feedback-unlocked).
+import Link from "next/link"
+import type React from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Check, Copy, NotebookPen } from "lucide-react"
+import { PageWrapper } from "../../../components/page-wrapper"
+import { useFeedbackUnlocked } from "@/lib/use-feedback-unlocked"
+import { COPY_IGNORE_ATTR, sectionToMarkdown } from "../ai-control-api/copy-buttons"
+import { DocsMobileToc, DocsSidebar } from "../ai-control-api/docs-sidebar"
+import { CONTENT, LANGS, type Block, type Content, type Lang, type Point, type SectionContent, type Table as TableData } from "./content"
+import { PluginPartsDiagram } from "./diagram"
+
+const LANG_KEY = "plugins:lang"
+const MEMO_KEY = "plugins:memos"
+const COPIED_MS = 1600
+const POINT_PREFIX = "p-"
+const LANG_NAMES: Record<Lang, string> = { en: "EN", ko: "한국어" }
+
+// ───────── 저장소 — 실패해도 조용히(시크릿 창 · 막힌 저장소) ─────────
+
+function readStore(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStore(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    /* 저장 못 해도 화면은 그대로 */
+  }
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    // 클립보드 권한이 없는 곳 — 숨긴 입력칸으로 한 번 더
+    try {
+      const area = document.createElement("textarea")
+      area.value = text
+      area.style.position = "fixed"
+      area.style.opacity = "0"
+      document.body.appendChild(area)
+      area.select()
+      const ok = document.execCommand("copy")
+      area.remove()
+      return ok
+    } catch {
+      return false
+    }
+  }
+}
+
+function useCopied(): [boolean, (text: string) => Promise<void>] {
+  const [copied, setCopied] = useState(false)
+  const run = useCallback(async (text: string) => {
+    if (await copyText(text)) {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), COPIED_MS)
+    }
+  }, [])
+  return [copied, run]
+}
+
+// ───────── 작은 조각 ─────────
+
+const SMALL_BUTTON =
+  "shrink-0 inline-flex items-center gap-1.5 rounded-md border border-[rgba(55,50,47,0.15)] bg-white px-2 py-1 text-xs font-medium font-sans text-[#605A57] hover:text-[#37322F] hover:border-[rgba(55,50,47,0.3)] transition-colors"
+
+function Code({ children }: { children: React.ReactNode }) {
+  return <code className="px-1.5 py-0.5 rounded bg-[#F0EEEC] text-[#37322F] text-[0.9em] font-mono">{children}</code>
+}
+
+/** `코드` → 코드 모양, **굵게**, [글](href:/경로) → 사이트 안 링크 */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(href:\/[^)]*\))/g)
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith("`") && part.endsWith("`")) return <Code key={i}>{part.slice(1, -1)}</Code>
+        if (part.startsWith("**") && part.endsWith("**")) return <strong key={i} className="font-semibold text-[#37322F]">{part.slice(2, -2)}</strong>
+        const link = part.match(/^\[([^\]]+)\]\(href:(\/[^)]*)\)$/)
+        if (link) {
+          return (
+            <Link key={i} href={link[2]} className="underline underline-offset-2 text-[#37322F]">
+              {link[1]}
+            </Link>
+          )
+        }
+        return <span key={i}>{part}</span>
+      })}
+    </>
+  )
+}
+
+function P({ text }: { text: string }) {
+  return (
+    <p className="text-[#605A57] text-base leading-7 font-sans">
+      <Rich text={text} />
+    </p>
+  )
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+      {items.map((item) => (
+        <li key={item}>
+          <Rich text={item} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function CodeBlock({ code, caption }: { code: string; caption?: string }) {
+  return (
+    <div className="w-full flex flex-col gap-1">
+      {caption ? <span className="text-[#605A57] text-xs font-mono">{caption}</span> : null}
+      <pre className="w-full max-w-full overflow-x-auto rounded-lg bg-[#1C1B1F] text-[#E7E5E4] text-[13px] leading-6 p-4 font-mono">
+        <code>{code}</code>
+      </pre>
+    </div>
+  )
+}
+
+function Table({ data }: { data: TableData }) {
+  return (
+    <div className="w-full overflow-x-auto rounded-lg border border-[rgba(55,50,47,0.12)]">
+      <table className={`w-full text-sm font-sans ${data.head.length >= 3 ? "min-w-[600px]" : "min-w-[420px]"}`}>
+        <thead className="bg-[#F5F5F4] text-left text-[#37322F]">
+          <tr>
+            {data.head.map((cell, i) => (
+              <th key={i} className="px-4 py-2.5 font-semibold">
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="text-[#605A57]">
+          {data.rows.map((row, rowIndex) => (
+            <tr key={rowIndex} className="border-t border-[rgba(55,50,47,0.08)] align-top">
+              {row.map((cell, cellIndex) => (
+                <td key={cellIndex} className="px-4 py-2.5 leading-6">
+                  <Rich text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// ───────── 메모 ─────────
+
+type Memos = Record<string, string>
+type MemoApi = { memos: Memos; setMemo: (key: string, text: string) => void; admin: boolean }
+
+function MemoBox({ memoKey, api, ui }: { memoKey: string; api: MemoApi; ui: Content["ui"] }) {
+  return (
+    <textarea
+      {...{ [COPY_IGNORE_ATTR]: "" }}
+      value={api.memos[memoKey] ?? ""}
+      onChange={(e) => api.setMemo(memoKey, e.target.value)}
+      placeholder={ui.memoPlaceholder}
+      rows={3}
+      className="w-full rounded-md border border-[rgba(55,50,47,0.2)] bg-[#FFFDF7] px-3 py-2 text-sm font-sans text-[#37322F] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#37322F]"
+    />
+  )
+}
+
+function MemoToggle({ open, has, onClick, ui }: { open: boolean; has: boolean; onClick: () => void; ui: Content["ui"] }) {
+  return (
+    <button type="button" {...{ [COPY_IGNORE_ATTR]: "" }} onClick={onClick} aria-expanded={open} className={SMALL_BUTTON}>
+      <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+      {ui.memo}
+      {has ? <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" aria-hidden="true" /> : null}
+    </button>
+  )
+}
+
+function CopyButton({ getText, ui }: { getText: () => string; ui: Content["ui"] }) {
+  const [copied, copy] = useCopied()
+  return (
+    <button type="button" {...{ [COPY_IGNORE_ATTR]: "" }} onClick={() => copy(getText())} className={SMALL_BUTTON}>
+      {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+      {copied ? ui.copied : ui.copy}
+    </button>
+  )
+}
+
+/** 절 — 제목 옆에 메모 · 복사(절을 마크다운으로 + 메모) */
+function Section({ id, title, ui, api, children }: { id: string; title: string; ui: Content["ui"]; api: MemoApi; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null)
+  const memoKey = `sec:${id}`
+  const memo = api.memos[memoKey] ?? ""
+  const [open, setOpen] = useState(false)
+  const getText = () => {
+    const body = ref.current ? sectionToMarkdown(ref.current) : `## ${title}`
+    return memo.trim() ? `${body}\n\n> ${ui.memo}: ${memo.trim().replace(/\n/g, "\n> ")}` : body
+  }
+  return (
+    <section ref={ref} id={id} aria-labelledby={`${id}-heading`} data-copy-root="" className="flex flex-col gap-4 scroll-mt-24">
+      <div className="flex items-start justify-between gap-3">
+        <h2 id={`${id}-heading`} className="text-[#37322F] text-2xl sm:text-3xl font-semibold font-sans tracking-tight">
+          {title}
+        </h2>
+        {api.admin ? (
+          <div className="flex gap-2 mt-1 sm:mt-1.5" {...{ [COPY_IGNORE_ATTR]: "" }}>
+            <MemoToggle open={open || Boolean(memo)} has={Boolean(memo.trim())} onClick={() => setOpen((v) => !v)} ui={ui} />
+            <CopyButton getText={getText} ui={ui} />
+          </div>
+        ) : null}
+      </div>
+      {api.admin && (open || memo) ? (
+        <div {...{ [COPY_IGNORE_ATTR]: "" }}>
+          <MemoBox memoKey={memoKey} api={api} ui={ui} />
+        </div>
+      ) : null}
+      {children}
+    </section>
+  )
+}
+
+// ───────── 그림 아래 설명 ─────────
+
+function PointCard({ point, open, onToggle, ui, api }: { point: Point; open: boolean; onToggle: () => void; ui: Content["ui"]; api: MemoApi }) {
+  const memoKey = `pt:${point.id}`
+  const memo = api.memos[memoKey] ?? ""
+  const getText = () => {
+    const body = `### ${point.label}\n\n${point.body.join("\n\n")}`
+    return memo.trim() ? `${body}\n\n> ${ui.memo}: ${memo.trim().replace(/\n/g, "\n> ")}` : body
+  }
+  return (
+    <li
+      id={`${POINT_PREFIX}${point.id}`}
+      className={`scroll-mt-28 rounded-lg border transition-colors ${open ? "border-[#37322F] bg-[#FBFAF9]" : "border-[rgba(55,50,47,0.12)] bg-white"}`}
+    >
+      <button
+        type="button"
+        {...{ [COPY_IGNORE_ATTR]: "" }}
+        onClick={onToggle}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+      >
+        <span className="text-[#37322F] text-base font-semibold font-sans">
+          {point.label}
+          {api.admin && memo.trim() ? <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-[#C2410C] align-middle" aria-hidden="true" /> : null}
+        </span>
+        <span className="text-[#605A57] text-sm" aria-hidden="true">
+          {open ? "−" : "+"}
+        </span>
+      </button>
+      {open ? (
+        <div className="px-4 pb-4 flex flex-col gap-3">
+          {point.body.map((para) => (
+            <P key={para} text={para} />
+          ))}
+          {api.admin ? (
+            <>
+              <MemoBox memoKey={memoKey} api={api} ui={ui} />
+              <div className="flex gap-2 justify-end">
+                <CopyButton getText={getText} ui={ui} />
+              </div>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+function Points({ points, active, onToggle, ui, api }: { points: Point[]; active: string | null; onToggle: (id: string) => void; ui: Content["ui"]; api: MemoApi }) {
+  return (
+    <ul className="w-full flex flex-col gap-2">
+      {points.map((point) => (
+        <PointCard key={point.id} point={point} open={active === point.id} onToggle={() => onToggle(point.id)} ui={ui} api={api} />
+      ))}
+    </ul>
+  )
+}
+
+function Hint({ text }: { text: string }) {
+  return <p className="text-[#605A57] text-sm font-sans text-center">👆 {text}</p>
+}
+
+// ───────── 화면 ─────────
+
+function BlockView({ block, t, active, onSelect, onToggle, api }: {
+  block: Block
+  t: Content
+  active: string | null
+  onSelect: (id: string) => void
+  onToggle: (id: string) => void
+  api: MemoApi
+}) {
+  switch (block.kind) {
+    case "p":
+      return <P text={block.text} />
+    case "bullets":
+      return <Bullets items={block.items} />
+    case "table":
+      return <Table data={block.data} />
+    case "code":
+      return <CodeBlock code={block.code} caption={block.caption} />
+    case "diagram":
+      return (
+        <>
+          <Hint text={t.ui.hint} />
+          <PluginPartsDiagram t={t.diagram} active={active} onSelect={onSelect} />
+          <Points points={t.diagram.points} active={active} onToggle={onToggle} ui={t.ui} api={api} />
+        </>
+      )
+  }
+}
+
+export function PluginsView() {
+  const [lang, setLang] = useState<Lang>("en")
+  const [active, setActive] = useState<string | null>(null)
+  const [memos, setMemos] = useState<Memos>({})
+  const t = CONTENT[lang]
+
+  // 처음 한 번 — ?lang=ko · 저장한 언어 · 브라우저 언어 순, 주소의 #p-<점> 이면 그 설명을 연다
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("lang")
+    const saved = readStore(LANG_KEY)
+    const pick = [fromUrl, saved, navigator.language?.startsWith("ko") ? "ko" : null].find((v): v is Lang => LANGS.includes(v as Lang))
+    if (pick) setLang(pick)
+    if (fromUrl && pick === fromUrl) writeStore(LANG_KEY, pick)
+    try {
+      setMemos(JSON.parse(readStore(MEMO_KEY) ?? "{}") as Memos)
+    } catch {
+      /* 깨진 저장값은 버린다 */
+    }
+    if (window.location.hash.startsWith(`#${POINT_PREFIX}`)) setActive(window.location.hash.slice(1 + POINT_PREFIX.length))
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+
+  const changeLang = (next: Lang) => {
+    setLang(next)
+    writeStore(LANG_KEY, next)
+  }
+
+  const setMemo = useCallback((key: string, text: string) => {
+    setMemos((prev) => {
+      const next = { ...prev, [key]: text }
+      if (!text.trim()) delete next[key]
+      writeStore(MEMO_KEY, JSON.stringify(next))
+      return next
+    })
+  }, [])
+  const admin = useFeedbackUnlocked()
+  const api: MemoApi = { memos, setMemo, admin }
+
+  const select = useCallback((id: string) => {
+    setActive(id)
+    window.history.replaceState(null, "", `#${POINT_PREFIX}${id}`)
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    window.requestAnimationFrame(() =>
+      document.getElementById(`${POINT_PREFIX}${id}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }),
+    )
+  }, [])
+  const toggle = useCallback((id: string) => setActive((cur) => (cur === id ? null : id)), [])
+
+  // 메모 모두 복사 — 지금 언어의 제목으로 묶는다
+  const labels = useMemo(() => {
+    const map: Record<string, string> = {}
+    for (const section of t.sections) map[`sec:${section.id}`] = section.title
+    for (const p of t.diagram.points) map[`pt:${p.id}`] = p.label
+    return map
+  }, [t])
+  const memoEntries = Object.entries(memos).filter(([, v]) => v.trim())
+  const allMemos = () =>
+    [`# ${t.title} — ${t.ui.memo}`, window.location.href.split("#")[0], ...memoEntries.map(([k, v]) => `## ${labels[k] ?? k}\n${v.trim()}`)].join("\n\n")
+  const [allCopied, copyAll] = useCopied()
+
+  return (
+    <PageWrapper>
+      <div className="w-full max-w-[1060px] mx-auto px-4 md:px-8 pb-20 grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+        <DocsSidebar groups={t.nav} />
+
+        <article className="min-w-0 flex flex-col gap-12" lang={lang}>
+          <header className="pt-8 pb-8 border-b border-[rgba(55,50,47,0.12)] flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <Link href="/docs" className="text-[#605A57] hover:text-[#37322F] text-sm font-sans w-fit">
+                {t.ui.back}
+              </Link>
+              <div className="flex items-center gap-2">
+                <div role="group" aria-label="Language" className="inline-flex rounded-md border border-[rgba(55,50,47,0.15)] bg-white p-0.5">
+                  {LANGS.map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => changeLang(l)}
+                      aria-pressed={lang === l}
+                      className={`px-2.5 py-1 rounded text-xs font-medium font-sans ${lang === l ? "bg-[#37322F] text-white" : "text-[#605A57] hover:text-[#37322F]"}`}
+                    >
+                      {LANG_NAMES[l]}
+                    </button>
+                  ))}
+                </div>
+                {admin ? (
+                  <button
+                    type="button"
+                    onClick={() => copyAll(allMemos())}
+                    disabled={!memoEntries.length}
+                    title={memoEntries.length ? t.ui.memoNote : t.ui.noMemos}
+                    className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
+                  >
+                    {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {allCopied ? t.ui.copied : t.ui.copyAll(memoEntries.length)}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+            <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">{t.title}</h1>
+            <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">{t.lead}</p>
+            {admin ? <p className="text-[#605A57] text-sm font-sans">{t.ui.memoNote}</p> : null}
+            <DocsMobileToc groups={t.nav} />
+          </header>
+
+          {t.sections.map((section: SectionContent) => (
+            <Section key={section.id} id={section.id} title={section.title} ui={t.ui} api={api}>
+              {section.blocks.map((block, i) => (
+                <BlockView key={i} block={block} t={t} active={active} onSelect={select} onToggle={toggle} api={api} />
+              ))}
+            </Section>
+          ))}
+        </article>
+      </div>
+    </PageWrapper>
+  )
+}

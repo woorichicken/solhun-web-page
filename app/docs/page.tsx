@@ -20,6 +20,13 @@ const GUIDES = [
       "An example setup: a chief session, a lead per domain and their work sessions. The shared folder, how a lead starts, and how lead guides stay current.",
     badge: "Example setup",
   },
+  {
+    href: "/docs/plugins",
+    title: "Writing a plugin",
+    description:
+      "Add a panel or an @ menu group with a folder: the manifest, the server's JSON lines, the sandboxed panel, installing from a folder or GitHub, and a minimal example.",
+    badge: "New in v1.40",
+  },
 ]
 
 export default function DocsPage() {

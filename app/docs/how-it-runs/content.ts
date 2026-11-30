@@ -23,6 +23,13 @@ export type Content = {
     close: string
     planned: string
     memoNote: string
+    feedback: string
+    feedbackPlaceholder: string
+    save: string
+    cancel: string
+    remove: string
+    feedbackList: (n: number) => string
+    dragHint: string
   }
   title: string
   lead: string
@@ -143,6 +150,13 @@ export const CONTENT: Record<Lang, Content> = {
       close: "Close",
       planned: "Planned",
       memoNote: "Memos stay in this browser. Copy them to paste into a chat with your agent.",
+      feedback: "Feedback",
+      feedbackPlaceholder: "What should change here?",
+      save: "Save",
+      cancel: "Cancel",
+      remove: "Delete",
+      feedbackList: (n) => `Feedback on selected text (${n})`,
+      dragHint: "Drag over any text to leave feedback on it.",
     },
     title: "How a team of agents runs",
     lead:
@@ -385,6 +399,13 @@ export const CONTENT: Record<Lang, Content> = {
       close: "닫기",
       planned: "예정",
       memoNote: "메모는 이 브라우저에만 남습니다. 복사해서 에이전트와의 대화에 붙여 넣으세요.",
+      feedback: "피드백",
+      feedbackPlaceholder: "여기서 무엇을 바꾸면 좋을까요?",
+      save: "저장",
+      cancel: "취소",
+      remove: "지우기",
+      feedbackList: (n) => `드래그한 글에 남긴 피드백 (${n})`,
+      dragHint: "글을 드래그하면 그 부분에 피드백을 남길 수 있습니다.",
     },
     title: "에이전트 팀은 이렇게 돈다",
     lead:

@@ -198,8 +198,8 @@ export const CONTENT: Record<Lang, Content> = {
       title: "How a lead starts",
       bullets: [
         "A launcher script opens the lead session. Its first prompt lists file paths only; the lead opens and reads each file itself, so the prompt stays short and the files stay the single source.",
-        "Order matters: the role card (rules every lead follows), the batch's common rules, the project page (what the person wants), the brief for this batch, then the lead's own guide.",
-        "A lead that has been running for days was not opened by the launcher. When its guide changes, the chief sends it one line with the path, after the person confirms.",
+        "Order matters: the role card (rules every lead follows), the batch's common rules, the project page (what the person wants), the brief for this batch, then (planned) the lead's own guide.",
+        "A lead that has been running for days was not opened by the launcher. Once guides are live, the chief will send it one line with the path when its guide changes, after the person confirms.",
       ],
     },
     guides: {
@@ -261,7 +261,7 @@ export const CONTENT: Record<Lang, Content> = {
       title: "Build your own",
       bullets: [
         "Turn on the [AI Control API](api:enable) and install the [climanager-session skill](api:skill).",
-        "Start with one folder, one role card and one project page. Add leads when one session cannot hold the work.",
+        "The scripts named here are personal and not shipped — write your own. Start with one folder, one role card and one project page; add leads when one session cannot hold the work.",
         "Use [session folders](api:session-folders) to keep a lead's work sessions together, and [Autocron](api:autocron) only after a flow has been run by hand and found good.",
       ],
     },
@@ -293,8 +293,8 @@ export const CONTENT: Record<Lang, Content> = {
           "It answers its workers from the brief and the role card's permission table, and passes up only what it cannot decide.",
         ] },
         { id: "lead-work", label: "Lead → Work sessions", body: [
-          "Work sessions open in the lead's session folder in the sidebar, so a lead's work stays together.",
-          "Each lead has a limit on sessions running at once (two by default) and a batch has an overall cap (nine). A work session reports to its lead, not to you.",
+          "Work sessions appear under their lead in the sidebar Tree and in Related; once a lead opens a fifth, they are grouped into one session folder.",
+          "Two work sessions at once per lead, six work sessions per batch — and the launcher stops at nine sessions counting the leads. A work session reports to its lead, not to you.",
         ] },
         { id: "report", label: "Report cards ↑", body: [
           "A finished work session writes one card in the batch's `reports/` folder: a status line, what needs a decision, what stopped, and process notes.",
@@ -303,7 +303,7 @@ export const CONTENT: Record<Lang, Content> = {
       ],
     },
     start: {
-      title: "The launcher's first prompt lists five file paths; the lead session opens and reads each file",
+      title: "The launcher's first prompt lists four file paths (a fifth is planned); the lead session opens and reads each file",
       caption: "The prompt carries paths, not contents. Step ⑤ is planned: it is added only when that lead has a guide.",
       launcher: "Launcher",
       firstPrompt: "first prompt — paths only",
@@ -334,7 +334,7 @@ export const CONTENT: Record<Lang, Content> = {
           "What to do in this batch and what done looks like. Long instructions are always a file, never a long chat message.",
         ] },
         { id: "guide", label: "⑤ Lead guide (planned)", body: [
-          "`flows/팀장/<lead>.md` — this lead's own flows. Added to the prompt only when a guide exists; the launcher takes `--guide <lead>`.",
+          "`flows/팀장/<lead>.md` — this lead's own flows. Planned: added to the prompt only when a guide exists; the launcher will take `--guide <lead>`.",
         ] },
         { id: "lead-session", label: "Lead session", body: [
           "Reads the files in that order and starts. After its context is compacted it rereads the guide — compaction keeps a summary, not the file.",
@@ -440,8 +440,8 @@ export const CONTENT: Record<Lang, Content> = {
       title: "팀장이 열릴 때",
       bullets: [
         "런처 스크립트가 팀장 세션을 엽니다. 첫 프롬프트에는 파일 경로만 들어가고, 팀장이 파일을 하나씩 열어 읽습니다 — 프롬프트는 짧게, 원본은 파일 하나로 남습니다.",
-        "순서가 있습니다: 역할 카드(모든 팀장의 규칙) → 배치 공용 규칙 → 프로젝트 장(사람이 원하는 것) → 이번 지시문 → 그 팀장의 가이드.",
-        "며칠째 도는 팀장은 런처로 연 게 아니라서 이 길이 닿지 않습니다. 가이드가 바뀌면 사람이 확인한 뒤 총괄이 경로 한 줄을 보냅니다.",
+        "순서가 있습니다: 역할 카드(모든 팀장의 규칙) → 배치 공용 규칙 → 프로젝트 장(사람이 원하는 것) → 이번 지시문 → (예정) 그 팀장의 가이드.",
+        "며칠째 도는 팀장은 런처로 연 게 아니라서 이 길이 닿지 않습니다. 가이드가 도입되면, 가이드가 바뀔 때 사람이 확인한 뒤 총괄이 경로 한 줄을 보내게 됩니다.",
       ],
     },
     guides: {
@@ -503,7 +503,7 @@ export const CONTENT: Record<Lang, Content> = {
       title: "직접 만들기",
       bullets: [
         "[AI Control API](api:enable) 를 켜고 [climanager-session 스킬](api:skill) 을 설치합니다.",
-        "폴더 하나, 역할 카드 하나, 프로젝트 장 하나로 시작합니다. 세션 하나로 일이 안 담기면 그때 팀장을 더합니다.",
+        "여기 나온 스크립트는 개인용이라 배포되지 않습니다 — 직접 만듭니다. 폴더 하나, 역할 카드 하나, 프로젝트 장 하나로 시작하고, 세션 하나로 일이 안 담기면 그때 팀장을 더합니다.",
         "[세션 폴더](api:session-folders) 로 팀장의 작업 세션을 묶고, [Autocron](api:autocron) 은 흐름을 손으로 돌려 보고 「됐다」 한 뒤에만 겁니다.",
       ],
     },
@@ -535,8 +535,8 @@ export const CONTENT: Record<Lang, Content> = {
           "작업 세션의 질문은 지시문과 역할 카드의 권한 표로 먼저 답하고, 스스로 못 정하는 것만 올립니다.",
         ] },
         { id: "lead-work", label: "팀장 → 작업 세션", body: [
-          "작업 세션은 사이드바의 팀장 세션 폴더 안에 열려, 한 팀장의 일이 한데 모입니다.",
-          "팀장마다 동시에 여는 세션 한도(기본 2개)가 있고, 배치 전체에도 한도(9개)가 있습니다. 작업 세션은 사람이 아니라 자기 팀장에게 보고합니다.",
+          "작업 세션은 사이드바 Tree 와 Related 에서 팀장 아래에 보이고, 다섯 번째부터는 세션 폴더 하나로 묶입니다.",
+          "팀장마다 동시에 작업 세션 2개, 배치 전체 작업 세션 6개까지 — 팀장까지 세면 런처가 9개에서 멈춥니다. 작업 세션은 사람이 아니라 자기 팀장에게 보고합니다.",
         ] },
         { id: "report", label: "보고 카드 ↑", body: [
           "끝난 작업 세션은 배치의 `reports/` 폴더에 카드 한 장을 씁니다: 상태 줄 · 정할 것 · 멈춘 일 · 프로세스 메모.",
@@ -545,7 +545,7 @@ export const CONTENT: Record<Lang, Content> = {
       ],
     },
     start: {
-      title: "런처의 첫 프롬프트는 파일 경로 다섯 개를 나열하고, 팀장 세션이 그 파일을 하나씩 열어 읽는다",
+      title: "런처의 첫 프롬프트는 파일 경로 네 개(다섯째는 예정)를 나열하고, 팀장 세션이 그 파일을 하나씩 열어 읽는다",
       caption: "프롬프트에는 내용이 아니라 경로가 들어갑니다. ⑤ 는 예정 — 그 팀장에게 가이드가 있을 때만 붙습니다.",
       launcher: "런처",
       firstPrompt: "첫 프롬프트 — 경로만",
@@ -576,7 +576,7 @@ export const CONTENT: Record<Lang, Content> = {
           "이번 배치에서 할 일과 「끝」의 모양. 긴 지시는 언제나 파일로 보내고, 긴 채팅 메시지로 보내지 않습니다.",
         ] },
         { id: "guide", label: "⑤ 팀장 가이드(예정)", body: [
-          "`flows/팀장/<팀장>.md` — 그 팀장만의 흐름. 가이드가 있을 때만 프롬프트에 붙고, 런처는 `--guide <팀장>` 으로 받습니다.",
+          "`flows/팀장/<팀장>.md` — 그 팀장만의 흐름. 예정 — 가이드가 있을 때만 프롬프트에 붙고, 런처는 `--guide <팀장>` 으로 받게 됩니다.",
         ] },
         { id: "lead-session", label: "팀장 세션", body: [
           "그 순서로 파일을 읽고 시작합니다. 문맥이 압축되면 가이드를 다시 읽습니다 — 압축은 요약을 남길 뿐 파일을 남기지 않습니다.",

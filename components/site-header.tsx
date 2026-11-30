@@ -25,6 +25,7 @@ const NAV_MENUS = {
     items: [
       { href: "/docs", label: "Docs" },
       { href: API_DOCS_HREF, label: "AI Control API" },
+      { href: "/docs/how-it-runs", label: "How agents run" },
       { href: "/gallery", label: "Gallery" },
       { href: "/changelog", label: "Changelog" },
     ],
@@ -287,9 +288,9 @@ export function SiteHeader() {
                 </svg>
               </button>
 
-              {/* 확장된 하위 메뉴 — 항목 4개(Resources)가 다 보이도록 max-h-60. max-h-40 이면 네 번째가 잘린다 */}
+              {/* 확장된 하위 메뉴 — 항목 5개(Resources: 한 줄 40px + 간격)가 다 보이도록 max-h-72. max-h-60 은 5개에 16px 여유뿐, max-h-40 이면 네 번째가 잘린다 */}
               <div
-                className={`overflow-hidden transition-all duration-200 ${mobileExpandedMenu === menuKey ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'}`}
+                className={`overflow-hidden transition-all duration-200 ${mobileExpandedMenu === menuKey ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'}`}
               >
                 <div className="pl-4 py-1 flex flex-col gap-1">
                   {NAV_MENUS[menuKey].items.map((item) => (

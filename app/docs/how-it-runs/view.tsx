@@ -2,11 +2,13 @@
 
 // 「How a team of agents runs」 화면 — 언어 전환(영어 · 한국어), 그림 점 → 아래 설명 열기, 메모 · 복사.
 // 메모는 방문자 브라우저(localStorage)에만 남는다 — 서버로 안 보낸다. 저장소가 막혀도(시크릿 창) 화면은 그대로 돈다.
+// 메모 · 복사는 피드백 버튼이 켜진 브라우저(관리자)에만 보인다 — 사람 지시 2026-11-30. 판정은 FeedbackGate 와 같은 관문(lib/use-feedback-unlocked).
 import Link from "next/link"
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Check, Copy, NotebookPen } from "lucide-react"
 import { PageWrapper } from "../../../components/page-wrapper"
+import { useFeedbackUnlocked } from "@/lib/use-feedback-unlocked"
 import { COPY_IGNORE_ATTR, sectionToMarkdown } from "../ai-control-api/copy-buttons"
 import { DocsMobileToc, DocsSidebar } from "../ai-control-api/docs-sidebar"
 import { CONTENT, LANGS, type Content, type Lang, type Point, type Table as TableData } from "./content"
@@ -167,7 +169,7 @@ function Planned({ label }: { label: string }) {
 // ───────── 메모 ─────────
 
 type Memos = Record<string, string>
-type MemoApi = { memos: Memos; setMemo: (key: string, text: string) => void }
+type MemoApi = { memos: Memos; setMemo: (key: string, text: string) => void; admin: boolean }
 
 function MemoBox({ memoKey, api, ui }: { memoKey: string; api: MemoApi; ui: Content["ui"] }) {
   return (
@@ -218,12 +220,14 @@ function Section({ id, title, ui, api, children }: { id: string; title: string; 
         <h2 id={`${id}-heading`} className="text-[#37322F] text-2xl sm:text-3xl font-semibold font-sans tracking-tight">
           {title}
         </h2>
-        <div className="flex gap-2 mt-1 sm:mt-1.5" {...{ [COPY_IGNORE_ATTR]: "" }}>
-          <MemoToggle open={open || Boolean(memo)} has={Boolean(memo.trim())} onClick={() => setOpen((v) => !v)} ui={ui} />
-          <CopyButton getText={getText} ui={ui} />
-        </div>
+        {api.admin ? (
+          <div className="flex gap-2 mt-1 sm:mt-1.5" {...{ [COPY_IGNORE_ATTR]: "" }}>
+            <MemoToggle open={open || Boolean(memo)} has={Boolean(memo.trim())} onClick={() => setOpen((v) => !v)} ui={ui} />
+            <CopyButton getText={getText} ui={ui} />
+          </div>
+        ) : null}
       </div>
-      {open || memo ? (
+      {api.admin && (open || memo) ? (
         <div {...{ [COPY_IGNORE_ATTR]: "" }}>
           <MemoBox memoKey={memoKey} api={api} ui={ui} />
         </div>
@@ -256,7 +260,7 @@ function PointCard({ point, open, onToggle, ui, api }: { point: Point; open: boo
       >
         <span className="text-[#37322F] text-base font-semibold font-sans">
           {point.label}
-          {memo.trim() ? <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-[#C2410C] align-middle" aria-hidden="true" /> : null}
+          {api.admin && memo.trim() ? <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-[#C2410C] align-middle" aria-hidden="true" /> : null}
         </span>
         <span className="text-[#605A57] text-sm" aria-hidden="true">
           {open ? "−" : "+"}
@@ -267,10 +271,14 @@ function PointCard({ point, open, onToggle, ui, api }: { point: Point; open: boo
           {point.body.map((para) => (
             <P key={para} text={para} />
           ))}
-          <MemoBox memoKey={memoKey} api={api} ui={ui} />
-          <div className="flex gap-2 justify-end">
-            <CopyButton getText={getText} ui={ui} />
-          </div>
+          {api.admin ? (
+            <>
+              <MemoBox memoKey={memoKey} api={api} ui={ui} />
+              <div className="flex gap-2 justify-end">
+                <CopyButton getText={getText} ui={ui} />
+              </div>
+            </>
+          ) : null}
         </div>
       ) : null}
     </li>
@@ -331,7 +339,8 @@ export function HowItRunsView() {
       return next
     })
   }, [])
-  const api: MemoApi = { memos, setMemo }
+  const admin = useFeedbackUnlocked()
+  const api: MemoApi = { memos, setMemo, admin }
 
   // 그림을 누르면 — 그 설명을 열고 아래로 굴린다. 같은 점을 다시 누르면 닫는다(설명 머리를 눌렀을 때만)
   const select = useCallback((id: string) => {
@@ -381,6 +390,7 @@ export function HowItRunsView() {
                     </button>
                   ))}
                 </div>
+                {admin ? (
                 <button
                   type="button"
                   onClick={() => copyAll(allMemos())}
@@ -391,11 +401,12 @@ export function HowItRunsView() {
                   {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
                   {allCopied ? t.ui.copied : t.ui.copyAll(memoEntries.length)}
                 </button>
+                ) : null}
               </div>
             </div>
             <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">{t.title}</h1>
             <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">{t.lead}</p>
-            <p className="text-[#605A57] text-sm font-sans">{t.ui.memoNote}</p>
+            {admin ? <p className="text-[#605A57] text-sm font-sans">{t.ui.memoNote}</p> : null}
             <DocsMobileToc groups={t.nav} />
           </header>
 

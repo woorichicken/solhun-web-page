@@ -211,7 +211,7 @@ export function LeadStartDiagram({ t, active, onSelect }: DiagramProps & { t: Co
       {t.rows.map(([name, file], i) => {
         const y = 128 + i * 32
         const id = rowIds[i]
-        const planned = id === "guide"
+        const optional = id === "guide" // 가이드가 있을 때만 붙는 칸 — 점선
         return (
           <Hot key={id} id={id} label={L(id)} onSelect={onSelect}>
             <rect
@@ -220,9 +220,9 @@ export function LeadStartDiagram({ t, active, onSelect }: DiagramProps & { t: Co
               width={332}
               height={30}
               rx={6}
-              fill={is(id) ? ACTIVE_FILL : planned ? "#FFFFFF" : "transparent"}
-              stroke={is(id) ? INK : planned ? LINE : "transparent"}
-              strokeDasharray={planned && !is(id) ? "5 4" : undefined}
+              fill={is(id) ? ACTIVE_FILL : optional ? "#FFFFFF" : "transparent"}
+              stroke={is(id) ? INK : optional ? LINE : "transparent"}
+              strokeDasharray={optional && !is(id) ? "5 4" : undefined}
             />
             <text x={24} y={y} fontSize={14} fill={INK} fontWeight={600}>
               {name}

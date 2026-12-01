@@ -160,13 +160,6 @@ function Table({ data }: { data: TableData }) {
   )
 }
 
-function Planned({ label }: { label: string }) {
-  return (
-    <span className="ml-1 px-2 py-0.5 rounded-full border border-dashed border-[rgba(55,50,47,0.35)] text-[#605A57] text-xs font-sans align-middle">
-      {label}
-    </span>
-  )
-}
 
 // ───────── 메모 ─────────
 
@@ -479,7 +472,6 @@ export function HowItRunsView() {
           <Section id="lead-guides" title={t.guides.title} ui={t.ui} api={api}>
             <p className="text-[#605A57] text-base leading-7 font-sans">
               <Rich text={t.guides.para} />
-              <Planned label={t.ui.planned} />
             </p>
             <Hint text={t.ui.hint} />
             <GuideLoopDiagram t={t.loop} active={active} onSelect={select} />

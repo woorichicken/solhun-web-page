@@ -1,6 +1,6 @@
 // 「How a team of agents runs」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx · diagrams.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, [글](api:<절 id>) 은 AI Control API 문서의 그 절 링크로 그린다(view.tsx 의 Rich).
-// 개인 정보(이름 · 고객사 · 경로 · 세션 id · 배치 이름)는 넣지 않는다. 팀장 가이드는 승인 대기라 「Planned/예정」.
+// 개인 정보(이름 · 고객사 · 경로 · 세션 id · 배치 이름)는 넣지 않는다. 팀장 가이드는 2026-12-01 본부에 들어갔다(컨텐츠 팀장 한 명 · #초안).
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 
 export type Lang = "en" | "ko"
@@ -21,7 +21,6 @@ export type Content = {
     copyAll: (n: number) => string
     noMemos: string
     close: string
-    planned: string
     memoNote: string
     feedback: string
     feedbackPlaceholder: string
@@ -95,7 +94,7 @@ const EN_TREE = `chief/
 ├── flows/
 │   ├── README.md      card template and how to add a card
 │   ├── <flow>.md      shared flow cards — used by more than one role
-│   └── 팀장/           one guide per lead ("팀장" = team lead) · planned
+│   └── 팀장/           one guide per lead ("팀장" = team lead)
 ├── decisions/         YYYY-MM.md — what I decided, with the source
 ├── feedback/          feedback patterns by topic
 ├── work/              YYYY-MM.md — what got done
@@ -118,7 +117,7 @@ const KO_TREE = `chief/
 ├── flows/
 │   ├── README.md      카드 틀 · 카드 더하는 법
 │   ├── <흐름>.md       공용 흐름 카드 — 여러 역할이 같이 쓰는 흐름
-│   └── 팀장/           팀장마다 가이드 한 장 · 예정
+│   └── 팀장/           팀장마다 가이드 한 장
 ├── decisions/         YYYY-MM.md — 내가 정한 것과 출처
 ├── feedback/          주제별 피드백 패턴
 ├── work/              YYYY-MM.md — 한 일
@@ -148,7 +147,6 @@ export const CONTENT: Record<Lang, Content> = {
       copyAll: (n) => `Copy memos (${n})`,
       noMemos: "No memos yet",
       close: "Close",
-      planned: "Planned",
       memoNote: "Memos stay in this browser. Copy them to paste into a chat with your agent.",
       feedback: "Feedback",
       feedbackPlaceholder: "What should change here?",
@@ -212,8 +210,8 @@ export const CONTENT: Record<Lang, Content> = {
       title: "How a lead starts",
       bullets: [
         "A launcher script opens the lead session. Its first prompt lists file paths only; the lead opens and reads each file itself, so the prompt stays short and the files stay the single source.",
-        "Order matters: the role card (rules every lead follows), the batch's common rules, the project page (what the person wants), the brief for this batch, then (planned) the lead's own guide.",
-        "A lead that has been running for days was not opened by the launcher. Once guides are live, the chief will send it one line with the path when its guide changes, after the person confirms.",
+        "Order matters: the role card (rules every lead follows), the batch's common rules, the project page (what the person wants), the brief for this batch, then the lead's own guide if it has one.",
+        "A lead that has been running for days was not opened by the launcher. When its guide is added or changes, the chief sends it one line with the path, after the person confirms.",
       ],
     },
     guides: {
@@ -317,8 +315,8 @@ export const CONTENT: Record<Lang, Content> = {
       ],
     },
     start: {
-      title: "The launcher's first prompt lists four file paths (a fifth is planned); the lead session opens and reads each file",
-      caption: "The prompt carries paths, not contents. Step ⑤ is planned: it is added only when that lead has a guide.",
+      title: "The launcher's first prompt lists four file paths, plus a fifth when the lead has a guide; the lead session opens and reads each file",
+      caption: "The prompt carries paths, not contents. Step ⑤ (dashed) is added only when that lead has a guide.",
       launcher: "Launcher",
       firstPrompt: "first prompt — paths only",
       rows: [
@@ -347,8 +345,8 @@ export const CONTENT: Record<Lang, Content> = {
         { id: "brief", label: "④ This brief", body: [
           "What to do in this batch and what done looks like. Long instructions are always a file, never a long chat message.",
         ] },
-        { id: "guide", label: "⑤ Lead guide (planned)", body: [
-          "`flows/팀장/<lead>.md` — this lead's own flows. Planned: added to the prompt only when a guide exists; the launcher will take `--guide <lead>`.",
+        { id: "guide", label: "⑤ Lead guide", body: [
+          "`flows/팀장/<lead>.md` — this lead's own flows. Added to the prompt only when a guide exists; the launcher takes `--guide <lead>`.",
         ] },
         { id: "lead-session", label: "Lead session", body: [
           "Reads the files in that order and starts. After its context is compacted it rereads the guide — compaction keeps a summary, not the file.",
@@ -397,7 +395,6 @@ export const CONTENT: Record<Lang, Content> = {
       copyAll: (n) => `메모 복사 (${n})`,
       noMemos: "아직 메모가 없습니다",
       close: "닫기",
-      planned: "예정",
       memoNote: "메모는 이 브라우저에만 남습니다. 복사해서 에이전트와의 대화에 붙여 넣으세요.",
       feedback: "피드백",
       feedbackPlaceholder: "여기서 무엇을 바꾸면 좋을까요?",
@@ -461,8 +458,8 @@ export const CONTENT: Record<Lang, Content> = {
       title: "팀장이 열릴 때",
       bullets: [
         "런처 스크립트가 팀장 세션을 엽니다. 첫 프롬프트에는 파일 경로만 들어가고, 팀장이 파일을 하나씩 열어 읽습니다 — 프롬프트는 짧게, 원본은 파일 하나로 남습니다.",
-        "순서가 있습니다: 역할 카드(모든 팀장의 규칙) → 배치 공용 규칙 → 프로젝트 장(사람이 원하는 것) → 이번 지시문 → (예정) 그 팀장의 가이드.",
-        "며칠째 도는 팀장은 런처로 연 게 아니라서 이 길이 닿지 않습니다. 가이드가 도입되면, 가이드가 바뀔 때 사람이 확인한 뒤 총괄이 경로 한 줄을 보내게 됩니다.",
+        "순서가 있습니다: 역할 카드(모든 팀장의 규칙) → 배치 공용 규칙 → 프로젝트 장(사람이 원하는 것) → 이번 지시문 → 그 팀장의 가이드(있으면).",
+        "며칠째 도는 팀장은 런처로 연 게 아니라서 이 길이 닿지 않습니다. 가이드가 새로 생기거나 바뀌면 사람이 확인한 뒤 총괄이 경로 한 줄을 보냅니다.",
       ],
     },
     guides: {
@@ -566,8 +563,8 @@ export const CONTENT: Record<Lang, Content> = {
       ],
     },
     start: {
-      title: "런처의 첫 프롬프트는 파일 경로 네 개(다섯째는 예정)를 나열하고, 팀장 세션이 그 파일을 하나씩 열어 읽는다",
-      caption: "프롬프트에는 내용이 아니라 경로가 들어갑니다. ⑤ 는 예정 — 그 팀장에게 가이드가 있을 때만 붙습니다.",
+      title: "런처의 첫 프롬프트는 파일 경로 네 개(가이드가 있으면 다섯 개)를 나열하고, 팀장 세션이 그 파일을 하나씩 열어 읽는다",
+      caption: "프롬프트에는 내용이 아니라 경로가 들어갑니다. ⑤(점선)는 그 팀장에게 가이드가 있을 때만 붙습니다.",
       launcher: "런처",
       firstPrompt: "첫 프롬프트 — 경로만",
       rows: [
@@ -596,8 +593,8 @@ export const CONTENT: Record<Lang, Content> = {
         { id: "brief", label: "④ 이번 지시문", body: [
           "이번 배치에서 할 일과 「끝」의 모양. 긴 지시는 언제나 파일로 보내고, 긴 채팅 메시지로 보내지 않습니다.",
         ] },
-        { id: "guide", label: "⑤ 팀장 가이드(예정)", body: [
-          "`flows/팀장/<팀장>.md` — 그 팀장만의 흐름. 예정 — 가이드가 있을 때만 프롬프트에 붙고, 런처는 `--guide <팀장>` 으로 받게 됩니다.",
+        { id: "guide", label: "⑤ 팀장 가이드", body: [
+          "`flows/팀장/<팀장>.md` — 그 팀장만의 흐름. 가이드가 있을 때만 프롬프트에 붙고, 런처는 `--guide <팀장>` 으로 받습니다.",
         ] },
         { id: "lead-session", label: "팀장 세션", body: [
           "그 순서로 파일을 읽고 시작합니다. 문맥이 압축되면 가이드를 다시 읽습니다 — 압축은 요약을 남길 뿐 파일을 남기지 않습니다.",

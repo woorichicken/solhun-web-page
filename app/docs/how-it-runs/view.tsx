@@ -5,7 +5,7 @@
 // 메모 · 복사 · 드래그 피드백(drag-feedback.tsx)은 피드백 버튼이 켜진 브라우저(관리자)에만 보인다 — 사람 지시 2026-11-30. 판정은 FeedbackGate 와 같은 관문(lib/use-feedback-unlocked).
 import Link from "next/link"
 import type React from "react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Check, Copy, NotebookPen } from "lucide-react"
 import { PageWrapper } from "../../../components/page-wrapper"
 import { useFeedbackUnlocked } from "@/lib/use-feedback-unlocked"
@@ -21,6 +21,8 @@ const FEEDBACK_KEY = "how-it-runs:feedback"
 const COPIED_MS = 1600
 const POINT_PREFIX = "p-"
 const LANG_NAMES: Record<Lang, string> = { en: "EN", ko: "한국어" }
+// 언어를 바꿀 때 읽던 자리를 잡는 표지 — 절·점의 id 는 두 언어가 같다(fb-1201 576babb0). 글 덩어리 순서는 언어마다 달라질 수 있어 쓰지 않는다
+const READING_MARKS = "article [id]"
 
 // ───────── 저장소 — 실패해도 조용히(시크릿 창 · 막힌 저장소) ─────────
 
@@ -329,10 +331,28 @@ export function HowItRunsView() {
     document.documentElement.lang = lang
   }, [lang])
 
+  // 언어를 바꾸면 글 길이가 달라 아래가 밀린다 — 화면 맨 위에 걸친 글 덩어리를 같은 높이에 다시 둔다(576babb0 · 「화면이 울렁거림」)
+  const readingPlace = useRef<{ id: string; top: number } | null>(null)
   const changeLang = (next: Lang) => {
+    if (next === lang) return
+    if (window.scrollY > 0) {
+      // 화면 맨 위에 걸쳤거나 그 바로 위의 표지 — 없으면 화면 안의 첫 표지
+      // 그림(svg) 속 id(제목·화살표 표식)는 상자가 0 이라 자리 표지가 못 된다
+      const marks = Array.from(document.querySelectorAll<HTMLElement>(READING_MARKS)).filter((el) => el.id && el instanceof HTMLElement && el.getBoundingClientRect().height > 0)
+      const above = marks.filter((el) => el.getBoundingClientRect().top <= 1)
+      const mark = above.length ? above.reduce((a, b) => (b.getBoundingClientRect().top > a.getBoundingClientRect().top ? b : a)) : marks[0]
+      readingPlace.current = mark ? { id: mark.id, top: mark.getBoundingClientRect().top } : null
+    }
     setLang(next)
     writeStore(LANG_KEY, next)
   }
+  useLayoutEffect(() => {
+    const place = readingPlace.current
+    readingPlace.current = null
+    if (!place) return
+    const mark = document.getElementById(place.id)
+    if (mark) window.scrollBy(0, mark.getBoundingClientRect().top - place.top)
+  }, [lang])
 
   const setMemo = useCallback((key: string, text: string) => {
     setMemos((prev) => {
@@ -398,6 +418,19 @@ export function HowItRunsView() {
                 {t.ui.back}
               </Link>
               <div className="flex items-center gap-2">
+                {/* 메모 복사 먼저, 언어 단추는 맨 오른쪽 — 단추 글 길이가 언어마다 달라 앞에 두면 언어 단추가 좌우로 뛴다(576babb0) */}
+                {admin ? (
+                <button
+                  type="button"
+                  onClick={() => copyAll(allMemos())}
+                  disabled={!noteCount}
+                  title={noteCount ? t.ui.memoNote : t.ui.noMemos}
+                  className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
+                >
+                  {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {allCopied ? t.ui.copied : t.ui.copyAll(noteCount)}
+                </button>
+                ) : null}
                 <div role="group" aria-label="Language" className="inline-flex rounded-md border border-[rgba(55,50,47,0.15)] bg-white p-0.5">
                   {LANGS.map((l) => (
                     <button
@@ -411,18 +444,6 @@ export function HowItRunsView() {
                     </button>
                   ))}
                 </div>
-                {admin ? (
-                <button
-                  type="button"
-                  onClick={() => copyAll(allMemos())}
-                  disabled={!noteCount}
-                  title={noteCount ? t.ui.memoNote : t.ui.noMemos}
-                  className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
-                >
-                  {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {allCopied ? t.ui.copied : t.ui.copyAll(noteCount)}
-                </button>
-                ) : null}
               </div>
             </div>
             <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">{t.title}</h1>

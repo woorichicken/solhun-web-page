@@ -5,7 +5,7 @@
 // 메모 · 복사 · 드래그 피드백(drag-feedback.tsx)은 피드백 버튼이 켜진 브라우저(관리자)에만 보인다 — 사람 지시 2026-11-30. 판정은 FeedbackGate 와 같은 관문(lib/use-feedback-unlocked).
 import Link from "next/link"
 import type React from "react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Check, Copy, NotebookPen } from "lucide-react"
 import { PageWrapper } from "../../../components/page-wrapper"
 import { useFeedbackUnlocked } from "@/lib/use-feedback-unlocked"
@@ -21,6 +21,8 @@ const FEEDBACK_KEY = "how-it-runs:feedback"
 const COPIED_MS = 1600
 const POINT_PREFIX = "p-"
 const LANG_NAMES: Record<Lang, string> = { en: "EN", ko: "한국어" }
+// 언어를 바꿀 때 읽던 자리를 잡는 표지 — 절·점의 id 는 두 언어가 같다(fb-1201 576babb0). 글 덩어리 순서는 언어마다 달라질 수 있어 쓰지 않는다
+const READING_MARKS = "article [id]"
 
 // ───────── 저장소 — 실패해도 조용히(시크릿 창 · 막힌 저장소) ─────────
 
@@ -160,6 +162,19 @@ function Table({ data }: { data: TableData }) {
   )
 }
 
+
+/** 두 글을 한 칸에 겹쳐 두고 하나만 보인다 — 칸 크기가 둘 중 큰 쪽으로 고정돼 글이 바뀌어도 둘레가 안 움직인다(576babb0 · be0d74fd) */
+function Overlay<K extends string>({ shown, items }: { shown: K; items: [K, React.ReactNode][] }) {
+  return (
+    <span className="grid [&>*]:col-start-1 [&>*]:row-start-1">
+      {items.map(([key, node]) => (
+        <span key={key} className={key === shown ? undefined : "invisible"} aria-hidden={key === shown ? undefined : true}>
+          {node}
+        </span>
+      ))}
+    </span>
+  )
+}
 
 // ───────── 메모 ─────────
 
@@ -329,10 +344,34 @@ export function HowItRunsView() {
     document.documentElement.lang = lang
   }, [lang])
 
+  // 언어를 바꾸면 글 길이가 달라 아래가 밀린다 — 화면 맨 위에 걸친 글 덩어리를 같은 높이에 다시 둔다(576babb0 · 「화면이 울렁거림」)
+  const readingPlace = useRef<{ id: string; top: number } | null>(null)
   const changeLang = (next: Lang) => {
+    if (next === lang) return
+    if (window.scrollY > 0) {
+      // 화면 맨 위에 걸쳤거나 그 바로 위의 표지 — 없으면 화면 안의 첫 표지
+      // 그림(svg) 속 id(제목·화살표 표식)는 상자가 0 이라 자리 표지가 못 된다
+      const marks = Array.from(document.querySelectorAll<HTMLElement>(READING_MARKS)).filter((el) => el.id && el instanceof HTMLElement && el.getBoundingClientRect().height > 0)
+      // 화면 안에서 맨 위에 보이는 표지를 먼저 — 화면 위로 지나간 큰 절(<section>)을 잡으면 그 절 안 글 길이만큼 밀린다(폰 390 에서 56px · fb-1203)
+      const visible = marks.filter((el) => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().top < window.innerHeight)
+      const above = marks.filter((el) => el.getBoundingClientRect().top < 0)
+      const mark = visible.length
+        ? visible.reduce((a, b) => (b.getBoundingClientRect().top < a.getBoundingClientRect().top ? b : a))
+        : above.length
+          ? above.reduce((a, b) => (b.getBoundingClientRect().top > a.getBoundingClientRect().top ? b : a))
+          : null
+      readingPlace.current = mark ? { id: mark.id, top: mark.getBoundingClientRect().top } : null
+    }
     setLang(next)
     writeStore(LANG_KEY, next)
   }
+  useLayoutEffect(() => {
+    const place = readingPlace.current
+    readingPlace.current = null
+    if (!place) return
+    const mark = document.getElementById(place.id)
+    if (mark) window.scrollBy(0, mark.getBoundingClientRect().top - place.top)
+  }, [lang])
 
   const setMemo = useCallback((key: string, text: string) => {
     setMemos((prev) => {
@@ -398,6 +437,19 @@ export function HowItRunsView() {
                 {t.ui.back}
               </Link>
               <div className="flex items-center gap-2">
+                {/* 메모 복사 먼저, 언어 단추는 맨 오른쪽 — 단추 글 길이가 언어마다 달라 앞에 두면 언어 단추가 좌우로 뛴다(576babb0) */}
+                {admin ? (
+                <button
+                  type="button"
+                  onClick={() => copyAll(allMemos())}
+                  disabled={!noteCount}
+                  title={noteCount ? t.ui.memoNote : t.ui.noMemos}
+                  className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
+                >
+                  {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
+                  <Overlay shown={allCopied ? "copied" : "label"} items={[["label", t.ui.copyAll(noteCount)], ["copied", t.ui.copied]]} />
+                </button>
+                ) : null}
                 <div role="group" aria-label="Language" className="inline-flex rounded-md border border-[rgba(55,50,47,0.15)] bg-white p-0.5">
                   {LANGS.map((l) => (
                     <button
@@ -411,26 +463,19 @@ export function HowItRunsView() {
                     </button>
                   ))}
                 </div>
-                {admin ? (
-                <button
-                  type="button"
-                  onClick={() => copyAll(allMemos())}
-                  disabled={!noteCount}
-                  title={noteCount ? t.ui.memoNote : t.ui.noMemos}
-                  className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
-                >
-                  {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {allCopied ? t.ui.copied : t.ui.copyAll(noteCount)}
-                </button>
-                ) : null}
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">{t.title}</h1>
-            <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">{t.lead}</p>
+            {/* 제목·머리글은 두 언어를 겹쳐 둔다 — 영어가 한 줄 더 길어 맨 위에서 언어를 바꾸면 아래 전체가 52px 뛰었다(fb-1203 실측) */}
+            <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">
+              <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].title}</span>])} />
+            </h1>
+            <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">
+              <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].lead}</span>])} />
+            </p>
             {admin ? (
               <>
                 <p className="text-[#605A57] text-sm font-sans">
-                  {t.ui.memoNote} {t.ui.dragHint}
+                  <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].ui.memoNote} {CONTENT[l].ui.dragHint}</span>])} />
                 </p>
                 <FeedbackList items={feedback} ui={t.ui} onRemove={removeFeedback} />
                 <DragFeedback ui={t.ui} onAdd={addFeedback} />

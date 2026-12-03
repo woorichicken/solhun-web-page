@@ -163,6 +163,19 @@ function Table({ data }: { data: TableData }) {
 }
 
 
+/** 두 글을 한 칸에 겹쳐 두고 하나만 보인다 — 칸 크기가 둘 중 큰 쪽으로 고정돼 글이 바뀌어도 둘레가 안 움직인다(576babb0 · be0d74fd) */
+function Overlay<K extends string>({ shown, items }: { shown: K; items: [K, React.ReactNode][] }) {
+  return (
+    <span className="grid [&>*]:col-start-1 [&>*]:row-start-1">
+      {items.map(([key, node]) => (
+        <span key={key} className={key === shown ? undefined : "invisible"} aria-hidden={key === shown ? undefined : true}>
+          {node}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 // ───────── 메모 ─────────
 
 type Memos = Record<string, string>
@@ -339,8 +352,14 @@ export function HowItRunsView() {
       // 화면 맨 위에 걸쳤거나 그 바로 위의 표지 — 없으면 화면 안의 첫 표지
       // 그림(svg) 속 id(제목·화살표 표식)는 상자가 0 이라 자리 표지가 못 된다
       const marks = Array.from(document.querySelectorAll<HTMLElement>(READING_MARKS)).filter((el) => el.id && el instanceof HTMLElement && el.getBoundingClientRect().height > 0)
-      const above = marks.filter((el) => el.getBoundingClientRect().top <= 1)
-      const mark = above.length ? above.reduce((a, b) => (b.getBoundingClientRect().top > a.getBoundingClientRect().top ? b : a)) : marks[0]
+      // 화면 안에서 맨 위에 보이는 표지를 먼저 — 화면 위로 지나간 큰 절(<section>)을 잡으면 그 절 안 글 길이만큼 밀린다(폰 390 에서 56px · fb-1203)
+      const visible = marks.filter((el) => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().top < window.innerHeight)
+      const above = marks.filter((el) => el.getBoundingClientRect().top < 0)
+      const mark = visible.length
+        ? visible.reduce((a, b) => (b.getBoundingClientRect().top < a.getBoundingClientRect().top ? b : a))
+        : above.length
+          ? above.reduce((a, b) => (b.getBoundingClientRect().top > a.getBoundingClientRect().top ? b : a))
+          : null
       readingPlace.current = mark ? { id: mark.id, top: mark.getBoundingClientRect().top } : null
     }
     setLang(next)
@@ -428,7 +447,7 @@ export function HowItRunsView() {
                   className={`${SMALL_BUTTON} disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   {allCopied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {allCopied ? t.ui.copied : t.ui.copyAll(noteCount)}
+                  <Overlay shown={allCopied ? "copied" : "label"} items={[["label", t.ui.copyAll(noteCount)], ["copied", t.ui.copied]]} />
                 </button>
                 ) : null}
                 <div role="group" aria-label="Language" className="inline-flex rounded-md border border-[rgba(55,50,47,0.15)] bg-white p-0.5">
@@ -446,12 +465,17 @@ export function HowItRunsView() {
                 </div>
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">{t.title}</h1>
-            <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">{t.lead}</p>
+            {/* 제목·머리글은 두 언어를 겹쳐 둔다 — 영어가 한 줄 더 길어 맨 위에서 언어를 바꾸면 아래 전체가 52px 뛰었다(fb-1203 실측) */}
+            <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">
+              <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].title}</span>])} />
+            </h1>
+            <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">
+              <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].lead}</span>])} />
+            </p>
             {admin ? (
               <>
                 <p className="text-[#605A57] text-sm font-sans">
-                  {t.ui.memoNote} {t.ui.dragHint}
+                  <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].ui.memoNote} {CONTENT[l].ui.dragHint}</span>])} />
                 </p>
                 <FeedbackList items={feedback} ui={t.ui} onRemove={removeFeedback} />
                 <DragFeedback ui={t.ui} onAdd={addFeedback} />

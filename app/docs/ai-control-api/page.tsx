@@ -9,8 +9,9 @@ import { ENDPOINT_GROUPS } from "./endpoints"
 
 // 이 페이지의 정본은 CLImanger 저장소 docs/architecture/control-api.md(엔드포인트·상태 계약)와
 // climanager-session 스킬(SKILL.md, 에이전트용 사용법)이다. 앱이 바뀌면 거기부터 보고 맞춘다.
-// 기준: CLI Manager v1.36.0 · control-api.md origin/main 735a5f8 (2026-11-22 확인)
-// 본문 사이 캡처(public/screenshots/docs)는 v1.38.0 데모 인스턴스 — scripts/app-screenshots/docs-shots.mjs (2026-11-28)
+// 기준: CLI Manager v1.42.0 · control-api.md 8713bce (2026-12-03 확인, fb-1203 QA)
+// 본문 사이 캡처(public/screenshots/docs)는 v1.38.0 데모 인스턴스 — scripts/app-screenshots/docs-shots.mjs (2026-11-28).
+// related.webp 는 v1.42.0 에서 사라진 Related 대화상자, session-folders.webp 헤더에도 지워진 Related 버튼이 보인다 — 재촬영 대기.
 // 엔드포인트 표(endpoints.ts)가 계약 문서와 같은지는 저장소 scripts/check-control-api-endpoints.mjs 로 센다.
 
 export const metadata: Metadata = {
@@ -139,18 +140,18 @@ URL=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.cli
 TOKEN=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.climanager/control-api.json')))['token'])")
 H=(-H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json')
 
-curl -s "\${H[@]}" "$URL/v1/templates"                                   # what can I run?
-curl -s "\${H[@]}" -d "{\\"path\\":\\"$PWD\\",\\"template\\":\\"claude-code\\",\\"prompt\\":\\"fix the failing test\\"}" \\
+curl -s "\${H[@]}" "$URL/v1/templates"                                   # templates you saved (may be empty)
+curl -s "\${H[@]}" -d "{\\"path\\":\\"$PWD\\",\\"command\\":\\"claude\\",\\"prompt\\":\\"fix the failing test\\"}" \\
      "$URL/v1/sessions"                                                 # open (returns session.id)
 curl -s "\${H[@]}" -d '{"timeoutMs":300000}' "$URL/v1/sessions/$ID/wait"  # wait until it is idle
 curl -s "\${H[@]}" -d '{"keys":["down","enter"]}' "$URL/v1/sessions/$ID/input"   # answer a question
 curl -s "\${H[@]}" -X DELETE "$URL/v1/sessions/$ID"                      # close`
 
 const CLIM_EXAMPLE = `node clim.mjs doctor                  # is the API on? (run this first)
-node clim.mjs templates               # what can I run?
+node clim.mjs templates               # templates you saved (may be empty)
 
 # Keep the id from open --json and use it for every later call
-ID=$(node clim.mjs open ~/code/my-project --template claude-code \\
+ID=$(node clim.mjs open ~/code/my-project --agent claude \\
      --name "AI: fix failing test" --prompt "fix the failing test" --json \\
      | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).session.id')
 
@@ -209,8 +210,9 @@ export default function AiControlApiPage() {
             <P>
               Running an agent headless (<Code>claude -p</Code>) means nobody sees what it does until it is done. The AI
               Control API takes the other route: the agent works in a session that appears in your sidebar, in green, with
-              an <strong>AI connected</strong> badge in the header. You can read along, type into it, or disconnect the AI
-              and keep the session for yourself.
+              a robot icon. You can read along and type into it. A green robot badge in the header (tooltip: AI connected)
+              is off by default — switch it on under <strong>Settings → Sidebar → Header buttons → AI mark</strong>. To end
+              the AI&apos;s access, switch the API off in Settings.
             </P>
             <DocsScreenshot
               src="/screenshots/ai-control-session.webp"
@@ -258,8 +260,14 @@ export default function AiControlApiPage() {
                   <span key="t">
                     <Code>list_workspaces</Code> <Code>list_templates</Code> <Code>list_sessions</Code>{" "}
                     <Code>open_session</Code> <Code>send_input</Code> <Code>wait_for_idle</Code> <Code>read_output</Code>{" "}
-                    <Code>focus_session</Code> <Code>rename_session</Code> <Code>release_session</Code>{" "}
-                    <Code>close_session</Code> <Code>unregister_workspace</Code>
+                    <Code>focus_session</Code> <Code>rename_session</Code> <Code>set_session_labels</Code>{" "}
+                    <Code>release_session</Code> <Code>close_session</Code> <Code>unregister_workspace</Code>
+                  </span>,
+                ],
+                [
+                  "Reading and usage",
+                  <span key="t">
+                    <Code>read_turns</Code> <Code>list_loops</Code> <Code>get_usage</Code>
                   </span>,
                 ],
                 [
@@ -292,8 +300,14 @@ export default function AiControlApiPage() {
               ]}
             />
             <P>
+              Some tools take more than the obvious: <Code>list_sessions</Code> filters by <Code>role</Code> and{" "}
+              <Code>tag</Code>; <Code>open_session</Code> takes <Code>session_folder</Code>, <Code>role</Code> and{" "}
+              <Code>tags</Code>; <Code>send_input</Code> takes <Code>wait_seconds</Code> to type, wait and return the
+              screen in one call; <Code>close_session</Code> takes <Code>hand_to</Code>.
+            </P>
+            <P>
               Errors come back as tool results the model can read (<Code>isError: true</Code>), and screen output is plain
-              text. Autocron has no MCP tools yet — use REST.
+              text. Autocron and Queues have no MCP tools yet — use REST.
             </P>
           </Section>
 
@@ -303,11 +317,17 @@ export default function AiControlApiPage() {
               the message text:
             </P>
             <CodeBlock>{CURL_EXAMPLE}</CodeBlock>
+            <P>
+              <Code>template</Code> takes the name or id of a template you saved in Settings → Templates. The built-in
+              Claude Code and Codex rows are not saved templates, and a fresh install has none — pass{" "}
+              <Code>command</Code> instead (a request with both is refused). Unknown name:{" "}
+              <Code>404 template_not_found</Code>.
+            </P>
             <Table
               head={["Status", "Meaning", "What to do"]}
               rows={[
                 [<Code key="c">409 awaiting_input</Code>, "A question is on screen (permission prompt, folder trust, menu).", "Read the screen, answer with keys — not text."],
-                [<Code key="c">409 disconnected</Code>, "You clicked Disconnect AI while the agent was waiting on that session.", "Stop working in that session unless the user asks to continue."],
+                [<Code key="c">409 disconnected</Code>, "The session was released (release, MCP release_session) while you were waiting on it.", "Stop working in that session unless the user asks to continue."],
                 [<Code key="c">timedOut: true</Code>, "The wait ended but the session is still busy.", "Not a failure — wait again or report progress."],
               ]}
             />
@@ -384,6 +404,14 @@ export default function AiControlApiPage() {
                 <Code>null</Code>. See <a href="#session-folders" className="underline underline-offset-2">Session folders</a>.
               </li>
               <li>
+                <Code>role</Code> — what the session is for: <Code>lead</Code>, <Code>work</Code>, <Code>talk</Code>,{" "}
+                <Code>watch</Code> or <Code>null</Code>. <Code>tags</Code> — free words beside the name (<Code>[]</Code>{" "}
+                when none; one line, no leading <Code>#</Code>, up to 32 characters and 8 per session). Set them on open or
+                with <Code>POST /v1/sessions/:id/labels</Code> (MCP <Code>set_session_labels</Code>, since v1.38) and filter
+                with <Code>?role=</Code> and <Code>?tag=</Code>. An unknown role is <Code>400 bad_role</Code>. Changing
+                labels does not set the AI mark or relate any sessions.
+              </li>
+              <li>
                 <Code>orchestrator</Code> and <Code>openedBy</Code> — see{" "}
                 <a href="#orchestrators" className="underline underline-offset-2">Master sessions</a>.
               </li>
@@ -407,6 +435,15 @@ export default function AiControlApiPage() {
               <li>
                 When the program draws an input box (Claude Code does), the API checks that Enter emptied it and presses Enter
                 again, up to twice, 3 s apart.
+              </li>
+              <li>
+                If the text is still in the input box after those Enters, the result says <Code>submitted: false</Code>{" "}
+                (since v1.37). The text is there — <strong>do not send it again</strong>. Press Enter with{" "}
+                <Code>{`keys: ["enter"]`}</Code>, or clear the box.
+              </li>
+              <li>
+                MCP <Code>send_input</Code> also takes <Code>wait_seconds</Code>: type, wait for the session to settle and
+                get the screen back in one call.
               </li>
               <li>
                 Multi-line text goes in as one bracketed paste when the program enabled it (Claude Code does); otherwise each
@@ -443,15 +480,15 @@ export default function AiControlApiPage() {
             </P>
             <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
               <li>
-                <Code>ephemeral: true</Code> is for throwaway folders such as <Code>/tmp</Code> or a worktree: the workspace
-                is unregistered when its last session closes.
+                <Code>ephemeral: true</Code> (since v1.12) is for throwaway folders such as <Code>/tmp</Code> or a worktree:
+                the workspace is unregistered when its last session closes.
               </li>
               <li>
                 <Code>folder</Code> and <Code>ephemeral</Code> apply only when the call registers the folder. On an existing
                 workspace they are ignored and <Code>note</Code> says so — the API never moves what you arranged.
               </li>
               <li>
-                <Code>DELETE /v1/workspaces/:id</Code> (MCP <Code>unregister_workspace</Code>) removes a workspace the API
+                <Code>DELETE /v1/workspaces/:id</Code> (MCP <Code>unregister_workspace</Code>, since v1.12) removes a workspace the API
                 registered from the sidebar. Files on disk are never touched. It is refused for workspaces you added (
                 <Code>403 not_ai_registered</Code>) and while the workspace has sessions (<Code>409 has_sessions</Code>) or
                 worktrees under it (<Code>409 has_worktrees</Code>).
@@ -461,7 +498,7 @@ export default function AiControlApiPage() {
 
           <Section id="session-folders" title="Session folders">
             <P>
-              Sessions can be grouped into folders in the All sessions view. The API reads and arranges the same folders:
+              Sessions can be grouped into folders in the All sessions view. The API reads and arranges the same folders (since v1.21):
               list, create, rename and delete them, and move a session in or out (MCP <Code>list_session_folders</Code>,{" "}
               <Code>create_session_folder</Code>, <Code>rename_session_folder</Code>, <Code>delete_session_folder</Code>,{" "}
               <Code>move_session_to_folder</Code>).
@@ -487,7 +524,7 @@ export default function AiControlApiPage() {
           <Section id="conversations" title="Agent conversations">
             <P>
               The same list as the session menu in the app: the Claude Code and Codex conversations that belong to a
-              session&apos;s folder, and a way to connect one of them to the session.
+              session&apos;s folder, and a way to connect one of them to the session. Since v1.28.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/chat-view.webp"
@@ -503,6 +540,12 @@ export default function AiControlApiPage() {
               <li>
                 <Code>POST /v1/sessions/:id/conversation</Code> (MCP <Code>connect_agent_conversation</Code>) with{" "}
                 <Code>agent</Code>, <Code>id</Code> and optional <Code>resume</Code> and <Code>force</Code>.
+              </li>
+              <li>
+                <Code>GET /v1/sessions/:id/turns</Code> (MCP <Code>read_turns</Code>, since v1.40) reads the last turns of the
+                session&apos;s conversation from the agent&apos;s transcript instead of the screen — <Code>?limit=</Code>,
+                default 20, up to 200, oldest first. The text is not masked. <Code>404 no_conversation</Code> when no
+                Claude Code or Codex conversation is linked.
               </li>
               <li>
                 <Code>resume: true</Code> types the resume command but never presses Enter. Read the screen first, then send{" "}
@@ -521,8 +564,8 @@ export default function AiControlApiPage() {
             <P>
               <Code>POST /v1/sessions/:id/fork</Code> (MCP <Code>fork_session</Code>) is the Chat view&apos;s{" "}
               <strong>Fork</strong> button for an AI: a new session that continues the conversation, opened in the background
-              in the same workspace and session folder and named <Code>&lt;name&gt; · fork</Code>. An agent should only fork
-              when you explicitly ask to split a conversation.
+              in the same workspace and session folder and named <Code>&lt;name&gt; · thread</Code>. An agent should only fork
+              when you explicitly ask to split a conversation. Since v1.31.
             </P>
             <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
               <li>
@@ -550,7 +593,7 @@ export default function AiControlApiPage() {
               An agent that runs inside a CLI Manager terminal and opens other sessions through the API is an orchestrator.
               Every terminal starts with its own id in <Code>CLIMANAGER_SESSION_ID</Code>; the agent copies it into the{" "}
               <Code>X-Caller-Session</Code> header (REST and MCP alike). When a request carrying that header opens a session,
-              the caller becomes a master session — drawn in rose with a crown in the sidebar.
+              the caller becomes a master session — drawn in rose with a crown in the sidebar. Since v1.12.
             </P>
             <CodeBlock>{CALLER_HEADER_EXAMPLE}</CodeBlock>
             <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
@@ -568,15 +611,16 @@ export default function AiControlApiPage() {
 
           <Section id="related" title="Related sessions">
             <P>
-              The session header&apos;s <strong>Related</strong> dialog lists the sessions that belong together. The API
-              fills it from the same header: <Code>opened</Code> when the caller opens a session, <Code>connected</Code> the
+              The Map tab lists the sessions that belong together: <strong>⌘⇧L</strong> on the session on screen, or the view menu at the top of the
+              sidebar → <strong>Map</strong> → <strong>Around &lt;session&gt;</strong> → <strong>List</strong>. (Before v1.42 this was a <strong>Related</strong> dialog in
+              the session header.) The API fills it from the <Code>X-Caller-Session</Code> header, since v1.21: <Code>opened</Code> when the caller opens a session, <Code>connected</Code> the
               first time it types into one it did not open (input, connecting a conversation, a fork). Reading, waiting and
               focusing relate nothing.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/related.webp"
-              alt="Related dialog listing the sessions a master session opened"
-              caption="The Related dialog of a master session: the two sessions it opened through the API, listed below it."
+              alt="The former Related dialog listing the sessions a master session opened"
+              caption="The Related dialog as it was before v1.42: the two sessions a master session opened through the API. The same list is now Map → Around → List."
             />
             <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
               <li>
@@ -588,8 +632,8 @@ export default function AiControlApiPage() {
                 kind (<Code>opened</Code>, <Code>connected</Code>, <Code>manual</Code>) and direction.
               </li>
               <li>
-                <Code>DELETE /v1/sessions/:id?handTo=&lt;id&gt;</Code> copies the closing session&apos;s Related pairs to
-                another session first — for handing work to a successor.
+                <Code>DELETE /v1/sessions/:id?handTo=&lt;id&gt;</Code> (MCP <Code>close_session</Code> with{" "}
+                <Code>hand_to</Code>) copies the closing session&apos;s Related pairs to another session first — for handing work to a successor.
               </li>
             </ul>
           </Section>
@@ -598,7 +642,7 @@ export default function AiControlApiPage() {
             <P>
               A session that needs your hands — a browser sign-in an agent cannot do, a result to look at, a question —
               sends a request. It waits in the app&apos;s inbox (the bell in the sidebar header, with the unread count also on
-              the Dock icon) until you check it off.
+              the Dock icon) until you check it off. Since v1.18.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/inbox.webp"
@@ -620,6 +664,10 @@ export default function AiControlApiPage() {
                 Showing the session or opening the link does not mark it read. You check it off, or the sender calls{" "}
                 <Code>POST /v1/inbox/:id/read</Code> once it solved the problem itself.
               </li>
+              <li>
+                The popover&apos;s <strong>Reply</strong> sends an answer to the session that asked (since v1.37). The request
+                stays unread until you check it off.
+              </li>
               <li>There is no sound or system notification — twenty sessions asking at once would be noise.</li>
             </ul>
           </Section>
@@ -628,7 +676,7 @@ export default function AiControlApiPage() {
             <P>
               Titled lists with an optional deadline, usually for one project, shown as a chip in the main header (⌘⇧J). A
               lead agent keeps its plan there instead of in a reply that scrolls away, and whoever finishes an item checks
-              it. A checklist belongs to no session.
+              it. A checklist belongs to no session. Since v1.24.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/checklists.webp"
@@ -656,8 +704,8 @@ export default function AiControlApiPage() {
 
           <Section id="autocron" title="Autocron">
             <P>
-              Jobs CLI Manager starts on a schedule, shown in the Loop window&apos;s <strong>Autocron</strong> tab. REST
-              only for now — there are no MCP tools for it yet.
+              Jobs CLI Manager starts on a schedule, shown in the Loop window&apos;s <strong>Autocron</strong> tab. Since
+              v1.34. REST only for now — there are no MCP tools for it yet.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/autocron.webp"
@@ -670,6 +718,12 @@ export default function AiControlApiPage() {
                 <Code>mode: &quot;new&quot;</Code> opens a session in <Code>cwd</Code> with an <Code>agent</Code> command or a
                 saved <Code>template</Code> and types <Code>prompt</Code>. <Code>mode: &quot;attach&quot;</Code> types{" "}
                 <Code>prompt</Code> into a running Loop Dashboard project (<Code>loopProjectId</Code>).
+              </li>
+              <li>
+                A <Code>mode: &quot;new&quot;</Code> run opens its session in the background (since v1.38): it is left out
+                of the sidebar lists and ⌘[ ], and you reach it from <strong>Open session</strong> on the run row. A Claude
+                Code or Codex session that has been idle for 10 minutes is closed; the run row then offers{" "}
+                <strong>Resume</strong>.
               </li>
               <li>
                 <Code>schedule</Code> is a five-field cron in your Mac&apos;s local time, or <Code>@hourly</Code>{" "}
@@ -695,14 +749,16 @@ export default function AiControlApiPage() {
               rows={[
                 ["List workspaces, templates and sessions", "Do anything while the API is switched off (the default)"],
                 ["Open sessions (and register a new folder as a workspace)", "Type text while a question is on screen (unless it passes force)"],
-                ["Read, type into, rename, focus, release and close any session — including ones you opened", "Keep waiting on a session after you click Disconnect AI"],
+                ["Read, type into, rename, focus, release and close any session — including ones you opened", "Keep waiting on a session once it is released"],
                 ["Unregister a workspace it registered, once it has no sessions", "Unregister, move or re-flag a workspace you added"],
               ]}
             />
             <P>
               Since v1.11.0 the API reaches every session in the app while it is switched on, not only the ones it
-              opened. A session turns green the first time an agent works in it, so you can see where it is. Disconnect
-              AI stops an agent that is waiting on that session; to end access altogether, switch the API off in
+              opened. A session turns green the first time an agent works in it, so you can see where it is. The green mark
+              is a label, not a permission. <Code>release</Code> (MCP <Code>release_session</Code>) takes it off and
+              stops a wait in progress with <Code>409 disconnected</Code>; the next call from the API marks the session
+              again. The sidebar has no per-session switch for this — to end access altogether, switch the API off in
               Settings → Agents.
             </P>
             <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
@@ -760,6 +816,26 @@ export default function AiControlApiPage() {
                 [<Code key="c">promptSent: false</Code>, "The program is asking something (often folder trust)", "Read the screen, answer with keys, then send"],
                 ["Port already in use", "Another process holds the port", "Pick another port in Settings, then re-run the MCP command"],
                 ["Setting is missing", "App older than v1.9.0", "Update CLI Manager"],
+                [<Code key="c">404 no_route</Code>, "The app is older than the route you called", "Update CLI Manager — see the versions below"],
+                [<Code key="c">404 template_not_found</Code>, "No saved template has that name or id", "Run GET /v1/templates, or pass command instead"],
+              ]}
+            />
+            <P>The first app version that has each part of the API:</P>
+            <Table
+              head={["Version", "Added"]}
+              rows={[
+                ["v1.9", "The API, MCP and REST"],
+                ["v1.11", "Reaches every session, not only the ones it opened"],
+                ["v1.12", "Master sessions (X-Caller-Session), ephemeral and unregistered workspaces"],
+                ["v1.18", "Inbox"],
+                ["v1.21", "Session folders, related sessions, handTo"],
+                ["v1.24", "Checklists"],
+                ["v1.28", "Agent conversations"],
+                ["v1.31", "Fork"],
+                ["v1.34", "Autocron"],
+                ["v1.37", "Queues, submitted: false, inbox Reply"],
+                ["v1.38", "Role and tags, background Autocron sessions"],
+                ["v1.40", "turns, loops and usage"],
               ]}
             />
             <P>

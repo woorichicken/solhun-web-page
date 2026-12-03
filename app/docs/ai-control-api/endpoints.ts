@@ -25,20 +25,55 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "ref-sessions",
     title: "Sessions",
     endpoints: [
-      { method: "GET", path: "/v1/sessions", detail: "?scope=ai|all (default ai) &query=" },
+      {
+        method: "GET",
+        path: "/v1/sessions",
+        detail: "?scope=ai|all (default ai) &query= &role=lead|work|talk|watch (anything else: 400 bad_role) &tag=",
+      },
       {
         method: "POST",
         path: "/v1/sessions",
-        detail: "path or workspaceId; template or command; name, prompt, focus; folder, ephemeral, sessionFolder",
+        detail: "path or workspaceId; template or command; name, prompt, focus; folder, ephemeral, sessionFolder; role, tags",
       },
       { method: "GET", path: "/v1/sessions/:id", detail: "The session" },
       { method: "GET", path: "/v1/sessions/:id/output", detail: "?mode=screen|tail&lines=" },
-      { method: "POST", path: "/v1/sessions/:id/input", detail: "text, submit (default true), keys[], force" },
+      {
+        method: "GET",
+        path: "/v1/sessions/:id/turns",
+        detail:
+          "?limit= (default 20, max 200) → { session, agent, conversationId, total, truncated, working, turns[] } — the last turns of the agent's conversation, oldest first, read from its transcript. Not masked. 404 no_conversation",
+      },
+      {
+        method: "POST",
+        path: "/v1/sessions/:id/input",
+        detail: "text, submit (default true), keys[], force → the session; submitted: false when the text is still in the agent's input box after Enter",
+      },
       { method: "POST", path: "/v1/sessions/:id/wait", detail: "timeoutMs (≤ 600000), quietMs, lines → output + timedOut, waitedMs, sleptMs" },
       { method: "POST", path: "/v1/sessions/:id/focus", detail: "Shows it in the app; the window is never raised" },
       { method: "POST", path: "/v1/sessions/:id/rename", detail: "name (up to 80 characters)" },
+      {
+        method: "POST",
+        path: "/v1/sessions/:id/labels",
+        detail: "role (lead | work | talk | watch, or null to clear), tags[] (replaces the list, [] clears) — a label change: no AI mark, no relation",
+      },
       { method: "POST", path: "/v1/sessions/:id/release", detail: "Hands the session to you and clears the AI mark" },
       { method: "DELETE", path: "/v1/sessions/:id", detail: "Kills the terminal — any session. ?handTo=<id> copies its Related pairs first" },
+    ],
+  },
+  {
+    id: "ref-loops-usage",
+    title: "Loops and usage",
+    endpoints: [
+      {
+        method: "GET",
+        path: "/v1/loops",
+        detail: "{ projects[] } — id, name, cwd, running, status, loopCount, lastLoopAt. The id is a cron's loopProjectId. Read only",
+      },
+      {
+        method: "GET",
+        path: "/v1/usage",
+        detail: "{ claude, codex, updatedAt } — the app's own usage windows (Claude 5-hour and 7-day, Codex weekly) with reset times. No accounts, no emails",
+      },
     ],
   },
   {
@@ -59,7 +94,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     endpoints: [
       { method: "GET", path: "/v1/sessions/:id/conversations", detail: "Claude Code and Codex conversations for the session's folder (up to 30)" },
       { method: "POST", path: "/v1/sessions/:id/conversation", detail: "agent, id, resume?, force? — connects one to the session" },
-      { method: "POST", path: "/v1/sessions/:id/fork", detail: "scope (whole | excerpt), message, quote, turnIndex → 201 { session, messageSent }" },
+      { method: "POST", path: "/v1/sessions/:id/fork", detail: "scope (whole | excerpt), message, quote, turnIndex → 201 { session, scope, messageSent, note? }" },
     ],
   },
   {
@@ -83,6 +118,24 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       { method: "POST", path: "/v1/checklists/:checklist/items", detail: "items (string or list) or text — known text is skipped" },
       { method: "POST", path: "/v1/checklists/:checklist/items/:item", detail: "done and/or text; item by number from 1 or id" },
       { method: "DELETE", path: "/v1/checklists/:checklist/items/:item", detail: "Removes the item" },
+    ],
+  },
+  {
+    id: "ref-queues",
+    title: "Queues",
+    endpoints: [
+      {
+        method: "GET",
+        path: "/v1/queues",
+        detail:
+          "{ report, actionsEnabled, durationMs } — what the Status command in Settings → General prints. 404 not_configured without one; 502 status_command_failed",
+      },
+      {
+        method: "POST",
+        path: "/v1/queues/:source/:item/:action",
+        detail:
+          "Runs the Action command for one row's action → { ok, source, item, action, output, durationMs }. 404 actions_off, 409 action_not_offered, 502 action_failed",
+      },
     ],
   },
   {

@@ -264,6 +264,20 @@ const en: Content = {
             "Because nothing is built on install, a TypeScript plugin with imports must commit its bundled output.",
           ],
         },
+        { kind: "p", text: "**Publish it** — anyone can, with no review. Add the GitHub topic `climanager-plugin` to the repository; every plugin with that topic is listed at `github.com/topics/climanager-plugin`, and the app's plugin list will search the same topic." },
+        {
+          kind: "code",
+          code: "gh repo edit <owner>/<repo> --add-topic climanager-plugin",
+        },
+        {
+          kind: "bullets",
+          items: [
+            "Keep `climanager-plugin.json` at the **repository root** — the installer reads only the root. If the plugin's files live in a subfolder, point to them: `\"server\": \"plugin/server.mjs\"`, `\"panel\": { \"entry\": \"plugin/panel/index.html\" }`. The whole repository is copied, so imports inside it still work.",
+            "Write the manifest `name` and `description` and the repository description **in English** — they are what people see in the list. Other languages can follow in the README.",
+            "Give the README an install line (`owner/repo` in Settings › Plugins) and say what the plugin reaches; add a license.",
+            "Listed plugins are not reviewed. People install them the same way — one pinned commit, with the warning and the file list before anything is kept.",
+          ],
+        },
       ],
     },
     {
@@ -575,6 +589,20 @@ const ko: Content = {
             "**Check for update** 는 기본 브랜치의 맨 끝을 고정한 커밋과 비교해 차이(diff)를 보여 줍니다. **Update** 는 고정을 옮기고 플러그인의 자리와 스위치는 그대로 둡니다.",
             "취소하거나 실패한 설치는 아무것도 남기지 않고, 실패한 업데이트는 옛 커밋을 지킵니다.",
             "설치 때 빌드하지 않으므로, import 가 있는 TypeScript 플러그인은 묶은 결과물을 커밋해야 합니다.",
+          ],
+        },
+        { kind: "p", text: "**게시하기** — 누구나, 검토 없이 할 수 있습니다. 저장소에 GitHub topic `climanager-plugin` 을 달면 됩니다. 그 topic 이 달린 플러그인은 `github.com/topics/climanager-plugin` 에 모이고, 앱의 플러그인 목록도 같은 topic 으로 찾을 예정입니다." },
+        {
+          kind: "code",
+          code: "gh repo edit <owner>/<repo> --add-topic climanager-plugin",
+        },
+        {
+          kind: "bullets",
+          items: [
+            "`climanager-plugin.json` 은 **저장소 맨 위**에 둡니다 — 설치기는 맨 위만 읽습니다. 플러그인 파일이 하위 폴더에 있으면 경로로 가리키세요: `\"server\": \"plugin/server.mjs\"`, `\"panel\": { \"entry\": \"plugin/panel/index.html\" }`. 저장소 전체가 복사되므로 저장소 안의 import 는 그대로 됩니다.",
+            "매니페스트의 `name`·`description` 과 저장소 설명은 **영어로** 씁니다 — 목록에 보이는 글입니다. 다른 언어는 README 에 이어 쓰면 됩니다.",
+            "README 에 설치 한 줄(Settings › Plugins 에 `owner/repo`)과 플러그인이 닿는 곳을 적고, 라이선스를 답니다.",
+            "목록의 플러그인은 검토를 거치지 않습니다. 설치는 똑같이 — 커밋 하나에 고정하고, 무엇이든 남기기 전에 경고와 파일 목록을 보여 줍니다.",
           ],
         },
       ],

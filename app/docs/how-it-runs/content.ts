@@ -53,8 +53,8 @@ export type Content = {
     leads: [string, string][]
     work: string
     footer: string
-    // 첫 그림 아래 범례 — 색과 역할 이름을 잇는다(색만으로 뜻을 가르지 않게)
-    legend: [ "you" | "chief" | "lead" | "files" | "plain", string][]
+    // 첫 그림 아래 범례 — 선 종류마다 뜻(stack-diagram 처럼 선 모양으로 가른다)
+    legend: ["main" | "back" | "dash", string][]
     points: Point[]
   }
   start: {
@@ -62,6 +62,7 @@ export type Content = {
     caption: string
     launcher: string
     firstPrompt: string
+    filesLabel: string
     rows: [string, string][]
     reads: string
     session: [string, string]
@@ -294,10 +295,10 @@ export const CONTENT: Record<Lang, Content> = {
       request: "a request",
       decisions: "decisions",
       chief: ["Chief session", "reads the HQ folder · splits work"],
-      leads: [["Lead", "content"], ["Lead", "product"], ["Lead", "…one per domain"]],
+      leads: [["Lead", "content"], ["Lead", "product"], ["Lead", "…per domain"]],
       work: "Work sessions",
       footer: "each one writes a report card when it is done",
-      legend: [["you", "You"], ["chief", "Chief"], ["lead", "Lead"], ["files", "HQ files"], ["plain", "Work session"]],
+      legend: [["main", "work goes down"], ["back", "decisions come back"]],
       points: [
         { id: "you-chief", label: "You ↔ Chief", body: [
           "You talk to one session only: the chief. Ask in plain words; the chief turns the request into a batch folder with a brief.",
@@ -329,6 +330,7 @@ export const CONTENT: Record<Lang, Content> = {
       title: "The launcher's first prompt lists four file paths, plus a fifth when the lead has a guide; the lead session opens and reads each file",
       caption: "The prompt carries paths, not contents. Step ⑤ (dashed) is added only when that lead has a guide.",
       launcher: "Launcher",
+      filesLabel: "Files the lead reads",
       firstPrompt: "first prompt — paths only",
       rows: [
         ["① role card", "roles/team-lead.md"],
@@ -554,7 +556,7 @@ export const CONTENT: Record<Lang, Content> = {
       leads: [["팀장", "콘텐츠"], ["팀장", "제품"], ["팀장", "…영역마다 하나"]],
       work: "작업 세션",
       footer: "끝나면 각자 보고 카드를 쓴다",
-      legend: [["you", "나(사람)"], ["chief", "총괄"], ["lead", "팀장"], ["files", "본부 파일"], ["plain", "작업 세션"]],
+      legend: [["main", "일이 내려가는 길"], ["back", "결정이 올라오는 길"]],
       points: [
         { id: "you-chief", label: "사람 ↔ 총괄", body: [
           "사람은 세션 하나, 총괄과만 이야기합니다. 평소 말로 부탁하면 총괄이 배치 폴더와 지시문으로 바꿉니다.",
@@ -586,6 +588,7 @@ export const CONTENT: Record<Lang, Content> = {
       title: "런처의 첫 프롬프트는 파일 경로 네 개(가이드가 있으면 다섯 개)를 나열하고, 팀장 세션이 그 파일을 하나씩 열어 읽는다",
       caption: "프롬프트에는 내용이 아니라 경로가 들어갑니다. ⑤(점선)는 그 팀장에게 가이드가 있을 때만 붙습니다.",
       launcher: "런처",
+      filesLabel: "팀장이 읽는 파일",
       firstPrompt: "첫 프롬프트 — 경로만",
       rows: [
         ["① 역할 카드", "roles/team-lead.md"],

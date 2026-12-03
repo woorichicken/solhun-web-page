@@ -15,7 +15,7 @@ const GRID = "#E9ECF1"
 const RULE = "#CDD3DC" // 타일 · 캔버스 테두리
 const INK = "#1F2533"
 const NEUTRAL = "#5A6272" // 회색 선 · 묶음 이름
-const MUTED = "#737B8C" // 역할 줄
+const MUTED = "#626A7A" // 역할 줄 — 모눈 바탕 대비 5.2:1(작은 글자 4.5:1 이상, 리뷰 지적)
 const ACCENT = "#2563EB" // 주 흐름 — 그림마다 한 길
 const ACCENT_SOFT = "rgba(37,99,235,0.45)"
 const ACCENT_TINT = "rgba(37,99,235,0.035)"
@@ -34,13 +34,15 @@ const HIT_STROKE = 18
 export type DiagramProps = { active: string | null; onSelect: (pointId: string) => void }
 
 // 누를 수 있는 묶음 — 마우스 · 키보드(Enter · Space) 둘 다
-function Hot({ id, label, onSelect, children }: { id: string; label: string; onSelect: (id: string) => void; children: React.ReactNode }) {
+// 포커스는 단추마다 「ring」 표시가 붙은 모양(타일 · 줄 · 묶음 테두리 · 화살표)을 파랗게 굵게 한다 — 타일이 없는 단추도 Tab 위치가 보이게
+function Hot({ id, label, pressed, onSelect, children }: { id: string; label: string; pressed: boolean; onSelect: (id: string) => void; children: React.ReactNode }) {
   return (
     <g
       role="button"
       tabIndex={0}
       aria-label={label}
-      className="cursor-pointer outline-none [&:focus-visible_.tile]:stroke-[#2563EB] hover:opacity-80"
+      aria-pressed={pressed}
+      className="cursor-pointer outline-none hover:opacity-80 [&:focus-visible_.ring]:stroke-[#2563EB] [&:focus-visible_.ring]:[stroke-width:2.5px] [&:focus-visible_.ring-path]:[stroke-width:3px]"
       onClick={() => onSelect(id)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -87,7 +89,7 @@ function Node({ cx, top, icon, name, roles = [], dashed = false, active = false 
   return (
     <>
       <rect
-        className="tile"
+        className="tile ring"
         x={cx - TILE / 2}
         y={top}
         width={TILE}
@@ -123,7 +125,7 @@ function Node({ cx, top, icon, name, roles = [], dashed = false, active = false 
 }
 
 /** 묶음 상자 — 이름은 안쪽 왼쪽 위(테두리를 끊지 않는다). solid = 한 곳에서 도는 것 · dashed = 있을 때만 */
-function Group({ x, y, w, h, label, icon, logo, dashed = false }: {
+function Group({ x, y, w, h, label, icon, logo, dashed = false, ring = false }: {
   x: number
   y: number
   w: number
@@ -132,11 +134,12 @@ function Group({ x, y, w, h, label, icon, logo, dashed = false }: {
   icon?: IconName
   logo?: string
   dashed?: boolean
+  ring?: boolean
 }) {
   return (
     <>
-      <rect x={x} y={y} width={w} height={h} rx={10} fill={ACCENT_TINT} stroke={dashed ? NEUTRAL : ACCENT_SOFT} strokeWidth={1.4} strokeDasharray={dashed ? "5 4" : undefined} />
-      {logo ? <image href={logo} x={x + 12} y={y + 10} width={16} height={16} /> : null}
+      <rect className={ring ? "ring" : undefined} x={x} y={y} width={w} height={h} rx={10} fill={ACCENT_TINT} stroke={dashed ? NEUTRAL : ACCENT_SOFT} strokeWidth={1.4} strokeDasharray={dashed ? "5 4" : undefined} />
+      {logo ? <image href={logo} x={x + 12} y={y + 10} width={16} height={16} aria-hidden="true" /> : null}
       {icon ? <Icon name={icon} x={x + 12} y={y + 10} size={16} /> : null}
       <text x={x + 34} y={y + 23} fontSize={SMALL_FONT} fontWeight={600} fill={dashed ? NEUTRAL : ACCENT} fontFamily={SANS}>
         {label}
@@ -167,7 +170,7 @@ function Edge({ marker, d, kind = "main", active = false, label, labelX, labelY,
   return (
     <>
       <path d={d} fill="none" stroke="transparent" strokeWidth={HIT_STROKE} />
-      <path d={d} fill="none" stroke={look.stroke} strokeWidth={active ? 2.8 : 1.6} strokeDasharray={look.dash} markerEnd={`url(#${marker}-${kind === "main" ? "main" : "back"})`} />
+      <path className="ring-path" d={d} fill="none" stroke={look.stroke} strokeWidth={active ? 2.8 : 1.6} strokeDasharray={look.dash} markerEnd={`url(#${marker}-${kind === "main" ? "main" : "back"})`} />
       {label ? (
         <text
           x={labelX}
@@ -267,22 +270,22 @@ export function WhoDoesWhatDiagram({ t, active, onSelect }: DiagramProps & { t: 
   const WORK_TOP = 388
   return (
     <Figure id="who" title={t.title} height={500} caption={t.caption} legend={t.legend}>
-      <Group x={8} y={96} w={344} h={396} label="CLI Manager" logo="/solhun-logo.png" />
-      <Hot id="you-chief" label={L("you-chief")} onSelect={onSelect}>
+      <Group x={8} y={96} w={344} h={396} label="CLI Manager" logo="/docs/how-it-runs/climanager-mark.png" />
+      <Hot id="you-chief" label={L("you-chief")} pressed={is("you-chief")} onSelect={onSelect}>
         <Edge marker={m} d={`M168 82 V${CHIEF_TOP - 6}`} label={t.request} labelX={160} labelY={144} anchor="end" active={is("you-chief")} />
         <Edge marker={m} kind="back" d={`M192 ${CHIEF_TOP - 6} V82`} label={t.decisions} labelX={200} labelY={144} active={is("you-chief")} />
         <Node cx={180} top={YOU_TOP} icon="user" name={t.you} active={is("you-chief")} />
       </Hot>
-      <Hot id="chief-lead" label={L("chief-lead")} onSelect={onSelect}>
+      <Hot id="chief-lead" label={L("chief-lead")} pressed={is("chief-lead")} onSelect={onSelect}>
         {/* 가운데 줄기는 한 번만 그린다 — 겹치면 화살촉이 두 번 찍힌다 */}
         {leadCx.map((cx) => (
           <Edge key={cx} marker={m} d={cx === 180 ? `M180 ${CHIEF_TOP + 84} V${LEAD_TOP - 6}` : `M180 ${CHIEF_TOP + 84} V${BUS_Y} H${cx} V${LEAD_TOP - 6}`} active={is("chief-lead")} />
         ))}
       </Hot>
-      <Hot id="chief" label={L("chief")} onSelect={onSelect}>
+      <Hot id="chief" label={L("chief")} pressed={is("chief")} onSelect={onSelect}>
         <Node cx={180} top={CHIEF_TOP} icon="chief" name={t.chief[0]} roles={[t.chief[1]]} active={is("chief")} />
       </Hot>
-      <Hot id="lead-work" label={L("lead-work")} onSelect={onSelect}>
+      <Hot id="lead-work" label={L("lead-work")} pressed={is("lead-work")} onSelect={onSelect}>
         {leadCx.map((cx) => (
           <Edge key={cx} marker={m} d={`M${cx} ${LEAD_TOP + 84} V${WORK_TOP - 6}`} active={is("lead-work")} />
         ))}
@@ -290,14 +293,14 @@ export function WhoDoesWhatDiagram({ t, active, onSelect }: DiagramProps & { t: 
           <Node key={`w${cx}`} cx={cx} top={WORK_TOP} icon="work" name={t.work} active={is("lead-work")} />
         ))}
       </Hot>
-      <Hot id="lead" label={L("lead")} onSelect={onSelect}>
+      <Hot id="lead" label={L("lead")} pressed={is("lead")} onSelect={onSelect}>
         {t.leads.map(([name, role], i) => (
           // 셋째 칸(「…영역마다 하나」)은 정해진 팀장이 아니라 늘어날 자리 — 점선 타일
           <Node key={i} cx={leadCx[i]} top={LEAD_TOP} icon="lead" name={name} roles={[role]} dashed={i === t.leads.length - 1} active={is("lead")} />
         ))}
       </Hot>
-      <Hot id="report" label={L("report")} onSelect={onSelect}>
-        <rect x={20} y={460} width={320} height={24} fill="transparent" />
+      <Hot id="report" label={L("report")} pressed={is("report")} onSelect={onSelect}>
+        <rect className="ring" x={20} y={460} width={320} height={24} rx={6} fill="transparent" />
         <text x={180} y={477} textAnchor="middle" fontSize={SMALL_FONT} fill={is("report") ? INK : NEUTRAL} fontWeight={is("report") ? 700 : 500} fontFamily={SANS}>
           ↑ {t.footer}
         </text>
@@ -318,7 +321,7 @@ export function LeadStartDiagram({ t, active, onSelect }: DiagramProps & { t: Co
   const SESSION_TOP = 376
   return (
     <Figure id="start" title={t.title} height={470} caption={t.caption}>
-      <Hot id="launcher" label={L("launcher")} onSelect={onSelect}>
+      <Hot id="launcher" label={L("launcher")} pressed={is("launcher")} onSelect={onSelect}>
         <Edge marker={m} d={`M180 96 V${GROUP_TOP - 6}`} label={t.firstPrompt} labelX={190} labelY={118} active={is("launcher")} />
         <Node cx={180} top={12} icon="launcher" name={t.launcher} roles={["team-lead.mjs open <project>"]} active={is("launcher")} />
       </Hot>
@@ -328,8 +331,9 @@ export function LeadStartDiagram({ t, active, onSelect }: DiagramProps & { t: Co
         const id = rowIds[i]
         const optional = id === "guide" // 가이드가 있을 때만 붙는 칸 — 점선
         return (
-          <Hot key={id} id={id} label={L(id)} onSelect={onSelect}>
+          <Hot key={id} id={id} label={L(id)} pressed={is(id)} onSelect={onSelect}>
             <rect
+              className="ring"
               x={16}
               y={y}
               width={328}
@@ -350,7 +354,7 @@ export function LeadStartDiagram({ t, active, onSelect }: DiagramProps & { t: Co
           </Hot>
         )
       })}
-      <Hot id="lead-session" label={L("lead-session")} onSelect={onSelect}>
+      <Hot id="lead-session" label={L("lead-session")} pressed={is("lead-session")} onSelect={onSelect}>
         <Edge marker={m} d={`M180 ${GROUP_TOP + 196} V${SESSION_TOP - 6}`} label={t.reads} labelX={190} labelY={352} active={is("lead-session")} />
         <Node cx={180} top={SESSION_TOP} icon="lead" name={t.session[0]} roles={[t.session[1]]} active={is("lead-session")} />
       </Hot>
@@ -374,20 +378,20 @@ export function GuideLoopDiagram({ t, active, onSelect }: DiagramProps & { t: Co
       <Edge marker={m} d={`M${RIGHT} ${TOP_ROW + 100} V${BOTTOM_ROW - 6}`} />
       <Edge marker={m} d={`M${RIGHT - TILE / 2 - 6} ${tileMid(BOTTOM_ROW)} H${LEFT + TILE / 2 + 6}`} />
       <Edge marker={m} kind="back" d={`M${LEFT} ${BOTTOM_ROW - 6} V${TOP_ROW + 100}`} label={t.next} labelX={LEFT + 10} labelY={150} />
-      <Hot id="collect" label={L("collect")} onSelect={onSelect}>
+      <Hot id="collect" label={L("collect")} pressed={is("collect")} onSelect={onSelect}>
         <Node cx={LEFT} top={TOP_ROW} icon="collect" name={t.collect[0]} roles={t.collect.slice(1)} active={is("collect")} />
       </Hot>
-      <Hot id="approve" label={L("approve")} onSelect={onSelect}>
+      <Hot id="approve" label={L("approve")} pressed={is("approve")} onSelect={onSelect}>
         <Node cx={RIGHT} top={TOP_ROW} icon="approve" name={t.approve[0]} roles={t.approve.slice(1)} active={is("approve")} />
       </Hot>
-      <Hot id="use" label={L("use")} onSelect={onSelect}>
+      <Hot id="use" label={L("use")} pressed={is("use")} onSelect={onSelect}>
         <Node cx={RIGHT} top={BOTTOM_ROW} icon="use" name={t.use[0]} roles={t.use.slice(1)} active={is("use")} />
       </Hot>
-      <Hot id="fix" label={L("fix")} onSelect={onSelect}>
+      <Hot id="fix" label={L("fix")} pressed={is("fix")} onSelect={onSelect}>
         <Node cx={LEFT} top={BOTTOM_ROW} icon="fix" name={t.fix[0]} roles={t.fix.slice(1)} active={is("fix")} />
       </Hot>
-      <Hot id="shared" label={L("shared")} onSelect={onSelect}>
-        <Group x={8} y={296} w={344} h={66} label={t.sharedTitle} icon="link" dashed />
+      <Hot id="shared" label={L("shared")} pressed={is("shared")} onSelect={onSelect}>
+        <Group x={8} y={296} w={344} h={66} label={t.sharedTitle} icon="link" dashed ring />
         {is("shared") ? <rect x={8} y={296} width={344} height={66} rx={10} fill="none" stroke={ACCENT} strokeWidth={2} /> : null}
         <text x={20} y={346} fontSize={SMALL_FONT} fill={MUTED} fontFamily={MONO}>
           {t.sharedLine}

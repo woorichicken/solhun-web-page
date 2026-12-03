@@ -264,7 +264,7 @@ const en: Content = {
             "Because nothing is built on install, a TypeScript plugin with imports must commit its bundled output.",
           ],
         },
-        { kind: "p", text: "**Publish it** — anyone can, with no review. Add the GitHub topic `climanager-plugin` to the repository; every plugin with that topic is listed at `github.com/topics/climanager-plugin`, and the app's plugin list will search the same topic." },
+        { kind: "p", text: "**Publish it** — anyone can, with no review. Add the GitHub topic `climanager-plugin` to the repository; every plugin with that topic is listed at `github.com/topics/climanager-plugin`, and CLI Manager 1.43+ lists it in Settings › Plugins › Browse (**Find plugins**), each row marked «Not reviewed»; **Install…** opens the same approval dialog." },
         {
           kind: "code",
           code: "gh repo edit <owner>/<repo> --add-topic climanager-plugin",
@@ -591,7 +591,7 @@ const ko: Content = {
             "설치 때 빌드하지 않으므로, import 가 있는 TypeScript 플러그인은 묶은 결과물을 커밋해야 합니다.",
           ],
         },
-        { kind: "p", text: "**게시하기** — 누구나, 검토 없이 할 수 있습니다. 저장소에 GitHub topic `climanager-plugin` 을 달면 됩니다. 그 topic 이 달린 플러그인은 `github.com/topics/climanager-plugin` 에 모이고, 앱의 플러그인 목록도 같은 topic 으로 찾을 예정입니다." },
+        { kind: "p", text: "**게시하기** — 누구나, 검토 없이 할 수 있습니다. 저장소에 GitHub topic `climanager-plugin` 을 달면 됩니다. 그 topic 이 달린 플러그인은 `github.com/topics/climanager-plugin` 에 모이고, CLI Manager 1.43 부터는 Settings › Plugins › Browse(**Find plugins**)에도 나옵니다. 줄마다 «Not reviewed» 표시가 붙고, **Install…** 을 누르면 같은 승인 창이 뜹니다." },
         {
           kind: "code",
           code: "gh repo edit <owner>/<repo> --add-topic climanager-plugin",

@@ -123,6 +123,25 @@ function Bullets({ items }: { items: string[] }) {
   )
 }
 
+/** 앱이 주는 부품 — 체크리스트처럼 한 줄씩(제보 ce2564ce · 「체크리스트처럼 따로 나누어서 컴팩트하게」) */
+function Checklist({ intro, items }: { intro: string; items: string[] }) {
+  return (
+    <>
+      <P text={intro} />
+      <ul className="w-full rounded-lg border border-[rgba(55,50,47,0.12)] bg-white divide-y divide-[rgba(55,50,47,0.08)] font-sans">
+        {items.map((item) => (
+          <li key={item} className="flex items-start gap-3 px-4 py-2.5 text-[15px] leading-6 text-[#605A57]">
+            <Check className="mt-1 h-4 w-4 shrink-0 text-[#37322F]" aria-hidden="true" />
+            <span>
+              <Rich text={item} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
 function Tree({ children }: { children: string }) {
   return (
     <pre className="w-full overflow-x-auto rounded-lg bg-[#1C1B1F] text-[#E7E5E4] text-[13px] leading-6 p-4 font-mono">
@@ -440,6 +459,7 @@ export function HowItRunsView() {
           </header>
 
           <Section id="overview" title={t.overview.title} ui={t.ui} api={api}>
+            <Checklist intro={t.overview.intro} items={t.overview.parts} />
             {t.overview.paras.map((p) => (
               <P key={p} text={p} />
             ))}

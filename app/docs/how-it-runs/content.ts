@@ -33,7 +33,7 @@ export type Content = {
   title: string
   lead: string
   nav: DocsNavGroup[]
-  overview: { title: string; paras: string[] }
+  overview: { title: string; intro: string; parts: string[]; paras: string[] }
   roles: { title: string; table: Table }
   folder: { title: string; para: string; tree: string }
   batches: { title: string; para: string; tree: string }
@@ -179,8 +179,16 @@ export const CONTENT: Record<Lang, Content> = {
     ],
     overview: {
       title: "What this is",
+      intro: "The app gives you the parts:",
+      parts: [
+        "[Sessions](api:states) — an agent opens a terminal, types into it and reads the screen",
+        "[Master sessions](api:orchestrators) — the session that opened others is marked as their master",
+        "[Related sessions](api:related) — sessions that worked together are listed in one place",
+        "[Inbox](api:inbox) — what only a human can do (a sign-in, a look, a question) waits here",
+        "[Checklists](api:checklists) — a plan lives here instead of in a reply that scrolls away",
+      ],
       paras: [
-        "The app gives you the parts: sessions an agent can open and read, [master sessions](api:orchestrators), [related sessions](api:related), an [inbox](api:inbox) for things only a human can do, and [checklists](api:checklists). How you arrange agents on top of them is up to you. Below is one arrangement that runs every day, with the personal details left out.",
+        "How you arrange agents on top of them is up to you. Below is one arrangement that runs every day, with the personal details left out.",
         "Two ideas carry it. Everything an agent should remember lives in files, so a new or compacted session can read its way back in. And nothing leaves the machine — no message, merge or post — until the person says yes.",
       ],
     },
@@ -427,8 +435,16 @@ export const CONTENT: Record<Lang, Content> = {
     ],
     overview: {
       title: "이게 무엇인가",
+      intro: "앱은 부품을 줍니다:",
+      parts: [
+        "[세션](api:states) — 에이전트가 터미널을 열고, 입력하고, 화면을 읽는다",
+        "[마스터 세션](api:orchestrators) — 다른 세션을 연 세션이 그 세션들의 마스터로 표시된다",
+        "[관련 세션](api:related) — 같이 일한 세션이 한곳에 묶인다",
+        "[인박스](api:inbox) — 사람만 할 수 있는 일(로그인 · 확인 · 질문)이 여기서 기다린다",
+        "[체크리스트](api:checklists) — 계획을 흘러가는 답 대신 여기에 둔다",
+      ],
       paras: [
-        "앱은 부품을 줍니다 — 에이전트가 열고 읽는 세션, [마스터 세션](api:orchestrators), [관련 세션](api:related), 사람만 할 수 있는 일을 받는 [인박스](api:inbox), [체크리스트](api:checklists). 그 위에 에이전트를 어떻게 배치할지는 쓰는 사람 몫입니다. 아래는 매일 도는 배치 하나를 개인 정보만 빼고 옮긴 것입니다.",
+        "그 위에 에이전트를 어떻게 배치할지는 쓰는 사람 몫입니다. 아래는 매일 도는 배치 하나를 개인 정보만 빼고 옮긴 것입니다.",
         "두 가지 생각이 받칩니다. 에이전트가 기억해야 할 것은 모두 파일에 둡니다 — 새 세션이나 압축된 세션이 파일을 읽고 따라잡습니다. 그리고 사람이 「예」 하기 전에는 아무것도 밖으로 나가지 않습니다 — 메시지도, 머지도, 게시도.",
       ],
     },

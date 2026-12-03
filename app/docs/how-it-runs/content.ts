@@ -31,7 +31,6 @@ export type Content = {
     dragHint: string
   }
   title: string
-  lead: string
   nav: DocsNavGroup[]
   overview: { title: string; intro: string; parts: string[]; paras: string[] }
   roles: { title: string; table: Table }
@@ -82,7 +81,7 @@ export type Content = {
   }
 }
 
-const EN_TREE = `chief/
+const EN_TREE = `chief/                 any name — this is an example
 ├── README.md          read order for a new chief session
 ├── GUIDE.md           when to read what, and what to run
 ├── NOW.md             generated snapshot of what is running (not committed)
@@ -105,7 +104,7 @@ const EN_TREE = `chief/
 ├── retro/             YYYY-Www.md — weekly retrospective across batches
 └── bin/               small Node scripts that draft lines for the chief to confirm`
 
-const KO_TREE = `chief/
+const KO_TREE = `chief/                 이름은 임의 — 예시입니다
 ├── README.md          새 총괄 세션이 읽는 순서
 ├── GUIDE.md           언제 무엇을 읽고 무엇을 돌리나
 ├── NOW.md             지금 도는 일 — 스크립트가 만든다(커밋 안 함)
@@ -160,8 +159,6 @@ export const CONTENT: Record<Lang, Content> = {
       dragHint: "Drag over any text to leave feedback on it.",
     },
     title: "How a team of agents runs",
-    lead:
-      "One person, one chief session, a lead session per domain and the work sessions they open — all in CLI Manager terminals you can watch. This is an example setup, not a built-in feature: a folder of Markdown files, a few small scripts and the AI Control API.",
     nav: [
       { label: "The setup", items: [
         { id: "overview", label: "What this is" },
@@ -182,7 +179,7 @@ export const CONTENT: Record<Lang, Content> = {
     ],
     overview: {
       title: "What this is",
-      intro: "The app gives you the parts:",
+      intro: "Parts in the app:",
       parts: [
         "[Sessions](api:states) — an agent opens a terminal, types into it and reads the screen",
         "[Master sessions](api:orchestrators) — the session that opened others is marked as their master",
@@ -418,8 +415,6 @@ export const CONTENT: Record<Lang, Content> = {
       dragHint: "글을 드래그하면 그 부분에 피드백을 남길 수 있습니다.",
     },
     title: "에이전트 팀은 이렇게 돈다",
-    lead:
-      "사람 한 명, 총괄 세션 하나, 영역마다 팀장 세션, 그리고 팀장이 여는 작업 세션 — 모두 지켜볼 수 있는 CLI Manager 터미널 안에서 돕니다. 앱에 들어 있는 기능이 아니라 예시 설정입니다. 마크다운 폴더 하나와 작은 스크립트 몇 개, 그리고 AI Control API 로 만듭니다.",
     nav: [
       { label: "설정", items: [
         { id: "overview", label: "이게 무엇인가" },
@@ -440,7 +435,7 @@ export const CONTENT: Record<Lang, Content> = {
     ],
     overview: {
       title: "이게 무엇인가",
-      intro: "앱은 부품을 줍니다:",
+      intro: "앱에 있는 부품:",
       parts: [
         "[세션](api:states) — 에이전트가 터미널을 열고, 입력하고, 화면을 읽는다",
         "[마스터 세션](api:orchestrators) — 다른 세션을 연 세션이 그 세션들의 마스터로 표시된다",

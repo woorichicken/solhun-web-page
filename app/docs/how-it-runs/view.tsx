@@ -325,7 +325,7 @@ function Points({ points, active, onToggle, ui, api }: { points: Point[]; active
 }
 
 function Hint({ text }: { text: string }) {
-  return <p className="text-[#605A57] text-sm font-sans text-center">👆 {text}</p>
+  return <p className="text-[#605A57] text-sm font-sans text-center">{text}</p>
 }
 
 // ───────── 화면 ─────────
@@ -488,9 +488,6 @@ export function HowItRunsView() {
             <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">
               <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].title}</span>])} />
             </h1>
-            <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">
-              <Overlay shown={lang} items={LANGS.map((l) => [l, <span key={l} lang={l}>{CONTENT[l].lead}</span>])} />
-            </p>
             {admin ? (
               <>
                 <p className="text-[#605A57] text-sm font-sans">

@@ -53,6 +53,8 @@ export type Content = {
     leads: [string, string][]
     work: string
     footer: string
+    // 첫 그림 아래 범례 — 색과 역할 이름을 잇는다(색만으로 뜻을 가르지 않게)
+    legend: [ "you" | "chief" | "lead" | "files" | "plain", string][]
     points: Point[]
   }
   start: {
@@ -295,6 +297,7 @@ export const CONTENT: Record<Lang, Content> = {
       leads: [["Lead", "content"], ["Lead", "product"], ["Lead", "…one per domain"]],
       work: "Work sessions",
       footer: "each one writes a report card when it is done",
+      legend: [["you", "You"], ["chief", "Chief"], ["lead", "Lead"], ["files", "HQ files"], ["plain", "Work session"]],
       points: [
         { id: "you-chief", label: "You ↔ Chief", body: [
           "You talk to one session only: the chief. Ask in plain words; the chief turns the request into a batch folder with a brief.",
@@ -551,6 +554,7 @@ export const CONTENT: Record<Lang, Content> = {
       leads: [["팀장", "콘텐츠"], ["팀장", "제품"], ["팀장", "…영역마다 하나"]],
       work: "작업 세션",
       footer: "끝나면 각자 보고 카드를 쓴다",
+      legend: [["you", "나(사람)"], ["chief", "총괄"], ["lead", "팀장"], ["files", "본부 파일"], ["plain", "작업 세션"]],
       points: [
         { id: "you-chief", label: "사람 ↔ 총괄", body: [
           "사람은 세션 하나, 총괄과만 이야기합니다. 평소 말로 부탁하면 총괄이 배치 폴더와 지시문으로 바꿉니다.",

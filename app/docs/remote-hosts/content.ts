@@ -1,7 +1,7 @@
 // 「Remote hosts」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, **굵게**, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/decisions/0021 · 0018 · docs/architecture/control-api.md 「Remote hosts」 · README 「Remote Hosts」.
-// 기준: 앱 1.45.0(2026-12-04). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
+// 기준: 앱 1.47.0(2026-12-05 — Control API 호스트 편집). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 
 export type Lang = "en" | "ko"
@@ -58,6 +58,9 @@ chmod 600 ~/.config/climanager-tokens/token-work`
 
 const API_EXAMPLE = `curl -s "\${H[@]}" "$URL/v1/hosts"                      # the list in Settings — no ssh is run
 curl -s "\${H[@]}" -X POST "$URL/v1/hosts/my-server/check"   # one ssh, up to ~25 s
+curl -s "\${H[@]}" -d '{"name":"build-box","target":"me@build-box:2222","claudeAccount":{"mode":"aswap"}}' "$URL/v1/hosts"   # add (1.47+)
+curl -s "\${H[@]}" -d '{"enabled":false}' "$URL/v1/hosts/build-box"          # edit — only hosts the API added
+curl -s "\${H[@]}" -X DELETE "$URL/v1/hosts/build-box"
 curl -s "\${H[@]}" -d '{"path":"'$PWD'","command":"claude","host":"my-server","remoteCwd":"~/work/app","prompt":"run the tests"}' \\
   "$URL/v1/sessions"`
 
@@ -113,7 +116,7 @@ const en: Content = {
           ],
         },
         { kind: "p", text: "The session shows up in the sidebar, tabs, Board and Map like any other, with a small mark for the host. Status dots, the Control API's read/wait/input, and Chat for Claude all work on it." },
-        { kind: "p", text: "Remote sessions arrived in **1.43**. The host list in Settings, **Check**, Claude accounts and the host's own skills in the `/` menu came in **1.45**; this page describes 1.45." },
+        { kind: "p", text: "Remote sessions arrived in **1.43**. The host list in Settings, **Check**, Claude accounts and the host's own skills in the `/` menu came in **1.45**; since **1.47** the Control API can also add, edit and delete hosts it added. This page describes 1.47." },
       ],
     },
     {
@@ -274,15 +277,15 @@ const en: Content = {
             "The phone page lists and shows remote sessions but cannot create them or edit hosts.",
           ],
         },
-        { kind: "p", text: "Editing hosts is done in Settings only." },
+        { kind: "p", text: "Hosts you add in Settings are yours: the Control API cannot edit or delete them (see below)." },
       ],
     },
     {
       id: "api",
       title: "Control API",
       blocks: [
-        { kind: "p", text: "With the [AI Control API](href:/docs/ai-control-api) on, an agent can read the host list, run Check and open a session on a host. Adding, editing and deleting hosts stay in Settings." },
-        { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, open_session with host / remote_cwd)" },
+        { kind: "p", text: "With the [AI Control API](href:/docs/ai-control-api) on, an agent can read the host list, run Check, open a session on a host, and (1.47+) add hosts and then edit or delete the ones it added." },
+        { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, add_host, update_host, remove_host, open_session with host / remote_cwd)" },
         {
           kind: "bullets",
           items: [
@@ -291,6 +294,7 @@ const en: Content = {
             "A value that is in no entry is still used as a plain ssh destination, so existing scripts keep working. The list is what the app offers, not an allow-list.",
             "`remoteCwd` overrides the folder. A bad target answers `400 bad_remote`; an unknown host in `check` answers `404 unknown_host`.",
             "A session reports its `remote` — host, folder, and the chosen account as a name only. No token value passes through the API.",
+            "Adding uses the same checks as Settings (no target that starts with `-`, no shell characters, ports 1–65535). A host the API added shows **Added by API** in Settings and `\"addedBy\": \"api\"` in the list. Editing or deleting a host added in Settings answers `403 added_by_user`.",
           ],
         },
       ],
@@ -373,7 +377,7 @@ const ko: Content = {
           ],
         },
         { kind: "p", text: "세션은 사이드바·탭·Board·Map 에 다른 세션과 똑같이 나오고 호스트 표시만 작게 붙습니다. 상태 점, Control API 의 읽기·기다리기·입력, Claude 의 Chat 이 그대로 됩니다." },
-        { kind: "p", text: "원격 세션은 **1.43** 에 들어왔고, Settings 의 호스트 목록·**Check**·Claude 계정·`/` 메뉴의 호스트 스킬은 **1.45** 에 들어왔습니다. 이 글은 1.45 기준입니다." },
+        { kind: "p", text: "원격 세션은 **1.43** 에 들어왔고, Settings 의 호스트 목록·**Check**·Claude 계정·`/` 메뉴의 호스트 스킬은 **1.45** 에 들어왔습니다. **1.47** 부터는 Control API 도 자기가 더한 호스트를 추가·수정·삭제합니다. 이 글은 1.47 기준입니다." },
       ],
     },
     {
@@ -534,15 +538,15 @@ const ko: Content = {
             "폰 페이지는 원격 세션을 목록과 화면으로 보여 주지만 만들거나 호스트를 고칠 수는 없습니다.",
           ],
         },
-        { kind: "p", text: "호스트 편집은 Settings 에서만 합니다." },
+        { kind: "p", text: "Settings 에서 더한 호스트는 사람 것입니다. Control API 는 그 항목을 고치거나 지우지 못합니다(아래)." },
       ],
     },
     {
       id: "api",
       title: "Control API",
       blocks: [
-        { kind: "p", text: "[AI Control API](href:/docs/ai-control-api) 가 켜져 있으면 에이전트가 호스트 목록을 읽고, Check 를 돌리고, 호스트에서 세션을 열 수 있습니다. 호스트 추가·수정·삭제는 Settings 에서만 합니다." },
-        { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, host / remote_cwd 를 준 open_session)" },
+        { kind: "p", text: "[AI Control API](href:/docs/ai-control-api) 가 켜져 있으면 에이전트가 호스트 목록을 읽고, Check 를 돌리고, 호스트에서 세션을 열 수 있습니다. **1.47** 부터는 호스트를 더하고, 자기가 더한 호스트를 고치거나 지울 수도 있습니다." },
+        { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, add_host, update_host, remove_host, host / remote_cwd 를 준 open_session)" },
         {
           kind: "bullets",
           items: [
@@ -551,6 +555,7 @@ const ko: Content = {
             "어느 항목에도 없는 값은 지금처럼 평범한 ssh 목적지로 열립니다. 기존 스크립트가 그대로 돕니다. 목록은 앱이 권하는 것이지 허용 목록이 아닙니다.",
             "`remoteCwd` 는 폴더를 덮어씁니다. 잘못된 target 은 `400 bad_remote`, `check` 에 모르는 호스트면 `404 unknown_host` 입니다.",
             "세션의 `remote` 에 호스트·폴더·고른 계정(이름만)이 나옵니다. 토큰 값은 API 로 오가지 않습니다.",
+            "추가는 Settings 와 같은 검사를 거칩니다(`-` 로 시작하는 target·셸 문자 거절, 포트 1–65535). API 가 더한 호스트는 Settings 에 **Added by API** 로, 목록에 `\"addedBy\": \"api\"` 로 보입니다. Settings 에서 더한 호스트를 고치거나 지우면 `403 added_by_user` 입니다.",
           ],
         },
       ],

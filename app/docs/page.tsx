@@ -27,6 +27,13 @@ const GUIDES = [
       "Add a panel or an @ menu group with a folder: the manifest, the server's JSON lines, the sandboxed panel, installing from a folder or GitHub, and a minimal example.",
     badge: "New in v1.40",
   },
+  {
+    href: "/docs/remote-hosts",
+    title: "Remote hosts",
+    description:
+      "Run sessions on another machine over ssh, kept alive in tmux: add a host, Check it, pick a Claude account with a setup token, and what happens when the connection drops.",
+    badge: "New in v1.45",
+  },
 ]
 
 export default function DocsPage() {

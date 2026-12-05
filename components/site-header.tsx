@@ -27,6 +27,7 @@ const NAV_MENUS = {
       { href: API_DOCS_HREF, label: "AI Control API" },
       { href: "/docs/how-it-runs", label: "How agents run" },
       { href: "/docs/plugins", label: "Plugins" },
+      { href: "/docs/remote-hosts", label: "Remote hosts" },
       { href: "/gallery", label: "Gallery" },
       { href: "/changelog", label: "Changelog" },
     ],

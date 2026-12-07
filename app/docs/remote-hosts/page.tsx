@@ -22,7 +22,7 @@ const breadcrumbJsonLd = {
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "Docs", item: `${SITE_URL}/docs` },
+    { "@type": "ListItem", position: 2, name: "Documentation", item: `${SITE_URL}/docs` },
     { "@type": "ListItem", position: 3, name: PAGE_TITLE, item: PAGE_URL },
   ],
 }

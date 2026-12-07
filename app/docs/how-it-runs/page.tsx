@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { SITE_URL } from "@/lib/site"
 import { HowItRunsView } from "./view"
 
 // 이 페이지는 제품 기능 설명이 아니라 「한 사람이 CLI Manager 로 에이전트 팀을 돌리는 예시 설정」이다.
@@ -6,13 +7,54 @@ import { HowItRunsView } from "./view"
 // 글은 content.ts(영어 · 한국어), 화면은 view.tsx(언어 전환 · 그림 점 → 아래 설명 · 메모 · 복사), 그림은 diagrams.tsx.
 // 기준: 2026-12-01. 팀장 가이드(flows/팀장/)와 런처 ⑤(--guide)가 본부에 들어가 「Planned/예정」 표시를 뗐다.
 
+const PAGE_TITLE = "How a team of agents runs"
+const PAGE_DESCRIPTION =
+  "An example setup: one person, a chief session, a lead session per domain and work sessions, all in CLI Manager terminals. The folder they share, how a lead starts, and how lead guides are kept up to date. In English and Korean."
+
 export const metadata: Metadata = {
-  title: "How a team of agents runs",
-  description:
-    "An example setup: one person, a chief session, a lead session per domain and work sessions, all in CLI Manager terminals. The folder they share, how a lead starts, and how lead guides are kept up to date. In English and Korean.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: { canonical: "/docs/how-it-runs" },
 }
 
+const PAGE_URL = `${SITE_URL}/docs/how-it-runs`
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Documentation", item: `${SITE_URL}/docs` },
+    { "@type": "ListItem", position: 3, name: PAGE_TITLE, item: PAGE_URL },
+  ],
+}
+
+const techArticleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  url: PAGE_URL,
+  mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
+  inLanguage: "en",
+  dateModified: "2026-12-03",
+  author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
+  publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
+  about: { "@type": "SoftwareApplication", name: "CLI Manager" },
+}
+
 export default function HowItRunsPage() {
-  return <HowItRunsView />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(techArticleJsonLd) }}
+      />
+      <HowItRunsView />
+    </>
+  )
 }

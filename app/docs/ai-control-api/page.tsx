@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import type React from "react"
+import { SITE_URL } from "@/lib/site"
 import { PageWrapper } from "../../../components/page-wrapper"
 import { CodeCopyButton, SectionCopyButton } from "./copy-buttons"
 import { DocsScreenshot } from "./docs-screenshot"
@@ -14,10 +15,13 @@ import { ENDPOINT_GROUPS } from "./endpoints"
 // related.webp 는 v1.42.0 에서 사라진 Related 대화상자, session-folders.webp 헤더에도 지워진 Related 버튼이 보인다 — 재촬영 대기.
 // 엔드포인트 표(endpoints.ts)가 계약 문서와 같은지는 저장소 scripts/check-control-api-endpoints.mjs 로 센다.
 
+const PAGE_TITLE = "AI Control API"
+const PAGE_DESCRIPTION =
+  "Let Claude Code, Codex or a script open terminal sessions in CLI Manager, send prompts, wait for them and read the screen — in terminals you can watch and take over. Setup, MCP, REST and safety rules."
+
 export const metadata: Metadata = {
-  title: "AI Control API",
-  description:
-    "Let Claude Code, Codex or a script open terminal sessions in CLI Manager, send prompts, wait for them and read the screen — in terminals you can watch and take over. Setup, MCP, REST and safety rules.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   openGraph: {
     url: "./",
     title: "CLI Manager AI Control API — let an AI drive terminals you can watch",
@@ -26,6 +30,32 @@ export const metadata: Metadata = {
     images: [{ url: "/screenshots/ai-control-session.webp", width: 1920, height: 1200, alt: "AI-controlled session in CLI Manager" }],
   },
   alternates: { canonical: "/docs/ai-control-api" },
+}
+
+const PAGE_URL = `${SITE_URL}/docs/ai-control-api`
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Documentation", item: `${SITE_URL}/docs` },
+    { "@type": "ListItem", position: 3, name: PAGE_TITLE, item: PAGE_URL },
+  ],
+}
+
+const techArticleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  url: PAGE_URL,
+  mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
+  inLanguage: "en",
+  dateModified: "2026-12-03",
+  author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
+  publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
+  about: { "@type": "SoftwareApplication", name: "CLI Manager" },
 }
 
 const DEFAULT_PORT = 47821
@@ -189,6 +219,14 @@ function MethodBadge({ method }: { method: string }) {
 export default function AiControlApiPage() {
   return (
     <PageWrapper>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(techArticleJsonLd) }}
+      />
       <div className="w-full max-w-[1060px] mx-auto px-4 md:px-8 pb-20 grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
         <DocsSidebar groups={NAV_GROUPS} />
 

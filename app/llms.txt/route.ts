@@ -52,6 +52,8 @@ ${recent}
 - [Changelog](${SITE_URL}/changelog): Version history and feature updates
 - [Roadmap](${SITE_URL}/roadmap): What is planned next
 - [FAQ](${SITE_URL}/#faq): Frequently asked questions about CLI agent management
+- [Privacy Policy](${SITE_URL}/privacy): How solhun.com and CLI Manager handle personal data and analytics
+- [Terms of Service](${SITE_URL}/terms): Terms for using solhun.com and the CLI Manager application
 
 ## Technical Details
 

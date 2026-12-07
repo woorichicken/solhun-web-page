@@ -8,7 +8,7 @@ import { UnifiedEcosystemAnimation } from "../../../components/unified-ecosystem
 
 const comparisonData = [
   { feature: "Model Selection", comp: "All Models, No CLI Agent", solhun: "All Models + CLI Agents", compStatus: "warning" },
-  { feature: "CLI Agent Management", comp: "No Direct Management", solhun: "Claude Code, Gemini CLI & More", compStatus: "no" },
+  { feature: "CLI Agent Management", comp: "No Direct Management", solhun: "Claude Code, Codex, Antigravity & More", compStatus: "no" },
   { feature: "Project Management", comp: "In-App Only", solhun: "All Projects at a Glance", compStatus: "warning" },
   { feature: "Git Worktree", comp: "Cursor Only", solhun: "Easy Parallel Dev", compStatus: "warning" },
   { feature: "Task Alerts", comp: "Limited Extensibility", solhun: "Claude Code Notifications", compStatus: "warning" },
@@ -34,8 +34,8 @@ export default function AntigravityCursorComparison() {
             transition={{ delay: 0.1 }}
             className="text-sm sm:text-lg text-[#49423D]/80 max-w-2xl mx-auto"
           >
-            Antigravity and Cursor are great, but they aren&apos;t built for CLI agents.
-            Solhun manages everything in one place.
+            Antigravity and Cursor are great editors, but each keeps your agents inside one app.
+            Solhun runs Claude Code, Codex and Antigravity side by side in one place.
           </motion.p>
         </div>
 

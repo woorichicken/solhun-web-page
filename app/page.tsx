@@ -1,5 +1,7 @@
 import LandingPage from "./landing-page"
+import type { Metadata } from "next"
 import { getRecentReleases } from "../lib/recent-releases"
+import { faqPageJsonLd, softwareApplicationJsonLd } from "../lib/home-json-ld"
 
 // 다운로드 URL — 릴리즈 스크립트(CLImanger/scripts/post-release.cjs 의 SITE_LINK_FILES)가 **이 파일**의
 // `cli-manager-<버전>-` 문자열을 바꿔 쓴다. 화면 코드(landing-page.tsx)로 옮기면 그 스크립트가 깨진다.
@@ -12,7 +14,20 @@ const DOWNLOAD_URLS = {
 // 「Recently shipped」에 보인다. 화면 자체는 클라이언트 컴포넌트라 DB 는 여기(서버)에서 읽어 넘긴다.
 export const revalidate = 3600
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+}
+
 export default async function HomePage() {
   const recentReleases = await getRecentReleases()
-  return <LandingPage downloadUrls={DOWNLOAD_URLS} recentReleases={recentReleases} />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }}
+      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageJsonLd) }} />
+      <LandingPage downloadUrls={DOWNLOAD_URLS} recentReleases={recentReleases} />
+    </>
+  )
 }

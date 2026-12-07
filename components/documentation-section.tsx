@@ -24,7 +24,7 @@ export default function DocumentationSection() {
   const cards = [
     {
       title: "Run Every Agent Side by Side",
-      description: "Claude Code, Codex CLI, Gemini CLI and shells in one sidebar.\nGroup projects into folders and name sessions by role.",
+      description: "Claude Code, Codex, Antigravity and shells in one sidebar.\nGroup projects into folders and name sessions by role.",
       image: "/screenshots/app-dashboard.webp",
     },
     {
@@ -75,7 +75,7 @@ export default function DocumentationSection() {
             Master Your AI Agent Workflow
           </div>
           <div className="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
-            Orchestrate Claude Code, Codex CLI, and Gemini CLI together.
+            Orchestrate Claude Code, Codex and Antigravity together.
             <br />
             Maximize productivity with parallel workflows.
           </div>

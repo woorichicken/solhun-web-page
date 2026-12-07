@@ -13,13 +13,13 @@ export async function GET() {
 
   const body = `# CLI Manager (Solhun)
 
-> Manage Claude Code, Codex CLI, and Gemini CLI from a single macOS desktop dashboard.
+> Run Claude Code, Codex and Antigravity side by side from a single macOS desktop dashboard.
 
-A desktop application for macOS that centralizes management of multiple CLI agents. Switch between Claude Code, Codex CLI, and Gemini CLI, organize projects in one workspace, rename agents to define their roles, and instantly switch between VS Code, Cursor, and other editors. All data is processed locally with Apple notarization for security.
+A desktop application for macOS that centralizes management of multiple CLI agents. Switch between Claude Code, Codex and Antigravity, organize projects in one workspace, rename agents to define their roles, and instantly switch between VS Code, Cursor, and other editors. All data is processed locally with Apple notarization for security.
 
 ## Core Features
 
-- [Agent Management](${SITE_URL}): Manage Claude Code, Codex CLI, and Gemini CLI in a unified dashboard
+- [Agent Management](${SITE_URL}): Manage Claude Code, Codex and Antigravity in a unified dashboard
 - [Project Organization](${SITE_URL}): Organize all projects in one centralized workspace
 - [Agent Customization](${SITE_URL}): Rename CLI agents to define their specific roles and purposes
 - [Editor Switching](${SITE_URL}): Switch instantly between VS Code, Cursor, and other code editors
@@ -48,7 +48,7 @@ ${recent}
 ## Technical Details
 
 - Platform: macOS Desktop Application
-- Supported CLI Tools: Claude Code, Gemini CLI, Codex CLI, and custom CLI tools
+- Supported CLI Tools: Claude Code, Codex, Antigravity, and custom CLI tools
 - Data Privacy: All data processed locally, no external data transmission
 - Security: Apple notarized application
 - Price: Free and open source (MIT license)

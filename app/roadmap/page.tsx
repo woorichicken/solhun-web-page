@@ -6,8 +6,9 @@ import { asc } from "drizzle-orm";
 import { unstable_noStore as noStore } from "next/cache";
 
 export const metadata: Metadata = {
-  title: "Roadmap | Solhun",
+  title: "Roadmap",
   description: "See what we are working on and what's coming next.",
+  alternates: { canonical: "/roadmap" },
 };
 
 // Fetch data from server

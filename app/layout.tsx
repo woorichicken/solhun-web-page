@@ -30,15 +30,15 @@ export const metadata: Metadata = {
     apple: "/solhun-logo.png",
   },
   title: {
-    default: "CLI Manager - Manage Claude Code, Codex CLI & Gemini CLI in One Place",
+    default: "CLI Manager - Manage Claude Code, Codex & Antigravity",
     template: "%s | CLI Manager"
   },
-  description: "Manage Claude Code, Codex CLI, and Gemini CLI from one dashboard. Organize projects, rename agents, and switch editors instantly with CLI Manager.",
+  description: "Free, open-source macOS app to run Claude Code, Codex and Antigravity side by side. Organize projects, name agents by role, and let agents open sessions you can watch.",
   keywords: [
     "CLI Manager",
     "Claude Code",
     "Codex CLI",
-    "Gemini CLI",
+    "Antigravity",
     "AI coding assistant",
     "CLI agent management",
     "developer tools",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "CLI Manager",
     title: "CLI Manager - All Your CLI Agents in One Place",
-    description: "Manage Claude Code, Codex CLI, and Gemini CLI from a single dashboard. Rename agents, organize projects, and switch editors instantly.",
+    description: "Run Claude Code, Codex and Antigravity side by side in one macOS app. Rename agents, organize projects, and switch editors instantly.",
     images: [
       {
         url: "/og-climanager.png",
@@ -81,12 +81,9 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CLI Manager - All Your CLI Agents in One Place",
-    description: "Manage Claude Code, Codex CLI, and Gemini CLI from a single dashboard. The ultimate tool for AI-powered development.",
+    description: "Run Claude Code, Codex and Antigravity side by side in one free, open-source macOS app.",
     images: ["/og-climanager.png"],
     creator: "@climanager",
-  },
-  alternates: {
-    canonical: "/",
   },
   verification: {
     // 네이버 서치어드바이저 사이트 소유확인 (searchadvisor.naver.com)

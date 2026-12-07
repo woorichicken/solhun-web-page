@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Documentation",
-  description: "Learn how to use CLI Manager to organize Claude Code, Codex CLI, and Gemini CLI. Complete guides, tutorials, and API references.",
+  description: "Learn how to use CLI Manager to organize Claude Code, Codex and Antigravity. Complete guides, tutorials, and API references.",
   openGraph: {
     title: "CLI Manager Documentation - Getting Started Guide",
-    description: "Learn how to use CLI Manager to organize Claude Code, Codex CLI, and Gemini CLI. Complete guides, tutorials, and API references.",
+    description: "Learn how to use CLI Manager to organize Claude Code, Codex and Antigravity. Complete guides, tutorials, and API references.",
     images: [
       {
         url: "/og-climanager.png",

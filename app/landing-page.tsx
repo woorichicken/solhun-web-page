@@ -9,9 +9,8 @@ import { DemoVideoPlayer } from "../components/demo-video"
 import { AgentSkillCard } from "../components/agent-skill-card"
 import Link from "next/link"
 import Image from "next/image"
-import Script from "next/script"
 import { ProductHuntSticker } from "../components/product-hunt-sticker"
-import FAQSection, { faqData } from "../components/faq-section"
+import FAQSection from "../components/faq-section"
 import TestimonialsSection from "../components/testimonials-section"
 import type { ReleaseHighlight } from "../lib/recent-releases"
 import { HERO_DEMO_VIDEO } from "../lib/demo-video"
@@ -34,7 +33,7 @@ const FEATURES: HomeFeature[] = [
   {
     title: "All CLI Agents, One Dashboard",
     description:
-      "Claude Code, Codex CLI, Gemini CLI and plain shells live side by side in one sidebar. Group projects into folders, name each session by its role, and switch with a shortcut — every session keeps running while you look elsewhere.",
+      "Claude Code, Codex, Antigravity and plain shells live side by side in one sidebar. Group projects into folders, name each session by its role, and switch with a shortcut — every session keeps running while you look elsewhere.",
     image: "/screenshots/app-dashboard.webp",
     alt: "CLI Manager sidebar with folders and sessions, open session tabs, and a Claude Code conversation in Chat view",
     link: { href: "/docs", label: "Learn more →" },
@@ -80,53 +79,6 @@ const FEATURES: HomeFeature[] = [
   },
 ]
 
-// JSON-LD structured data for SEO
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "CLI Manager",
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "macOS",
-  description: "The ultimate macOS desktop CLI agent management tool. Organize Claude Code, Codex CLI, and Gemini CLI from a single dashboard.",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-  },
-  featureList: [
-    "Manage Claude Code, Codex CLI, Gemini CLI in one dashboard",
-    "Rename CLI agents to define their roles",
-    "Switch between VS Code, Cursor, and other editors instantly",
-    "Organize all projects in one workspace",
-    "AI Control API: let an AI drive terminal sessions you can watch and take over",
-    "Session status from official Claude Code and Codex hooks, with usage-limit meters",
-    "Loop Dashboard for Claude Code /loop sessions",
-    "In-app diff review that sends line comments back to the agent",
-    "Git worktrees as independent workspaces",
-    "Per-session memo pad",
-  ],
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "150",
-  },
-}
-
-// FAQPage JSON-LD structured data for AI optimization
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqData.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.answer,
-    },
-  })),
-}
-
 // Reusable Badge Component
 function Badge({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
@@ -161,20 +113,6 @@ export default function LandingPage({
 
   return (
     <PageWrapper>
-      {/* JSON-LD Structured Data */}
-      <Script
-        id="json-ld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* FAQPage JSON-LD for AI/LLM Discovery */}
-      <Script
-        id="faq-json-ld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-
       {/* Hero Section */}
       <div className="pt-0 sm:pt-0 md:pt-0 lg:pt-[96px] pb-8 sm:pb-12 md:pb-16 flex flex-col justify-start items-center px-2 sm:px-4 md:px-8 lg:px-0 w-full sm:pl-0 sm:pr-0 pl-0 pr-0">
         <div className="w-full max-w-[937px] lg:w-[937px] flex flex-col justify-center items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6">
@@ -212,7 +150,7 @@ export default function LandingPage({
             </h1>
 
             <div className="w-full max-w-[506.08px] lg:w-[506.08px] text-center flex justify-center flex-col text-[rgba(55,50,47,0.80)] sm:text-lg md:text-xl leading-[1.4] sm:leading-[1.45] md:leading-[1.5] lg:leading-7 font-sans px-2 sm:px-4 md:px-0 lg:text-lg font-medium text-sm">
-              Claude Code, Codex CLI, Gemini CLI — manage them all.
+              Claude Code, Codex, Antigravity — manage them all.
               <br className="hidden sm:block" />
               Organize projects, switch editors, and stay in control of your desktop agents.
             </div>

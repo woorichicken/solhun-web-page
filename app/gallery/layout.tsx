@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     "AI-powered development preview",
     "workflow automation images",
     "Claude Code screenshots",
-    "Gemini CLI screenshots",
+    "Antigravity screenshots",
   ],
   openGraph: {
     title: "Gallery - Explore CLI Manager Features in Action",

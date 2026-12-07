@@ -8,6 +8,7 @@ import { FeedbackClient } from "./feedback-client";
 export const metadata: Metadata = {
   title: "Feedback",
   description: "Share your thoughts and suggestions anonymously.",
+  alternates: { canonical: "/feedback" },
 };
 
 // 피드백과 댓글을 함께 가져오는 타입

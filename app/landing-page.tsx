@@ -138,16 +138,17 @@ export default function LandingPage({
                 <span className="text-xs font-medium text-[rgba(55,50,47,0.65)] font-sans">Open Source</span>
               </a>
             </div>
-            <h1 className="w-full max-w-[748.71px] lg:w-[748.71px] text-center flex justify-center flex-col text-[#37322F] text-[24px] xs:text-[28px] sm:text-[36px] md:text-[52px] lg:text-[80px] font-normal leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-24 font-serif px-2 sm:px-4 md:px-0 relative">
-              Your CLI Agents,
-              <br />
-              All in One Place
-
-              {/* Product Hunt Sticker */}
+            <div className="w-full max-w-[748.71px] lg:w-[748.71px] relative">
+              <h1 className="w-full text-center flex justify-center flex-col text-[#37322F] text-[24px] xs:text-[28px] sm:text-[36px] md:text-[52px] lg:text-[80px] font-normal leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-24 font-serif px-2 sm:px-4 md:px-0">
+                <span className="sr-only">CLI Manager — </span>
+                Your CLI Agents,{" "}
+                <br />
+                All in One Place
+              </h1>
               <div className="absolute -right-10 -top-8 scale-[0.55] sm:scale-75 sm:-right-8 sm:-top-4 md:-right-16 md:top-4 md:scale-100 lg:-right-28 lg:top-8 z-50">
                 <ProductHuntSticker />
               </div>
-            </h1>
+            </div>
 
             <div className="w-full max-w-[506.08px] lg:w-[506.08px] text-center flex justify-center flex-col text-[rgba(55,50,47,0.80)] sm:text-lg md:text-xl leading-[1.4] sm:leading-[1.45] md:leading-[1.5] lg:leading-7 font-sans px-2 sm:px-4 md:px-0 lg:text-lg font-medium text-sm">
               Claude Code, Codex, Antigravity — manage them all.

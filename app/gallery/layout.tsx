@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     "Antigravity screenshots",
   ],
   openGraph: {
+    url: "./",
     title: "Gallery - Explore CLI Manager Features in Action",
     description:
       "See CLI Manager in action: Worktree management, Git integration, port monitoring, terminal templates, and experimental playground with real screenshots.",

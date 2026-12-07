@@ -71,9 +71,9 @@ export default function DocumentationSection() {
             }
             text="How to Use"
           />
-          <div className="self-stretch text-center flex justify-center flex-col text-[#49423D] text-3xl md:text-5xl font-semibold leading-tight md:leading-[60px] font-sans tracking-tight">
-            Master Your AI Agent Workflow
-          </div>
+          <h1 className="self-stretch text-center flex justify-center flex-col text-[#49423D] text-3xl md:text-5xl font-semibold leading-tight md:leading-[60px] font-sans tracking-tight">
+            CLI Manager Docs: Master Your AI Agent Workflow
+          </h1>
           <div className="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
             Orchestrate Claude Code, Codex and Antigravity together.
             <br />

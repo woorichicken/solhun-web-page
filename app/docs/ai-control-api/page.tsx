@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description:
     "Let Claude Code, Codex or a script open terminal sessions in CLI Manager, send prompts, wait for them and read the screen — in terminals you can watch and take over. Setup, MCP, REST and safety rules.",
   openGraph: {
+    url: "./",
     title: "CLI Manager AI Control API — let an AI drive terminals you can watch",
     description:
       "Open sessions, run templates, send prompts and read results over a local, token-protected API. MCP and REST.",

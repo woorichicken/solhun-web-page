@@ -37,6 +37,14 @@ ${recent}
 
 - [Getting Started](${SITE_URL}/docs): Installation guide and initial setup instructions
 - [AI Control API guide](${SITE_URL}/docs/ai-control-api): Setup, MCP tools, REST endpoints, session states, folders, inbox, checklists, autocron and safety rules
+- [How a team of agents runs](${SITE_URL}/docs/how-it-runs): Example setup with a chief session, a lead per domain and their work sessions
+- [Writing a plugin](${SITE_URL}/docs/plugins): Add a panel or an @ menu group with a folder — manifest, server JSON lines, sandboxed panel, installing
+- [Remote hosts](${SITE_URL}/docs/remote-hosts): Run sessions on another machine over ssh, kept alive in tmux, with a Claude account per host
+
+## Comparisons
+
+- [CLI Manager vs plain CLI agents in terminal windows](${SITE_URL}/compare/cli-agents): Why run Claude Code, Codex and Antigravity in one sidebar with hook-based status, diff review, worktrees and the AI Control API
+- [CLI Manager vs Antigravity and Cursor](${SITE_URL}/compare/antigravity-cursor): How CLI Manager compares with the Antigravity and Cursor editors, without tool lock-in
 
 ## Resources
 

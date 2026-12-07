@@ -64,6 +64,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
+    url: "./",
     type: "website",
     locale: "en_US",
     siteName: "CLI Manager",

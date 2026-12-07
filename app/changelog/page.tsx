@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Changelog",
   description: "Stay up to date with the latest improvements, new features, bug fixes, and updates for CLI Manager.",
   openGraph: {
+    url: "./",
     title: "CLI Manager Changelog - Latest Updates & Releases",
     description: "Stay up to date with the latest improvements, new features, bug fixes, and updates for CLI Manager.",
     images: [

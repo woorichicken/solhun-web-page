@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: "Documentation",
   description: "Learn how to use CLI Manager to organize Claude Code, Codex and Antigravity. Complete guides, tutorials, and API references.",
   openGraph: {
+    url: "./",
     title: "CLI Manager Documentation - Getting Started Guide",
     description: "Learn how to use CLI Manager to organize Claude Code, Codex and Antigravity. Complete guides, tutorials, and API references.",
     images: [

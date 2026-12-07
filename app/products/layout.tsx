@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     "multi-agent workflow",
   ],
   openGraph: {
+    url: "./",
     title: "Features - Powerful Tools for AI-Powered Development",
     description:
       "Supercharge your workflow with intelligent features designed to make CLI agent management effortless. Worktree, Git, Port, Terminal Templates & Playground.",

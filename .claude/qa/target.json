@@ -1,0 +1,15 @@
+{
+  "name": "CLI Manager 사이트 (climanager.solhun.com)",
+  "baseUrl": "https://climanager.solhun.com",
+  "paths": {
+    "envFile": ".env.local",
+    "_envFile": ".env.local 에 NEXT_PUBLIC_DP_FEEDBACK_URL·KEY 가 없으면 report.mjs 가 대기열로 보낸다. vercel env pull --environment=production 으로 받아 그 두 줄만 옮기고 받은 파일은 지운다."
+  },
+  "lasso": {
+    "projectId": "3fa1c5e0-971e-45df-a514-675b18af0085",
+    "annotationEnvKeys": [
+      "NEXT_PUBLIC_DP_FEEDBACK_URL",
+      "NEXT_PUBLIC_DP_FEEDBACK_KEY"
+    ]
+  }
+}

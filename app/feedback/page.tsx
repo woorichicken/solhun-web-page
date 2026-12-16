@@ -7,8 +7,23 @@ import { FeedbackClient } from "./feedback-client";
 
 export const metadata: Metadata = {
   title: "Feedback",
-  description: "Share your thoughts and suggestions anonymously.",
+  description: "Share CLI Manager feedback, report a problem or suggest a feature. Read ideas and replies from the community.",
   alternates: { canonical: "/feedback" },
+  openGraph: {
+    type: "website",
+    url: "/feedback",
+    title: "Feedback | CLI Manager",
+    description: "Share CLI Manager feedback, report a problem or suggest a feature. Read ideas and replies from the community.",
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Feedback | CLI Manager",
+    description: "Share CLI Manager feedback, report a problem or suggest a feature. Read ideas and replies from the community.",
+    images: ["/og-climanager.png"],
+  },
 };
 
 // 피드백과 댓글을 함께 가져오는 타입

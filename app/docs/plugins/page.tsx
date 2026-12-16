@@ -7,12 +7,27 @@ import { PluginsView } from "./view"
 // 기준: 앱 1.40.0(2026-11-30).
 const PAGE_TITLE = "Writing a plugin"
 const PAGE_DESCRIPTION =
-  "Add a panel or an @ menu group to CLI Manager with a folder: the manifest, the server's JSON lines, the sandboxed panel, installing from a folder or GitHub, and a minimal example. In English and Korean."
+  "Build a CLI Manager plugin with a manifest, a JSON-lines server and a sandboxed panel. Includes installation steps and a minimal example."
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
   alternates: { canonical: "/docs/plugins" },
+  openGraph: {
+    type: "article",
+    url: "/docs/plugins",
+    title: `${PAGE_TITLE} | CLI Manager`,
+    description: PAGE_DESCRIPTION,
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: PAGE_TITLE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | CLI Manager`,
+    description: PAGE_DESCRIPTION,
+    images: ["/og-climanager.png"],
+  },
 }
 
 const PAGE_URL = `${SITE_URL}/docs/plugins`

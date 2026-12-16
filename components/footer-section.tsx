@@ -11,7 +11,7 @@ export default function FooterSection() {
           {/* Brand Section */}
           <div className="self-stretch flex justify-start items-center gap-3">
             <div className="w-6 h-6 relative rounded-md overflow-hidden shadow-sm border border-[rgba(55,50,47,0.08)]">
-              <img src="/solhun-logo.png" alt="Solhun Logo" className="object-cover w-full h-full" />
+              <img src="/solhun-icon.png" alt="Solhun Logo" className="object-cover w-full h-full" />
             </div>
             <div className="text-center text-[#49423D] text-xl font-semibold leading-4 font-sans">solhun</div>
           </div>
@@ -93,6 +93,9 @@ export default function FooterSection() {
               <Link href="/docs" className="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                 Documentation
               </Link>
+              <Link href="/guides" className="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
+                Workflow guides
+              </Link>
               {/* 에이전트용 API 가이드(제보 db019a26) */}
               <Link href="/docs/ai-control-api" className="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                 AI Control API
@@ -121,7 +124,7 @@ export default function FooterSection() {
       <div className="self-stretch h-12 relative overflow-hidden border-t border-b border-[rgba(55,50,47,0.12)]">
         <div className="absolute inset-0 w-full h-full overflow-hidden">
           <div className="w-full h-full relative">
-            {Array.from({ length: 400 }).map((_, i) => (
+            {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
                 className="absolute w-[300px] h-16 border border-[rgba(3,7,18,0.08)]"

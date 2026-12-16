@@ -1,60 +1,23 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Gallery - Explore CLI Manager Features in Action",
-  description:
-    "Browse the CLI Manager gallery showcasing Worktree management, Git integration, port monitoring, terminal templates, and playground features with real screenshots.",
-  keywords: [
-    "CLI Manager gallery",
-    "CLI Manager screenshots",
-    "AI agent tools demo",
-    "Git worktree screenshots",
-    "port management preview",
-    "terminal templates demo",
-    "developer tools gallery",
-    "AI-powered development preview",
-    "workflow automation images",
-    "Claude Code screenshots",
-    "Antigravity screenshots",
-  ],
+  title: "Feature Gallery",
+  description: "See CLI Manager screenshots: agent sessions, diff review, Git worktrees, port management, terminal templates and session notes.",
+  alternates: { canonical: "/gallery" },
   openGraph: {
-    url: "./",
-    title: "Gallery - Explore CLI Manager Features in Action",
-    description:
-      "See CLI Manager in action: Worktree management, Git integration, port monitoring, terminal templates, and experimental playground with real screenshots.",
     type: "website",
-    locale: "en_US",
+    url: "/gallery",
+    title: "Feature Gallery | CLI Manager",
+    description: "See CLI Manager screenshots: agent sessions, diff review, Git worktrees, port management, terminal templates and session notes.",
     siteName: "CLI Manager",
-    images: [
-      {
-        url: "/og-climanager.png",
-        width: 1200,
-        height: 630,
-        alt: "CLI Manager Gallery - Feature Screenshots",
-      },
-    ],
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gallery - Explore CLI Manager Features in Action",
-    description:
-      "See CLI Manager in action with real screenshots: Worktree, Git integration, port management, terminal templates, and playground.",
+    title: "Feature Gallery | CLI Manager",
+    description: "See CLI Manager screenshots: agent sessions, diff review, Git worktrees, port management, terminal templates and session notes.",
     images: ["/og-climanager.png"],
-    creator: "@climanager",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  alternates: {
-    canonical: "/gallery",
   },
 }
 

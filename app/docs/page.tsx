@@ -28,7 +28,7 @@ const collectionPageJsonLd = {
   url: DOCS_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": DOCS_URL },
   inLanguage: "en",
-  dateModified: "2026-12-07",
+  dateModified: "2026-12-17",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -36,6 +36,13 @@ const collectionPageJsonLd = {
 
 // 개별 가이드 페이지 목록. 새 가이드를 만들면 여기와 app/sitemap.ts 에 같이 추가한다.
 const GUIDES = [
+  {
+    href: "/guides",
+    title: "Practical workflow guides",
+    description:
+      "Set up your Mac, organize Claude Code and Codex sessions, isolate work with Git worktrees, review agent diffs, and recover a blocked session.",
+    badge: "Start here",
+  },
   {
     href: "/docs/ai-control-api",
     title: "AI Control API",

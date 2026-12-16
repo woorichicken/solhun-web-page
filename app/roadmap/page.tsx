@@ -7,8 +7,23 @@ import { unstable_noStore as noStore } from "next/cache";
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "See what we are working on and what's coming next.",
+  description: "Explore planned features and current development work for CLI Manager, the macOS workspace for CLI agents.",
   alternates: { canonical: "/roadmap" },
+  openGraph: {
+    type: "website",
+    url: "/roadmap",
+    title: "Roadmap | CLI Manager",
+    description: "Explore planned features and current development work for CLI Manager, the macOS workspace for CLI agents.",
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Roadmap | CLI Manager",
+    description: "Explore planned features and current development work for CLI Manager, the macOS workspace for CLI agents.",
+    images: ["/og-climanager.png"],
+  },
 };
 
 // Fetch data from server

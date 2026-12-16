@@ -24,6 +24,7 @@ const NAV_MENUS = {
     label: "Resources",
     items: [
       { href: "/docs", label: "Docs" },
+      { href: "/guides", label: "Workflow guides" },
       { href: API_DOCS_HREF, label: "AI Control API" },
       { href: "/docs/how-it-runs", label: "How agents run" },
       { href: "/docs/plugins", label: "Plugins" },
@@ -82,7 +83,7 @@ export function SiteHeader() {
           <div className="flex justify-center items-center sm:flex-1 sm:justify-start">
             <Link href="/" className="flex justify-start items-center gap-2 cursor-pointer">
               <div className="w-6 h-6 sm:w-7 sm:h-7 relative rounded-md overflow-hidden shadow-sm border border-[rgba(55,50,47,0.08)]">
-                <img src="/solhun-logo.png" alt="Solhun Logo" className="object-cover w-full h-full" />
+                <img src="/solhun-icon.png" alt="Solhun Logo" className="object-cover w-full h-full" />
               </div>
               <div className="flex flex-col justify-center text-[#2F3037] text-sm sm:text-base md:text-lg lg:text-xl font-medium leading-5 font-sans">
                 solhun
@@ -250,7 +251,7 @@ export function SiteHeader() {
         <div className="flex items-center justify-between p-4 border-b border-[rgba(55,50,47,0.12)]">
           <Link href="/" onClick={() => setIsSidebarOpen(false)} className="flex items-center gap-2">
             <div className="w-7 h-7 relative rounded-md overflow-hidden shadow-sm border border-[rgba(55,50,47,0.08)]">
-              <img src="/solhun-logo.png" alt="Solhun Logo" className="object-cover w-full h-full" />
+              <img src="/solhun-icon.png" alt="Solhun Logo" className="object-cover w-full h-full" />
             </div>
             <span className="text-[#2F3037] text-lg font-medium font-sans">solhun</span>
           </Link>

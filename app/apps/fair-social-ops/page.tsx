@@ -7,6 +7,21 @@ export const metadata: Metadata = {
   title: "FAIR Social Ops — solhun.com",
   description: "FAIR Social Ops publishes and manages approved videos on the operator's own YouTube channels.",
   alternates: { canonical: "/apps/fair-social-ops" },
+  openGraph: {
+    type: "website",
+    url: "/apps/fair-social-ops",
+    title: "FAIR Social Ops — solhun.com | CLI Manager",
+    description: "FAIR Social Ops publishes and manages approved videos on the operator's own YouTube channels.",
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FAIR Social Ops — solhun.com | CLI Manager",
+    description: "FAIR Social Ops publishes and manages approved videos on the operator's own YouTube channels.",
+    images: ["/og-climanager.png"],
+  },
 }
 
 export default function FairSocialOpsPage() {

@@ -1,7 +1,7 @@
 import LandingPage from "./landing-page"
 import type { Metadata } from "next"
 import { getRecentReleases } from "../lib/recent-releases"
-import { faqPageJsonLd, softwareApplicationJsonLd } from "../lib/home-json-ld"
+import { faqPageJsonLd, softwareApplicationJsonLd, websiteJsonLd } from "../lib/home-json-ld"
 
 // 다운로드 URL — 릴리즈 스크립트(CLImanger/scripts/post-release.cjs 의 SITE_LINK_FILES)가 **이 파일**의
 // `cli-manager-<버전>-` 문자열을 바꿔 쓴다. 화면 코드(landing-page.tsx)로 옮기면 그 스크립트가 깨진다.
@@ -22,6 +22,7 @@ export default async function HomePage() {
   const recentReleases = await getRecentReleases()
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }}

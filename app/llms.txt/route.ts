@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site"
 import { getRecentReleases } from "@/lib/recent-releases"
+import { guides } from "@/lib/guides"
 
 // 예전엔 public/llms.txt 정적 파일이었는데 링크가 https://solhun.com 으로 박혀 있었다.
 // 도메인 이전 시 같이 바뀌도록 SITE_URL 로 만들어 내보낸다.
@@ -15,7 +16,7 @@ export async function GET() {
 
 > Run Claude Code, Codex and Antigravity side by side from a single macOS desktop dashboard.
 
-A desktop application for macOS that centralizes management of multiple CLI agents. Switch between Claude Code, Codex and Antigravity, organize projects in one workspace, rename agents to define their roles, and instantly switch between VS Code, Cursor, and other editors. All data is processed locally with Apple notarization for security.
+A desktop application for macOS that centralizes management of multiple CLI agents. Switch between Claude Code, Codex and Antigravity, organize projects in one workspace, rename agents to define their roles, and instantly switch between VS Code, Cursor, and other editors. Local terminal sessions run on your Mac; optional remote hosts run sessions over SSH. The CLI tools you launch may send prompts and code to their AI providers.
 
 ## Core Features
 
@@ -41,6 +42,11 @@ ${recent}
 - [Writing a plugin](${SITE_URL}/docs/plugins): Add a panel or an @ menu group with a folder — manifest, server JSON lines, sandboxed panel, installing
 - [Remote hosts](${SITE_URL}/docs/remote-hosts): Run sessions on another machine over ssh, kept alive in tmux, with a Claude account per host
 
+## Workflow Guides
+
+- [Workflow guides](${SITE_URL}/guides): Choose a practical guide by the task you want to complete
+${guides.map((guide) => `- [${guide.title}](${SITE_URL}/guides/${guide.slug}): ${guide.description}`).join("\n")}
+
 ## Comparisons
 
 - [CLI Manager vs plain CLI agents in terminal windows](${SITE_URL}/compare/cli-agents): Why run Claude Code, Codex and Antigravity in one sidebar with hook-based status, diff review, worktrees and the AI Control API
@@ -59,14 +65,13 @@ ${recent}
 
 - Platform: macOS Desktop Application
 - Supported CLI Tools: Claude Code, Codex, Antigravity, and custom CLI tools
-- Data Privacy: All data processed locally, no external data transmission
+- Data Privacy: Agent traffic follows each CLI provider’s settings and policies; the website uses analytics
 - Security: Apple notarized application
 - Price: Free and open source (MIT license)
 
 ## Optional
 
-- Windows Support: Coming soon
-- Linux Support: Not yet on roadmap
+- [Roadmap](${SITE_URL}/roadmap): Check current platform plans; Windows and Linux release dates are not promised
 `
 
   return new Response(body, {

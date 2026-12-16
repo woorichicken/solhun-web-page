@@ -26,8 +26,8 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: {
-    icon: "/solhun-logo.png",
-    apple: "/solhun-logo.png",
+    icon: "/solhun-icon.png",
+    apple: "/solhun-icon.png",
   },
   title: {
     default: "CLI Manager - Manage Claude Code, Codex & Antigravity",
@@ -84,7 +84,6 @@ export const metadata: Metadata = {
     title: "CLI Manager - All Your CLI Agents in One Place",
     description: "Run Claude Code, Codex and Antigravity side by side in one free, open-source macOS app.",
     images: ["/og-climanager.png"],
-    creator: "@climanager",
   },
   verification: {
     // 네이버 서치어드바이저 사이트 소유확인 (searchadvisor.naver.com)
@@ -102,15 +101,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${instrumentSerif.variable} antialiased`}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-        />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400&display=swap" />
-      </head>
       <body className="font-sans antialiased">
         {children}
         <Analytics />

@@ -1,16 +1,12 @@
 "use client"
 
 import Script from "next/script"
-import { usePathname, useSearchParams } from "next/navigation"
-import { Suspense, useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
 import { PROD_HOSTS } from "@/lib/site"
 
-// GA4 측정 ID. 측정 ID는 페이지 소스에 노출되는 공개값이라 코드에 기본값으로 둔다.
-// (Vercel 환경변수 NEXT_PUBLIC_GA_ID 로 덮어쓸 수 있음)
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-PZQ8TN5S0Y"
-
-// 실제 프로덕션 도메인에서만 추적한다 → localhost/프리뷰(vercel.app) 트래픽이 GA에 섞이지 않는다.
-// 도메인 목록은 lib/site.ts 에서 관리한다(도메인 이전 기간엔 옛 주소·새 주소 모두 포함).
+const DOWNLOAD_HOST = "pub-dc249db286af4c1991fedf690157891d.r2.dev"
 
 declare global {
   interface Window {
@@ -19,25 +15,31 @@ declare global {
   }
 }
 
-/**
- * App Router 는 client-side soft navigation 을 하므로, 초기 로드 page_view 만으로는
- * 페이지 이동이 집계되지 않는다. pathname/searchParams 변경 시 page_view 를 수동 전송한다.
- * (init 에서 send_page_view:false 로 중복 집계 방지)
- */
+function getAnalyticsPageUrl() {
+  const pageUrl = new URL(window.location.pathname, window.location.origin)
+  const search = new URLSearchParams(window.location.search)
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_term", "utm_content"]) {
+    const value = search.get(key)
+    if (value) pageUrl.searchParams.set(key, value)
+  }
+  return pageUrl.href
+}
+
 function GaRouteTracker() {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const lastPath = useRef<string | null>(null)
 
   useEffect(() => {
-    if (typeof window.gtag !== "function") return
-    const query = searchParams?.toString()
-    const url = query ? `${pathname}?${query}` : pathname
+    if (!pathname || lastPath.current === pathname || typeof window.gtag !== "function") return
+    lastPath.current = pathname
+    const pageUrl = getAnalyticsPageUrl()
+    window.gtag("set", { page_location: pageUrl })
     window.gtag("event", "page_view", {
-      page_path: url,
-      page_location: window.location.href,
+      page_path: pathname,
+      page_location: pageUrl,
       page_title: document.title,
     })
-  }, [pathname, searchParams])
+  }, [pathname])
 
   return null
 }
@@ -45,32 +47,40 @@ function GaRouteTracker() {
 export function GoogleAnalytics() {
   const [enabled, setEnabled] = useState(false)
 
-  // 클라이언트에서 프로덕션 도메인일 때만 GA 를 로드한다.
   useEffect(() => {
-    if (GA_ID && PROD_HOSTS.includes(window.location.hostname)) {
-      setEnabled(true)
+    if (!/^G-[A-Z0-9]+$/.test(GA_ID) || !PROD_HOSTS.includes(window.location.hostname)) return
+
+    if (typeof window.gtag !== "function") {
+      window.dataLayer = window.dataLayer || []
+      window.gtag = function () { window.dataLayer!.push(arguments) }
+      window.gtag("set", { page_location: getAnalyticsPageUrl() })
+      window.gtag("js", new Date())
+      window.gtag("config", GA_ID, { send_page_view: false })
     }
+    setEnabled(true)
+
+    const trackDownload = (event: MouseEvent) => {
+      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null
+      if (!(anchor instanceof HTMLAnchorElement)) return
+      const destination = new URL(anchor.href)
+      if (destination.hostname !== DOWNLOAD_HOST || !destination.pathname.endsWith(".dmg")) return
+      window.gtag?.("event", "download_click", {
+        file_name: destination.pathname.split("/").pop(),
+        platform: destination.pathname.endsWith("-arm64.dmg") ? "macos_arm64" : "macos_x64",
+        page_path: window.location.pathname,
+        page_location: getAnalyticsPageUrl(),
+      })
+    }
+    document.addEventListener("click", trackDownload)
+    return () => document.removeEventListener("click", trackDownload)
   }, [])
 
   if (!enabled) return null
 
   return (
     <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-        strategy="afterInteractive"
-      />
-      <Script id="ga4-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_ID}', { send_page_view: false });
-        `}
-      </Script>
-      <Suspense fallback={null}>
-        <GaRouteTracker />
-      </Suspense>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+      <GaRouteTracker />
     </>
   )
 }

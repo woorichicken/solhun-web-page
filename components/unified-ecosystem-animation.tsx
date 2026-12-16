@@ -104,7 +104,7 @@ export function UnifiedEcosystemAnimation() {
       >
         <div className="w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-[#E6E4E2] flex items-center justify-center relative z-10">
           <div className="w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 relative rounded-lg sm:rounded-xl overflow-hidden shadow-sm border border-[rgba(55,50,47,0.08)]">
-            <img src="/solhun-logo.png" alt="Solhun Logo" className="object-cover w-full h-full" />
+            <img src="/solhun-icon.png" alt="Solhun Logo" className="object-cover w-full h-full" />
           </div>
         </div>
 

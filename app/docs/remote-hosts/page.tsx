@@ -7,12 +7,27 @@ import { RemoteHostsView } from "./view"
 // 기준: 앱 1.45.0(2026-12-04). 정본에 없는 동작은 쓰지 않는다.
 const PAGE_TITLE = "Remote hosts"
 const PAGE_DESCRIPTION =
-  "Run agent sessions on another machine over ssh, kept alive in tmux: add a host, Check it, choose a Claude account with a setup token, open a session and know what happens when the connection drops. In English and Korean."
+  "Run CLI Manager agent sessions on a remote host over SSH and tmux. Configure hosts and Claude accounts, check connections and understand reconnect behavior."
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
   alternates: { canonical: "/docs/remote-hosts" },
+  openGraph: {
+    type: "article",
+    url: "/docs/remote-hosts",
+    title: `${PAGE_TITLE} | CLI Manager`,
+    description: PAGE_DESCRIPTION,
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: PAGE_TITLE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | CLI Manager`,
+    description: PAGE_DESCRIPTION,
+    images: ["/og-climanager.png"],
+  },
 }
 
 const PAGE_URL = `${SITE_URL}/docs/remote-hosts`

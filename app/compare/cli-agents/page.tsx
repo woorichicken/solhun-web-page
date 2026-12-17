@@ -57,7 +57,7 @@ export default function CliAgentsComparison() {
                 <th className="p-4 text-center text-sm font-bold text-[#37322F]">
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-5 h-5 rounded-md overflow-hidden border border-[rgba(55,50,47,0.08)]">
-                      <img src="/solhun-logo.png" alt="Solhun" className="w-full h-full object-cover" />
+                      <img src="/solhun-icon.png" alt="Solhun" className="w-full h-full object-cover" />
                     </div>
                     Solhun
                   </div>
@@ -157,7 +157,7 @@ export default function CliAgentsComparison() {
               <div>
                 <h3 className="text-base font-bold mb-3 flex items-center gap-2">
                   <div className="w-5 h-5 rounded-md overflow-hidden border border-[rgba(55,50,47,0.08)]">
-                    <img src="/solhun-logo.png" alt="Solhun" className="w-full h-full object-cover" />
+                    <img src="/solhun-icon.png" alt="Solhun" className="w-full h-full object-cover" />
                   </div>
                   Solhun
                 </h3>

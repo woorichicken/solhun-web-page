@@ -7,6 +7,21 @@ export const metadata: Metadata = {
   title: "Privacy Policy — solhun.com",
   description: "How solhun.com, CLI Manager and FAIR Social Ops handle personal data and Google user data.",
   alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    url: "/privacy",
+    title: "Privacy Policy — solhun.com | CLI Manager",
+    description: "How solhun.com, CLI Manager and FAIR Social Ops handle personal data and Google user data.",
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy — solhun.com | CLI Manager",
+    description: "How solhun.com, CLI Manager and FAIR Social Ops handle personal data and Google user data.",
+    images: ["/og-climanager.png"],
+  },
 }
 
 export default function PrivacyPage() {

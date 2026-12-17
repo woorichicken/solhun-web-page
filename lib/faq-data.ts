@@ -5,9 +5,9 @@ export interface FAQItem {
 
 export const faqData: FAQItem[] = [
   {
-    question: "What is Solhun?",
+    question: "What is CLI Manager?",
     answer:
-      "Solhun is a manager app that lets you manage multiple CLI agents (Claude Code, Codex, Antigravity, etc.) and projects all in one place.",
+      "CLI Manager is a free, open-source macOS desktop app for managing CLI agents and projects. Run Claude Code, Codex and other terminal tools side by side, name sessions by role, and review changes before merging.",
   },
   {
     question: "Which CLI tools are supported?",
@@ -17,21 +17,21 @@ export const faqData: FAQItem[] = [
   {
     question: "Is it free to use?",
     answer:
-      "Yes. CLI Manager is free and open source under the MIT license (since v1.5.0). Download the macOS build or build it from the GitHub repository.",
+      "Yes. CLI Manager is free and open source under the MIT license. Download the macOS build or build it from the GitHub repository. AI providers may charge separately for the agents and models you use.",
   },
   {
     question: "Do you support Windows/Linux?",
     answer:
-      "Currently, only Mac is supported. Windows is coming soon. Linux is not yet on the roadmap.",
+      "The published desktop builds support macOS on Apple Silicon and Intel. Check the roadmap for Windows and Linux plans; this site does not provide a release date for either platform.",
   },
   {
     question: "Can an AI agent control CLI Manager?",
     answer:
-      "Yes, if you turn it on. The AI Control API (Settings > Agents, off by default) lets Claude Code, Codex or a script open terminal sessions, send prompts and read the screen over a local-only, token-protected connection. While it is on, the agent can work in any session in the app — including ones you opened — and each session it works in turns green. Disconnect AI stops it in that session; switching the API off ends its access.",
+      "Yes, if you turn it on. The AI Control API (Settings > Agents, off by default) lets Claude Code, Codex or a script open terminal sessions, send prompts and read the screen over a local-only, token-protected connection. While it is on, the agent can work in any session in the app — including ones you opened — and each session it works in turns green. Disconnect AI releases the current interaction, but a later API call can access the session again. Switch the API off to end its access.",
   },
   {
-    question: "Is my data safe?",
+    question: "Does CLI Manager keep my AI requests offline?",
     answer:
-      "Solhun doesn't send any data externally. Everything is processed locally, and it's Apple notarized for your security.",
+      "No. CLI Manager runs your terminal sessions on your Mac, or on a remote host you configure. The CLI tools you launch can send prompts and code to their AI providers under those providers' settings and policies. The website also uses analytics. Review permissions, provider settings and the privacy policy before working with sensitive code.",
   },
 ]

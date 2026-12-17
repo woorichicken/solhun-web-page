@@ -1,9 +1,24 @@
 import { faqData } from "./faq-data"
+import { SITE_URL } from "./site"
+
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: "CLI Manager",
+  url: SITE_URL,
+  inLanguage: "en",
+}
 
 export const softwareApplicationJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": `${SITE_URL}/#application`,
   name: "CLI Manager",
+  url: SITE_URL,
+  image: `${SITE_URL}/og-climanager.png`,
+  license: "https://github.com/woorichicken/CLI_manager/blob/main/LICENSE",
+  isAccessibleForFree: true,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "macOS",
   description:

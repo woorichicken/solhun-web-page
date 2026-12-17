@@ -17,19 +17,27 @@ import { ENDPOINT_GROUPS } from "./endpoints"
 
 const PAGE_TITLE = "AI Control API"
 const PAGE_DESCRIPTION =
-  "Let Claude Code, Codex or a script open terminal sessions in CLI Manager, send prompts, wait for them and read the screen — in terminals you can watch and take over. Setup, MCP, REST and safety rules."
+  "Control visible CLI Manager terminal sessions through MCP or REST: open sessions, send prompts, read results and configure local API authentication."
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  openGraph: {
-    url: "./",
-    title: "CLI Manager AI Control API — let an AI drive terminals you can watch",
-    description:
-      "Open sessions, run templates, send prompts and read results over a local, token-protected API. MCP and REST.",
-    images: [{ url: "/screenshots/ai-control-session.webp", width: 1920, height: 1200, alt: "AI-controlled session in CLI Manager" }],
-  },
   alternates: { canonical: "/docs/ai-control-api" },
+  openGraph: {
+    type: "article",
+    url: "/docs/ai-control-api",
+    title: `${PAGE_TITLE} | CLI Manager`,
+    description: PAGE_DESCRIPTION,
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/screenshots/ai-control-session.webp", width: 1920, height: 1200, alt: PAGE_TITLE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | CLI Manager`,
+    description: PAGE_DESCRIPTION,
+    images: ["/screenshots/ai-control-session.webp"],
+  },
 }
 
 const PAGE_URL = `${SITE_URL}/docs/ai-control-api`

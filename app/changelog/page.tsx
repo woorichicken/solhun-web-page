@@ -7,28 +7,22 @@ import { ChangelogClient } from "./changelog-client";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "Stay up to date with the latest improvements, new features, bug fixes, and updates for CLI Manager.",
+  description: "Read CLI Manager release notes, new features, improvements and bug fixes.",
+  alternates: { canonical: "/changelog" },
   openGraph: {
-    url: "./",
-    title: "CLI Manager Changelog - Latest Updates & Releases",
-    description: "Stay up to date with the latest improvements, new features, bug fixes, and updates for CLI Manager.",
-    images: [
-      {
-        url: "/og-climanager.png",
-        width: 1200,
-        height: 630,
-        alt: "CLI Manager Changelog",
-      },
-    ],
+    type: "website",
+    url: "/changelog",
+    title: "Changelog | CLI Manager",
+    description: "Read CLI Manager release notes, new features, improvements and bug fixes.",
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "CLI Manager Changelog - Latest Updates & Releases",
-    description: "Stay up to date with the latest improvements and updates for CLI Manager.",
+    title: "Changelog | CLI Manager",
+    description: "Read CLI Manager release notes, new features, improvements and bug fixes.",
     images: ["/og-climanager.png"],
-  },
-  alternates: {
-    canonical: "/changelog",
   },
 };
 

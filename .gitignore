@@ -34,3 +34,8 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# SEO verification artifacts
+seo-results/
+playwright-report/
+test-results/

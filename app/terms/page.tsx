@@ -7,6 +7,21 @@ export const metadata: Metadata = {
   title: "Terms of Service — solhun.com",
   description: "Terms for using solhun.com, CLI Manager and FAIR Social Ops.",
   alternates: { canonical: "/terms" },
+  openGraph: {
+    type: "website",
+    url: "/terms",
+    title: "Terms of Service — solhun.com | CLI Manager",
+    description: "Terms for using solhun.com, CLI Manager and FAIR Social Ops.",
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: "CLI Manager" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms of Service — solhun.com | CLI Manager",
+    description: "Terms for using solhun.com, CLI Manager and FAIR Social Ops.",
+    images: ["/og-climanager.png"],
+  },
 }
 
 export default function TermsPage() {

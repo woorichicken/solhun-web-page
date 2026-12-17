@@ -2,6 +2,7 @@ import { MetadataRoute } from "next"
 import { desc } from "drizzle-orm"
 import { SITE_URL } from "@/lib/site"
 import { db, changelogs } from "@/lib/db"
+import { guides, GUIDES_UPDATED_AT } from "@/lib/guides"
 
 // canonical/sitemap 은 리디렉트 없이 200 을 주는 정식 주소로 통일한다(lib/site.ts).
 // (리디렉트되는 주소를 쓰면 Search Console 이 모든 URL 을 "리디렉션이 포함된 페이지"로 처리해 색인이 밀린다)
@@ -21,11 +22,18 @@ interface SitemapPage {
 const CHANGELOG_PATH = "/changelog"
 
 const PAGES: SitemapPage[] = [
-  { path: "", updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 1 },
+  { path: "", updatedAt: "2026-12-17", changeFrequency: "weekly", priority: 1 },
   { path: "/apps/fair-social-ops", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/docs", updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/docs", updatedAt: "2026-12-17", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/guides", updatedAt: GUIDES_UPDATED_AT, changeFrequency: "monthly", priority: 0.8 },
+  ...guides.map((guide): SitemapPage => ({
+    path: `/guides/${guide.slug}`,
+    updatedAt: GUIDES_UPDATED_AT,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  })),
   { path: "/docs/ai-control-api", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.7 },
   { path: "/docs/how-it-runs", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/plugins", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
@@ -35,7 +43,7 @@ const PAGES: SitemapPage[] = [
   { path: "/feedback", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
   { path: "/gallery", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
   { path: "/compare/cli-agents", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/compare/antigravity-cursor", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/compare/antigravity-cursor", updatedAt: "2026-12-17", changeFrequency: "monthly", priority: 0.6 },
 ]
 
 async function getLatestReleaseDate(): Promise<Date | null> {

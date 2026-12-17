@@ -3,12 +3,27 @@ import { SITE_URL } from "@/lib/site"
 
 const PAGE_TITLE = "CLI Manager vs Plain CLI Agents in Terminal Windows"
 const PAGE_DESCRIPTION =
-  "Why run Claude Code, Codex and Antigravity in CLI Manager instead of separate terminal windows: one sidebar, hook-based status, in-app diff review, worktrees and the AI Control API."
+  "Compare CLI Manager with separate terminal windows for Claude Code and Codex: project navigation, agent status, diff review, worktrees and the AI Control API."
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   alternates: { canonical: "/compare/cli-agents" },
+  openGraph: {
+    type: "article",
+    url: "/compare/cli-agents",
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    siteName: "CLI Manager",
+    locale: "en_US",
+    images: [{ url: "/og-climanager.png", width: 1200, height: 630, alt: PAGE_TITLE }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    images: ["/og-climanager.png"],
+  },
 }
 
 const PAGE_URL = `${SITE_URL}/compare/cli-agents`

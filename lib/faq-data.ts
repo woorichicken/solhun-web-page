@@ -27,7 +27,7 @@ export const faqData: FAQItem[] = [
   {
     question: "Can an AI agent control CLI Manager?",
     answer:
-      "Yes, if you turn it on. The AI Control API (Settings > Agents, off by default) lets Claude Code, Codex or a script open terminal sessions, send prompts and read the screen over a local-only, token-protected connection. While it is on, the agent can work in any session in the app — including ones you opened — and each session it works in turns green. Disconnect AI releases the current interaction, but a later API call can access the session again. Switch the API off to end its access.",
+      "Yes. The AI Control API (Settings > Agents) is on by default since v1.52.0, and you can switch it off there. It lets Claude Code, Codex or a script open terminal sessions, send prompts and read the screen over a local-only, token-protected connection. While it is on, the agent can work in any session in the app — including ones you opened — and each session it works in turns green. Disconnect AI releases the current interaction, but a later API call can access the session again. Switch the API off to end its access.",
   },
   {
     question: "Does CLI Manager keep my AI requests offline?",

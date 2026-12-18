@@ -61,7 +61,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col p-3 sm:p-6">
         <div className="mb-2 sm:mb-4 flex items-center gap-2 sm:gap-3">
           {logo && <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-gray-100 [&>svg]:h-3.5 [&>svg]:w-3.5 sm:[&>svg]:h-5 sm:[&>svg]:w-5">{logo}</div>}
-          <h3 className="text-sm sm:text-lg font-semibold text-[#37322F] line-clamp-1">{title}</h3>
+          <h3 className="text-sm sm:text-lg font-semibold leading-snug text-[#37322F] line-clamp-2">{title}</h3>
         </div>
         <p className="text-xs sm:text-sm leading-relaxed text-[#605A57] line-clamp-2 sm:line-clamp-none">{description}</p>
       </div>

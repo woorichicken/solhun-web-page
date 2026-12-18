@@ -151,7 +151,7 @@ export default function LandingPage({
             </div>
 
             <div className="w-full max-w-[506.08px] lg:w-[506.08px] text-center flex justify-center flex-col text-[rgba(55,50,47,0.80)] sm:text-lg md:text-xl leading-[1.4] sm:leading-[1.45] md:leading-[1.5] lg:leading-7 font-sans px-2 sm:px-4 md:px-0 lg:text-lg font-medium text-sm">
-              Claude Code, Codex, Antigravity — manage them all.
+              Claude Code, Codex, Antigravity — manage them all.{" "}
               <br className="hidden sm:block" />
               Organize projects, switch editors, and stay in control of your desktop agents.
             </div>
@@ -303,7 +303,7 @@ export default function LandingPage({
                 Built for developers who juggle multiple AI agents
               </h2>
               <div className="self-stretch text-center text-[#605A57] text-sm sm:text-base font-normal leading-6 sm:leading-7 font-sans">
-                Stop switching between terminals and losing context.
+                Stop switching between terminals and losing context.{" "}
                 <br className="hidden sm:block" />
                 CLI Manager keeps everything organized in one powerful workspace.
               </div>

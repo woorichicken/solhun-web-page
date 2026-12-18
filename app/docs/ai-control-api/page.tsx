@@ -137,7 +137,7 @@ const NAV_GROUPS: DocsNavGroup[] = [
     label: "Get started",
     items: [
       { id: "overview", label: "What it does" },
-      { id: "enable", label: "Turn it on" },
+      { id: "enable", label: "On by default" },
       { id: "mcp", label: "Connect Claude Code (MCP)" },
       { id: "rest", label: "Use it without MCP (REST)" },
       { id: "skill", label: "Agent skill" },
@@ -246,7 +246,7 @@ export default function AiControlApiPage() {
             <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">AI Control API</h1>
             <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">
               Let an AI open terminal sessions inside CLI Manager, run your templates, send prompts, wait for them and read
-              the result — in ordinary terminals you can watch and step into. Available since v1.9.0; off by default.
+              the result — in ordinary terminals you can watch and step into. Available since v1.9.0; on by default since v1.52.0 — you can switch it off.
             </p>
             <DocsMobileToc groups={NAV_GROUPS} />
           </header>
@@ -272,10 +272,13 @@ export default function AiControlApiPage() {
             </P>
           </Section>
 
-          <Section id="enable" title="Turn it on">
+          <Section id="enable" title="On by default">
             <ol className="list-decimal pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
               <li>
-                Open <strong>Settings → Agents → AI Control API</strong> and switch on <strong>Enable AI Control API</strong>.
+                Since v1.52.0 the API is on by default: if you never touched the switch, it is already running. To turn it
+                off, open <strong>Settings → Agents → AI Control API</strong> and switch off{" "}
+                <strong>Enable AI Control API</strong>. A choice you saved wins — if you switched it off before, it stays off
+                until you switch it on there.
               </li>
               <li>
                 The panel shows the real state of the server (for example “Listening on http://127.0.0.1:{DEFAULT_PORT}”),
@@ -794,7 +797,7 @@ export default function AiControlApiPage() {
             <Table
               head={["The API can", "The API cannot"]}
               rows={[
-                ["List workspaces, templates and sessions", "Do anything while the API is switched off (the default)"],
+                ["List workspaces, templates and sessions", "Do anything while the API is switched off"],
                 ["Open sessions (and register a new folder as a workspace)", "Type text while a question is on screen (unless it passes force)"],
                 ["Read, type into, rename, focus, release and close any session — including ones you opened", "Keep waiting on a session once it is released"],
                 ["Unregister a workspace it registered, once it has no sessions", "Unregister, move or re-flag a workspace you added"],

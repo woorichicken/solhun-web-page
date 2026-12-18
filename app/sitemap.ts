@@ -22,7 +22,7 @@ interface SitemapPage {
 const CHANGELOG_PATH = "/changelog"
 
 const PAGES: SitemapPage[] = [
-  { path: "", updatedAt: "2026-12-17", changeFrequency: "weekly", priority: 1 },
+  { path: "", updatedAt: "2026-12-18", changeFrequency: "weekly", priority: 1 },
   { path: "/apps/fair-social-ops", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
@@ -34,7 +34,7 @@ const PAGES: SitemapPage[] = [
     changeFrequency: "monthly",
     priority: 0.7,
   })),
-  { path: "/docs/ai-control-api", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/docs/ai-control-api", updatedAt: "2026-12-18", changeFrequency: "monthly", priority: 0.7 },
   { path: "/docs/how-it-runs", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/plugins", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/remote-hosts", updatedAt: "2026-12-05", changeFrequency: "monthly", priority: 0.6 },

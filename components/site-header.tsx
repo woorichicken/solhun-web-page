@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 
 // R2 다운로드 URL
@@ -56,11 +56,14 @@ export function SiteHeader() {
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<MenuKey | null>(null)
   const [mobileExpandedMenu, setMobileExpandedMenu] = useState<MenuKey | null>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!isSidebarOpen) return
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsSidebarOpen(false)
+      if (event.key !== "Escape") return
+      setIsSidebarOpen(false)
+      menuButtonRef.current?.focus()
     }
     window.addEventListener("keydown", closeOnEscape)
     return () => window.removeEventListener("keydown", closeOnEscape)
@@ -79,6 +82,7 @@ export function SiteHeader() {
           {/* 햄버거 버튼 - 왼쪽. 1024px 미만에서 보인다 — 640~1023px 에 메뉴 3개 + GitHub + Download 를 다 펼치면
               알약보다 120~140px 넓어 Download 가 잘렸다(640px 에서 142px · 768px 에서 120px 초과, 2026-11-22 실측) */}
           <button
+            ref={menuButtonRef}
             onClick={() => setIsSidebarOpen(true)}
             className="lg:hidden flex flex-col justify-center items-center w-8 h-8 rounded-full hover:bg-[rgba(55,50,47,0.05)] transition-all duration-200"
             aria-label="Open menu"

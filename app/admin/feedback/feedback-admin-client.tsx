@@ -73,7 +73,7 @@ export default function FeedbackAdminClient({ feedbacks }: { feedbacks: Feedback
                   </td>
                   <td className="px-6 py-4 text-gray-500">{fb.likes}</td>
                   <td className="px-6 py-4 text-[#605A57]">
-                    {new Date(fb.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+                    {new Date(fb.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button

@@ -12,13 +12,13 @@ const iconData = [
   // Left Side (Apps)
   { id: "antigravity", imgSrc: "/antigravity.png", label: "Antigravity", desktop: { x: -200, y: -50 }, mobile: { x: -90, y: -55 }, delay: 0 },
   { id: "cursor", imgSrc: "/cursor.webp", label: "Cursor", desktop: { x: -160, y: 70 }, mobile: { x: -90, y: 55 }, delay: 0.2 },
-  { id: "vscode", imgSrc: "/vs%20code123.png", label: "VS Code", desktop: { x: -120, y: -130 }, mobile: { x: -5, y: -100 }, delay: 0.4 },
+  { id: "vscode", imgSrc: "/vs%20code123.png", label: "VS Code", desktop: { x: -120, y: -130 }, mobile: { x: -5, y: -108 }, delay: 0.4 },
 
   // Right Side (Agents)
   { id: "opencode", imgSrc: "/opencode-logo-light.png", label: "OpenCode", desktop: { x: 200, y: -50 }, mobile: { x: 90, y: -55 }, delay: 0.1 },
   { id: "claude", imgSrc: "/claude%20code.svg", label: "Claude Code", desktop: { x: 160, y: 70 }, mobile: { x: 90, y: 55 }, delay: 0.3 },
-  { id: "codex", isIcon: true, iconType: "code", label: "Codex", desktop: { x: 120, y: -130 }, mobile: { x: -55, y: 105 }, delay: 0.5 },
-  { id: "etc", isIcon: true, iconType: "more", label: "Etc", desktop: { x: 5, y: 140 }, mobile: { x: 55, y: 105 }, delay: 0.6 },
+  { id: "codex", isIcon: true, iconType: "code", label: "Codex", desktop: { x: 120, y: -130 }, mobile: { x: -55, y: 112 }, delay: 0.5 },
+  { id: "etc", isIcon: true, iconType: "more", label: "Etc", desktop: { x: 5, y: 140 }, mobile: { x: 55, y: 112 }, delay: 0.6 },
 ]
 
 export function UnifiedEcosystemAnimation() {
@@ -193,7 +193,7 @@ function FloatingIcon({ item }: { item: IconItem }) {
       {/* Mobile */}
       {!item.hideOnMobile && (
         <motion.div
-          className="sm:hidden absolute z-20 bg-white/90 backdrop-blur-sm p-1.5 rounded-lg shadow-md border border-[#E6E4E2] flex flex-col items-center gap-0.5 w-14"
+          className="sm:hidden absolute z-20 bg-white/90 backdrop-blur-sm p-1.5 rounded-lg shadow-md border border-[#E6E4E2] flex flex-col items-center gap-0.5 w-[84px]"
           initial={{ x: item.mobile.x * 1.3, y: item.mobile.y * 1.3, opacity: 0, scale: 0.8 }}
           animate={{
             x: item.mobile.x,
@@ -216,7 +216,7 @@ function FloatingIcon({ item }: { item: IconItem }) {
           }}
         >
           <div className="text-[#37322F] flex items-center justify-center h-5 w-5">{renderIcon()}</div>
-          <span className="text-[7px] uppercase tracking-wide font-bold text-[#49423D]/70 text-center leading-tight truncate w-full">{item.label}</span>
+          <span className="text-[10px] font-bold text-[#49423D]/80 text-center leading-tight truncate w-full">{item.label}</span>
         </motion.div>
       )}
     </>

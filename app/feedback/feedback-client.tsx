@@ -16,6 +16,8 @@ type Comment = {
 
 type FeedbackCategory = "ISSUE" | "IDEA" | "OTHER";
 
+const POSTED_DATE_FORMAT = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+
 type Feedback = {
   id: number;
   content: string;
@@ -99,27 +101,27 @@ export function FeedbackClient({ initialFeedbacks }: { initialFeedbacks: Feedbac
         </button>
       </div>
       {/* Post Form */}
-      <div className="mb-12 bg-white rounded-2xl border border-[rgba(55,50,47,0.08)] p-6 shadow-sm">
+      <div className="mb-12 bg-white rounded-2xl border border-[rgba(55,50,47,0.08)] p-4 sm:p-6 shadow-sm">
         <form onSubmit={handleSubmit}>
-          <div className="flex gap-2 mb-4">
+          <div className="flex flex-wrap gap-2 mb-4">
              <button
                 type="button"
                 onClick={() => setCategory("IDEA")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${category === "IDEA" ? "bg-[#37322F] text-white border-[#37322F]" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"}`}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap border transition-colors ${category === "IDEA" ? "bg-[#37322F] text-white border-[#37322F]" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"}`}
              >
                 Feature Request
              </button>
              <button
                 type="button"
                 onClick={() => setCategory("ISSUE")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${category === "ISSUE" ? "bg-[#37322F] text-white border-[#37322F]" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"}`}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap border transition-colors ${category === "ISSUE" ? "bg-[#37322F] text-white border-[#37322F]" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"}`}
              >
                 Bug Report
              </button>
              <button
                 type="button"
                 onClick={() => setCategory("OTHER")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${category === "OTHER" ? "bg-[#37322F] text-white border-[#37322F]" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"}`}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap border transition-colors ${category === "OTHER" ? "bg-[#37322F] text-white border-[#37322F]" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"}`}
              >
                 Other
              </button>
@@ -133,7 +135,7 @@ export function FeedbackClient({ initialFeedbacks }: { initialFeedbacks: Feedbac
             required
           />
           
-          <div className="flex items-center justify-between pt-4 border-t border-[rgba(55,50,47,0.08)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[rgba(55,50,47,0.08)]">
             <div className="flex items-center gap-4">
               <label className="flex items-center gap-2 cursor-pointer group">
                 <div className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${isAnonymous ? 'bg-[#37322F] border-[#37322F]' : 'border-gray-300'}`}>
@@ -171,7 +173,7 @@ export function FeedbackClient({ initialFeedbacks }: { initialFeedbacks: Feedbac
             <button
               type="submit"
               disabled={isSubmitting || !content.trim()}
-              className="px-6 py-2 bg-[#37322F] text-white rounded-full text-sm font-medium hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-2 whitespace-nowrap bg-[#37322F] text-white rounded-full text-sm font-medium hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isSubmitting ? "Posting..." : "Post Feedback"}
               <Send size={14} />
@@ -275,7 +277,7 @@ function FeedbackItem({ item }: { item: Feedback }) {
                 <CategoryBadge category={item.category} />
             </div>
             <div className="text-xs text-gray-400">
-              {new Date(item.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+              {POSTED_DATE_FORMAT.format(new Date(item.createdAt))}
             </div>
           </div>
         </div>
@@ -331,7 +333,7 @@ function FeedbackItem({ item }: { item: Feedback }) {
                            {comment.isAnonymous ? "Anonymous" : comment.name}
                         </span>
                         <span className="text-[10px] text-gray-400">
-                          {new Date(comment.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+                          {POSTED_DATE_FORMAT.format(new Date(comment.createdAt))}
                         </span>
                       </div>
                       <p className="text-[#605A57]">{comment.content}</p>

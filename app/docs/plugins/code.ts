@@ -11,7 +11,8 @@ export const MANIFEST_FULL = `{
   "server": "dist/server.js",
   "panel": { "title": "Todos", "entry": "panel/index.html" },
   "mentions": { "title": "Todos" },
-  "network": ["api.todoist.com"]
+  "network": ["api.todoist.com"],
+  "feedback": true
 }`
 
 export const PROTOCOL_LINES = `→ stdin   {"id":1,"method":"todos.list","params":{"project":"inbox"}}

@@ -1,7 +1,7 @@
 // 「Writing a plugin」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx · diagram.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/architecture/plugins.md(계약) · docs/decisions/0016(신뢰 모델) · tests/fixtures/plugins/hello-todos(예제).
-// 기준: 앱 1.40.0(2026-11-30). 정본에 없는 동작은 쓰지 않는다.
+// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 절과 매니페스트 `feedback` 칸은 앱 1.53.0(2026-12-18). 정본에 없는 동작은 쓰지 않는다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 import {
   MANIFEST_FULL,
@@ -85,6 +85,7 @@ const en: Content = {
       { id: "server", label: "Server protocol" },
       { id: "panel", label: "Panel" },
       { id: "mentions", label: "@ mentions" },
+      { id: "feedback", label: "Panel feedback" },
     ] },
     { label: "Ship it", items: [
       { id: "install", label: "Install and test" },
@@ -146,6 +147,7 @@ const en: Content = {
               ["`panel.entry`", "An `.html` file inside the folder. `panel.title` is the panel's name."],
               ["`mentions`", "Needs a `server`. `mentions.title` names the group in the `@` menu."],
               ["`network`", "Where the plugin's data goes: `host` (meaning https), `https://host[:port]`, or `http://localhost` / `http://127.0.0.1[:port]`. Shown before install, and used as the panel's `connect-src`."],
+              ["`feedback`", "`true` or `false` (anything else is refused). Left out: on for a plugin installed from a folder, off for one pinned from GitHub — see «Panel feedback» below."],
             ],
           },
         },
@@ -213,6 +215,36 @@ const en: Content = {
             "The menu never waits for you: after 1.5 seconds, or on an error or a wrong shape, your group is skipped for that keystroke.",
           ],
         },
+      ],
+    },
+    {
+      id: "feedback",
+      title: "Panel feedback",
+      blocks: [
+        { kind: "p", text: "Every panel gets a way for the person to point at a spot and say what is wrong with it, for whoever is fixing the plugin. You write nothing, or one line. (CLI Manager 1.53+.)" },
+        {
+          kind: "bullets",
+          items: [
+            "**On by default for a folder plugin**; **off for a GitHub pin** unless its manifest says `\"feedback\": true` — feedback kept on someone else's plugin has nobody to read it. `\"feedback\": false` turns it off.",
+            "**The header button** — a speech bubble left of Reload, in the tab and in the split pane. With nothing kept it starts picking at once; otherwise it opens the list. Its badge counts the items not done yet.",
+            "**From your own button**: `window.climanager.feedback.open()` starts the same pick. It only asks the window — the panel cannot save, list or change feedback, and with feedback off it does nothing.",
+            "Picking: the element under the pointer is boxed, a click is swallowed (the page never sees it) and Esc cancels. Save keeps one item: the person's line, the element's CSS selector and first 200 characters, a picture of the spot, the plugin's last 20 log lines (secrets masked), the plugin's version, and a status — `open` → `working` → `done`.",
+            "It is kept on this Mac only, outside the plugin's folder; the panel cannot read it. Removing a plugin keeps its feedback.",
+          ],
+        },
+        { kind: "p", text: "An agent reads and answers it through the [AI Control API](href:/docs/ai-control-api):" },
+        {
+          kind: "table",
+          data: {
+            head: ["Route", "MCP tool", "What it does"],
+            rows: [
+              ["`GET /v1/plugins/:id/feedback?open=1`", "`plugin_feedback_list`", "The items not done yet — selector, text, picture path, log."],
+              ["`POST /v1/plugins/:id/feedback/:fid/working`", "`plugin_feedback_working`", "Says an agent took it; the person's list shows «Agent working»."],
+              ["`POST /v1/plugins/:id/feedback/:fid/done` `{ note }`", "`plugin_feedback_done`", "Marks it done with a one-line note of what changed. The person can Reopen it."],
+            ],
+          },
+        },
+        { kind: "p", text: "The loop: list → fix the plugin → Restart it in Settings › Plugins → working → done. `GET /v1/plugins` shows a `feedback` field on each plugin when the app has these routes." },
       ],
     },
     {
@@ -412,6 +444,7 @@ const ko: Content = {
       { id: "server", label: "서버 규약" },
       { id: "panel", label: "패널" },
       { id: "mentions", label: "@ 멘션" },
+      { id: "feedback", label: "패널 피드백" },
     ] },
     { label: "내보내기", items: [
       { id: "install", label: "설치와 시험" },
@@ -473,6 +506,7 @@ const ko: Content = {
               ["`panel.entry`", "폴더 안의 `.html` 파일. `panel.title` 이 패널 이름입니다."],
               ["`mentions`", "`server` 가 있어야 합니다. `mentions.title` 이 `@` 메뉴의 묶음 이름입니다."],
               ["`network`", "플러그인의 데이터가 가는 곳: `host`(https 를 뜻함), `https://host[:port]`, 또는 `http://localhost` / `http://127.0.0.1[:port]`. 설치 전에 보여 주고, 패널의 `connect-src` 가 됩니다."],
+              ["`feedback`", "`true` 또는 `false`(그 밖의 값은 거절). 빠지면 폴더로 설치한 플러그인은 켜짐, GitHub 에서 고정한 것은 꺼짐 — 아래 「패널 피드백」 참고."],
             ],
           },
         },
@@ -540,6 +574,36 @@ const ko: Content = {
             "메뉴는 서버를 기다려 주지 않습니다. 1.5초가 지났거나 오류가 났거나 모양이 틀리면 그 키 입력에서는 내 묶음을 건너뜁니다.",
           ],
         },
+      ],
+    },
+    {
+      id: "feedback",
+      title: "패널 피드백",
+      blocks: [
+        { kind: "p", text: "모든 패널에는 사람이 화면의 한 곳을 짚고 무엇이 잘못됐는지 남기는 길이 있습니다 — 플러그인을 고치는 쪽이 읽습니다. 만드는 사람은 아무것도 안 쓰거나 한 줄만 씁니다. (CLI Manager 1.53+)" },
+        {
+          kind: "bullets",
+          items: [
+            "**폴더 플러그인은 기본 켜짐**, **GitHub 고정은 기본 꺼짐** — 매니페스트에 `\"feedback\": true` 가 있으면 켜집니다(남의 플러그인에 남긴 피드백은 읽을 사람이 없습니다). `\"feedback\": false` 로 끕니다.",
+            "**머리 버튼** — 탭과 분할 화면의 Reload 왼쪽 말풍선. 남긴 것이 없으면 바로 짚기를 시작하고, 있으면 목록을 엽니다. 배지는 끝나지 않은 건수입니다.",
+            "**패널 안 내 버튼에서**: `window.climanager.feedback.open()` 이 같은 짚기를 시작합니다. 창에 부탁만 할 뿐 패널은 피드백을 저장·조회·변경하지 못하고, 피드백이 꺼져 있으면 아무 일도 하지 않습니다.",
+            "짚기: 포인터 아래 요소에 상자가 그려지고, 클릭은 페이지에 가지 않으며, Esc 로 취소합니다. 저장하면 한 건 — 사람의 한 줄, 요소의 CSS 선택자와 첫 200자, 그 자리 그림, 그때 플러그인 로그 20줄(비밀값 가림), 플러그인 판, 상태 `open` → `working` → `done`.",
+            "이 Mac 에만, 플러그인 폴더 밖에 저장되고 패널은 읽지 못합니다. 플러그인을 지워도 피드백은 남습니다.",
+          ],
+        },
+        { kind: "p", text: "에이전트는 [AI Control API](href:/docs/ai-control-api) 로 읽고 답합니다:" },
+        {
+          kind: "table",
+          data: {
+            head: ["경로", "MCP 도구", "하는 일"],
+            rows: [
+              ["`GET /v1/plugins/:id/feedback?open=1`", "`plugin_feedback_list`", "끝나지 않은 건 — 선택자·글자·그림 경로·로그."],
+              ["`POST /v1/plugins/:id/feedback/:fid/working`", "`plugin_feedback_working`", "에이전트가 집었다고 알림 — 사람 목록에 「Agent working」."],
+              ["`POST /v1/plugins/:id/feedback/:fid/done` `{ note }`", "`plugin_feedback_done`", "무엇을 바꿨는지 한 줄과 함께 끝냄. 사람이 Reopen 할 수 있습니다."],
+            ],
+          },
+        },
+        { kind: "p", text: "순서: 목록 → 플러그인 고치기 → Settings › Plugins 에서 Restart → working → done. 이 경로가 있는 앱이면 `GET /v1/plugins` 의 각 플러그인에 `feedback` 칸이 있습니다." },
       ],
     },
     {

@@ -161,6 +161,8 @@ export default function GalleryPage() {
         isOpen={!!selectedProduct}
         onClose={() => setSelectedProduct(null)}
         images={selectedProduct?.galleryImages || []}
+        title={selectedProduct?.title}
+        description={selectedProduct?.description}
       />
     </PageWrapper>
   )

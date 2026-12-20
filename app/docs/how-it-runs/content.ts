@@ -280,7 +280,7 @@ export const CONTENT: Record<Lang, Content> = {
     build: {
       title: "Build your own",
       bullets: [
-        "Turn on the [AI Control API](api:enable) and install the [climanager-session skill](api:skill).",
+        "Check that the [AI Control API](api:enable) is on (the default since v1.52.0) and install the [climanager-session skill](api:skill).",
         "The scripts named here are personal and not shipped — write your own. Start with one folder, one role card and one project page; add leads when one session cannot hold the work.",
         "Use [session folders](api:session-folders) to keep a lead's work sessions together, and [Autocron](api:autocron) only after a flow has been run by hand and found good.",
       ],
@@ -536,7 +536,7 @@ export const CONTENT: Record<Lang, Content> = {
     build: {
       title: "직접 만들기",
       bullets: [
-        "[AI Control API](api:enable) 를 켜고 [climanager-session 스킬](api:skill) 을 설치합니다.",
+        "[AI Control API](api:enable) 가 켜져 있는지 확인하고(v1.52.0 부터 기본으로 켜짐) [climanager-session 스킬](api:skill) 을 설치합니다.",
         "여기 나온 스크립트는 개인용이라 배포되지 않습니다 — 직접 만듭니다. 폴더 하나, 역할 카드 하나, 프로젝트 장 하나로 시작하고, 세션 하나로 일이 안 담기면 그때 팀장을 더합니다.",
         "[세션 폴더](api:session-folders) 로 팀장의 작업 세션을 묶고, [Autocron](api:autocron) 은 흐름을 손으로 돌려 보고 「됐다」 한 뒤에만 겁니다.",
       ],

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 
 // R2 다운로드 URL
@@ -56,6 +56,18 @@ export function SiteHeader() {
   const [isDownloadOpen, setIsDownloadOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<MenuKey | null>(null)
   const [mobileExpandedMenu, setMobileExpandedMenu] = useState<MenuKey | null>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!isSidebarOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setIsSidebarOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [isSidebarOpen])
 
   // 드롭다운 hover 처리
   const handleMouseEnter = (menu: MenuKey) => setActiveDropdown(menu)
@@ -70,9 +82,12 @@ export function SiteHeader() {
           {/* 햄버거 버튼 - 왼쪽. 1024px 미만에서 보인다 — 640~1023px 에 메뉴 3개 + GitHub + Download 를 다 펼치면
               알약보다 120~140px 넓어 Download 가 잘렸다(640px 에서 142px · 768px 에서 120px 초과, 2026-11-22 실측) */}
           <button
+            ref={menuButtonRef}
             onClick={() => setIsSidebarOpen(true)}
             className="lg:hidden flex flex-col justify-center items-center w-8 h-8 rounded-full hover:bg-[rgba(55,50,47,0.05)] transition-all duration-200"
-            aria-label="메뉴 열기"
+            aria-label="Open menu"
+            aria-expanded={isSidebarOpen}
+            aria-controls="mobile-nav"
           >
             <span className="block w-4 h-0.5 bg-[#2F3037]"></span>
             <span className="block w-4 h-0.5 bg-[#2F3037] my-1"></span>
@@ -245,6 +260,7 @@ export function SiteHeader() {
 
       {/* 사이드바 - 왼쪽에서 슬라이드 (1024px 미만) */}
       <div
+        id="mobile-nav"
         className={`lg:hidden fixed left-0 top-0 bottom-0 w-[280px] bg-[#F7F5F3] z-[101] shadow-2xl transition-transform duration-300 ease-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         {/* 사이드바 헤더 */}
@@ -258,7 +274,7 @@ export function SiteHeader() {
           <button
             onClick={() => setIsSidebarOpen(false)}
             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[rgba(55,50,47,0.05)] transition-colors"
-            aria-label="메뉴 닫기"
+            aria-label="Close menu"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F3037" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 6 6 18" />

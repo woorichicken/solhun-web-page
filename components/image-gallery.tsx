@@ -17,6 +17,8 @@ interface ImageGalleryProps {
   media?: MediaItem[] // 새로운 미디어 배열 (비디오 지원)
   isOpen: boolean
   onClose: () => void
+  title?: string
+  description?: string
 }
 
 // 파일 확장자로 비디오인지 확인하는 헬퍼 함수
@@ -24,7 +26,7 @@ function isVideoFile(src: string): boolean {
   return src.endsWith(".mp4") || src.endsWith(".webm") || src.endsWith(".ogg")
 }
 
-export function ImageGallery({ images, media, isOpen, onClose }: ImageGalleryProps) {
+export function ImageGallery({ images, media, isOpen, onClose, title, description }: ImageGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -189,6 +191,13 @@ export function ImageGallery({ images, media, isOpen, onClose }: ImageGalleryPro
                 </>
               )}
             </div>
+
+            {(title || description) && (
+              <div className="mt-4 w-full max-w-5xl px-1 text-white">
+                {title && <h2 className="text-base sm:text-lg font-semibold">{title}</h2>}
+                {description && <p className="mt-1 text-sm leading-relaxed text-white/75">{description}</p>}
+              </div>
+            )}
 
             {/* Thumbnails */}
             {mediaItems.length > 1 && (

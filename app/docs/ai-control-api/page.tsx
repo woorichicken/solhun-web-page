@@ -725,8 +725,8 @@ export default function AiControlApiPage() {
                 switching the API off clears it. The pair in <To id="related">Related sessions</To> stays.
               </li>
               <li>
-                A session that hands out work is not marked by itself: give it <Code>role: &quot;lead&quot;</Code>. (Up to v1.62 it
-                was drawn as a “master session” with a crown, and sessions carried an <Code>orchestrator</Code> field; both are gone.)
+                A session that hands out work is not marked by itself: give it <Code>role: &quot;lead&quot;</Code>. (Older
+                versions drew it as a “master session” with a crown. That is gone, and so is the <Code>orchestrator</Code> field, since v1.63.)
               </li>
             </Bullets>
           </Section>
@@ -1245,7 +1245,7 @@ export default function AiControlApiPage() {
                 ["v1.59", "close-owned-work"],
                 ["v1.61", "Quick replies, keyboard shortcuts, starting loops, prompts with Claude Code's start command"],
                 ["v1.62", "The group of your Macs"],
-                ["v1.63", "Resources. Master sessions are gone"],
+                ["v1.63", "Resources. The orchestrator field is gone"],
                 ["v1.64", "409 screen_behind"],
               ]}
             />

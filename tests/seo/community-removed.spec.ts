@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { readFileSync } from "node:fs"
+import { TEST_ADMIN_KEY } from "../../playwright.config"
 
 const RETIRED_PATHS = ["/roadmap", "/feedback"]
 const LINK_TO_RETIRED_PATH = /href="(?:https:\/\/climanager\.solhun\.com)?\/(?:roadmap|feedback)(?:[/?#][^"]*)?"/
@@ -48,4 +49,23 @@ test("the only server action left is the admin one", () => {
   const manifest = JSON.parse(readFileSync(".next/server/server-reference-manifest.json", "utf8"))
   const actions = Object.values<{ workers: Record<string, unknown> }>({ ...manifest.node, ...manifest.edge })
   expect(actions.map((action) => Object.keys(action.workers))).toEqual([[ADMIN_FEEDBACK_WORKER]])
+})
+
+test("deleting feedback needs the admin key, whichever address the action is sent to", async ({ request }) => {
+  const manifest = JSON.parse(readFileSync(".next/server/server-reference-manifest.json", "utf8"))
+  const [action] = Object.keys({ ...manifest.node, ...manifest.edge })
+  const remove = async (path: string, args: unknown[]) => {
+    const response = await request.post(path, {
+      headers: { "Next-Action": action, "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" },
+      data: JSON.stringify(args),
+    })
+    return response.text()
+  }
+  for (const args of [[1], [1, ""], [1, "wrong"], [1, null], [1, { key: TEST_ADMIN_KEY }]]) {
+    const answer = await remove("/admin/feedback", args)
+    expect(answer, JSON.stringify(args)).toContain("Invalid API key.")
+  }
+  expect(await remove("/", [1, "wrong"])).not.toContain("success")
+  // the fixture database refuses every delete: this answer means the request got past the key and reached it
+  expect(await remove("/admin/feedback", [1, TEST_ADMIN_KEY])).toContain("Failed to delete feedback")
 })

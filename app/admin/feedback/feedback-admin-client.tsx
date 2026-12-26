@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { deleteFeedback } from "./actions";
 import type { Feedback } from "@/lib/db";
 
@@ -24,11 +25,22 @@ function CategoryBadge({ category }: { category: string }) {
   );
 }
 
+const ADMIN_KEY_STORAGE = "admin_api_key";
+
 export default function FeedbackAdminClient({ feedbacks }: { feedbacks: Feedback[] }) {
+  const [apiKey, setApiKey] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+
+  useEffect(() => {
+    setApiKey(localStorage.getItem(ADMIN_KEY_STORAGE) ?? "");
+  }, []);
+
   const handleDelete = async (id: number) => {
-    if (confirm("Are you sure you want to delete this feedback?")) {
-      await deleteFeedback(id);
-    }
+    if (!confirm("Are you sure you want to delete this feedback?")) return;
+    setDeleteError("");
+    const result = await deleteFeedback(id, apiKey);
+    if (result.error) setDeleteError(result.error);
+    else localStorage.setItem(ADMIN_KEY_STORAGE, apiKey);
   };
 
   return (
@@ -38,6 +50,19 @@ export default function FeedbackAdminClient({ feedbacks }: { feedbacks: Feedback
             <ArrowLeft size={24} />
         </Link>
         <h1 className="text-3xl font-bold text-[#37322F]">Feedback Management</h1>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
+        <label htmlFor="admin-key" className="text-gray-500">Admin API key, needed to delete</label>
+        <input
+          id="admin-key"
+          type="password"
+          autoComplete="off"
+          value={apiKey}
+          onChange={(event) => setApiKey(event.target.value)}
+          className="px-3 py-1.5 rounded-lg border border-[rgba(55,50,47,0.16)] bg-white text-[#37322F]"
+        />
+        {deleteError && <span role="alert" className="text-red-600">{deleteError}</span>}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-[rgba(55,50,47,0.08)] overflow-hidden">
@@ -78,7 +103,8 @@ export default function FeedbackAdminClient({ feedbacks }: { feedbacks: Feedback
                   <td className="px-6 py-4 text-right">
                     <button
                       onClick={() => handleDelete(fb.id)}
-                      className="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded transition-colors"
+                      disabled={!apiKey}
+                      className="text-gray-400 hover:text-red-500 p-1 hover:bg-red-50 rounded transition-colors disabled:opacity-30 disabled:pointer-events-none"
                       title="Delete"
                     >
                       <Trash2 size={18} />

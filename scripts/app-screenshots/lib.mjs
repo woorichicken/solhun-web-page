@@ -11,7 +11,9 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 export const CLIM_ROOT = process.env.CLIM_ROOT ?? path.join(os.homedir(), 'Downloads/CLImanger');
-export const DEMO_ROOT = '/private/tmp/acme-shots';
+const OWN_DEMO_ROOT = '/private/tmp/acme-shots';
+// changelog-shots 는 실행마다 새로 만든 빈 폴더를 넘긴다 — 두 실행이 서로의 데모를 지우지 않게.
+export const DEMO_ROOT = process.env.CLIM_DEMO_ROOT ?? OWN_DEMO_ROOT;
 const require = createRequire(path.join(CLIM_ROOT, 'package.json'));
 const { _electron: electron } = require('@playwright/test');
 
@@ -99,8 +101,8 @@ const HISTORY = ['ledger: send payment events', 'refunds: partial refund endpoin
   'docs: payment flow diagram', 'fix: currency rounding on invoices'];
 
 function seedFiles() {
-  if (DEMO_ROOT !== '/private/tmp/acme-shots') throw new Error('not the demo root');
-  fs.rmSync(DEMO_ROOT, { recursive: true, force: true });
+  if (DEMO_ROOT === OWN_DEMO_ROOT) fs.rmSync(DEMO_ROOT, { recursive: true, force: true });
+  else if (fs.readdirSync(DEMO_ROOT).length > 0) throw new Error('CLIM_DEMO_ROOT must be an empty folder');
   for (const name of ['acme-web', 'payments-api', 'mobile-app', 'docs-site']) {
     const dir = P(name);
     write(path.join(dir, 'README.md'), `# ${name}\n`);

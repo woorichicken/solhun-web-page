@@ -5,7 +5,7 @@ import { TOOLS_BY_GROUP } from "../../app/docs/ai-control-api/tools"
 const PAGE = "/docs/ai-control-api"
 
 test("the folded reference is in the page text before anything is opened", async ({ request }) => {
-  const html = (await (await request.get(PAGE)).text()).replaceAll("&amp;", "&")
+  const html = (await (await request.get(PAGE)).text()).replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")
   const names = [...ENDPOINT_GROUPS.flatMap((group) => group.endpoints.map((endpoint) => endpoint.path)), ...Object.values(TOOLS_BY_GROUP).flat().map((tool) => tool.name)]
   expect(names.filter((name) => !html.includes(`>${name}</code>`))).toEqual([])
 })

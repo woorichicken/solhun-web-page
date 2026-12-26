@@ -38,6 +38,7 @@ export const scenes = [
       await chat.getByTestId('chat-composer').fill('Keep the backoff under a minute, then open the PR.');
       return { page };
     },
+    shown: async ({ page, side }) => (await page.getByTestId('chat-reply-card').count()) === (side === 'after' ? 1 : 0),
   },
   {
     id: 'system-monitor',
@@ -59,6 +60,7 @@ export const scenes = [
       }
       return { page };
     },
+    shown: async ({ page, side }) => (await page.locator('[data-resource-now]').count()) === (side === 'after' ? 1 : 0),
     async leave({ page, setHeight }) {
       await page.keyboard.press('Escape');
       await setHeight();
@@ -76,9 +78,9 @@ export const scenes = [
       await api('POST', '/v1/inbox', { sessionId: LEDGER, kind: 'login', text: 'Sign in to the staging dashboard, then tell me here.' });
       const { phone, tap } = await openPhone();
       await tap(phone.getByTestId('phone-inbox-button'));
-      await phone.getByTestId('phone-inbox-row').first().waitFor();
       return { page: phone };
     },
+    shown: async ({ page }) => (await page.getByTestId('phone-inbox-row').count()) === 3,
     leave: ({ page }) => page.close(),
   },
   {
@@ -91,9 +93,9 @@ export const scenes = [
       const { phone, tap } = await openPhone();
       await tap(phone.getByTestId('phone-list-more'));
       await tap(phone.getByTestId('phone-jobs-entry'));
-      await phone.getByTestId('phone-job-row').first().waitFor();
       return { page: phone };
     },
+    shown: async ({ page }) => (await page.getByTestId('phone-job-row').count()) === JOBS.length,
     leave: ({ page }) => page.close(),
   },
   {
@@ -110,6 +112,7 @@ export const scenes = [
       await wait(400);
       return { page };
     },
+    shown: async ({ page, side }) => (await page.locator('[data-bot-section="crons"]').getByText('Collect merged pull requests').count() > 0) === (side === 'after'),
     leave: ({ page }) => page.keyboard.press('Escape'),
   },
   {
@@ -129,6 +132,7 @@ export const scenes = [
       await wait(400);
       return { page };
     },
+    shown: async ({ page, side }) => (await page.getByTestId('chat-setting-dictation-language').count()) === (side === 'after' ? 1 : 0),
     leave: ({ page }) => page.keyboard.press('Escape'),
   },
   {
@@ -144,6 +148,7 @@ export const scenes = [
       await phone.getByTestId('phone-terminal-line').fill('git status');
       return { page: phone };
     },
+    shown: async ({ page }) => (await page.getByTestId('phone-terminal-line').inputValue()) === 'git status',
     leave: ({ page }) => page.close(),
   },
 ];

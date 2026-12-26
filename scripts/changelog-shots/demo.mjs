@@ -1,9 +1,9 @@
 // The app the pictures are taken from: the isolated demo of ../app-screenshots/lib.mjs plus what the changelog scenes need —
 // sessions with a pretend agent, bots, a phone, and pictures with twice the pixels. Everything in it is made up.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { launchDemo, sizeWindow, CLIM_ROOT, DEMO_ROOT, WT_PATH, CHAT_CONVERSATION_ID } from '../app-screenshots/lib.mjs';
+import { privateKindsIn } from './private.mjs';
 
 // Narrow on purpose: a cut-out part keeps its words large enough to read at half of the page's width.
 export const MAC = { width: 900, height: 800 };
@@ -24,22 +24,34 @@ const MOCK = path.join(MOCK_ROOT, 'scripts/mock-cli/chat-mock.cjs');
 const MICROPHONE = path.join(MOCK_ROOT, 'tests/terminal/fixtures/fake-dictation.cjs');
 const TIPS_FILE = 'src/renderer/src/components/WhatsNew/whatsNewItems.tsx';
 
+/** What the pretend microphone hears. */
+export const DICTATED = 'and add a test for the last retry';
+const LONGEST_WAIT_MS = 10_000;
+
 const BOTS = { 'release-notes': 'You write the release notes.', triage: 'You sort new issues.' };
 
 // All of the app's tips as seen already: one of them would lie over the picture.
 const seenTips = () => [...fs.readFileSync(path.join(MOCK_ROOT, TIPS_FILE), 'utf8').matchAll(/\bid: '([^']+)'/g)].map((match) => match[1]);
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Waits until something is on the screen. `what` says what was missing. */
+async function until(what, isTrue) {
+  const giveUpAt = Date.now() + LONGEST_WAIT_MS;
+  while (!(await isTrue())) {
+    if (Date.now() > giveUpAt) throw new Error(`not on the screen after ${LONGEST_WAIT_MS / 1000} s · ${what}`);
+    await wait(100);
+  }
+}
 const projectDir = (home, cwd) => path.join(home, '.claude/projects', cwd.replace(/[^A-Za-z0-9]/g, '-'));
 
-function prepareFiles({ home, climHome, bin, transcript }) {
+function prepareFiles({ home, climHome, bin, transcript }, workMs) {
   const agent = (name, cwd, conversation, lines) => {
     const file = path.join(projectDir(home, cwd), `${conversation}.jsonl`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, lines);
     const command = path.join(bin, name, 'claude');
     fs.mkdirSync(path.dirname(command), { recursive: true });
-    fs.writeFileSync(command, `#!/bin/sh\nexec '${process.execPath}' '${MOCK}' --transcript '${file}' --continue --work-ms 300 "$@"\n`, { mode: 0o755 });
+    fs.writeFileSync(command, `#!/bin/sh\nexec '${process.execPath}' '${MOCK}' --transcript '${file}' --continue --work-ms ${workMs} "$@"\n`, { mode: 0o755 });
   };
   agent('chat', WT_PATH, CHAT_CONVERSATION_ID, transcript);
   agent('plan', DOCS_PATH, PLAN_CONVERSATION_ID, '');
@@ -56,7 +68,8 @@ function prepareFiles({ home, climHome, bin, transcript }) {
   }));
 }
 
-export async function openDemo({ settings = {}, config = {} } = {}) {
+/** `workMs`: how long the pretend agent works on a message. */
+export async function openDemo({ settings = {}, config = {}, workMs = 300 } = {}) {
   const agentSession = (id, name, folder, conversation) => ({ id, name, cliSessionId: conversation, cliToolName: 'claude', cliCommand: path.join(DEMO_ROOT, 'bin', folder, 'claude') });
   const demo = await launchDemo({
     sessions: {
@@ -68,12 +81,19 @@ export async function openDemo({ settings = {}, config = {} } = {}) {
     config: { onboarding: { whatsNewSeen: seenTips() }, ...config },
     env: {
       CLIMANAGER_PHONE_TAILSCALE_STATUS: path.join(DEMO_ROOT, 'tailscale.json'), CLIMANAGER_TEST_MAC_NAME: 'MacBook', CLAUDE_CONFIG_DIR: path.join(DEMO_ROOT, 'home/.claude'),
-      CLIMANAGER_DICTATION_HELPER: MICROPHONE, FAKE_DICTATION_MODE: 'ok',
+      CLIMANAGER_DICTATION_HELPER: MICROPHONE, FAKE_DICTATION_MODE: 'ok', FAKE_DICTATION_WORDS: DICTATED,
     },
-    prepare: prepareFiles,
+    prepare: (places) => prepareFiles(places, workMs),
   });
   const { app, page, api } = demo;
   page.setDefaultTimeout(15_000);
+  // Real bots mostly have plain names («inbox»), which no search in a picture can tell from the app's own words. So the app must not have them.
+  const { root, bots = [], incomplete = [] } = await api('GET', '/v1/bots');
+  const onlyMadeUp = bots.map((bot) => bot.name).sort().join() === Object.keys(BOTS).sort().join();
+  if (!onlyMadeUp || incomplete.length > 0 || root !== path.join(DEMO_ROOT, 'climanager-home/bots')) {
+    await app.close();
+    throw new Error(`the app has ${bots.length + incomplete.length} bot(s), not just the ${Object.keys(BOTS).length} made-up ones in the demo folder: it may read this Mac's bots`);
+  }
   await sizeWindow(app, MAC.width, MAC.height);
   const cdp = await sharpen(page, MAC);
   /** Another window height for one scene; without a number, back to the usual one. */
@@ -92,7 +112,7 @@ export async function openDemo({ settings = {}, config = {} } = {}) {
     await wait(700);
     return chat;
   };
-  return { ...demo, wait, select, openChat, setHeight, openPhone: (route, options) => openPhone(app, page, route, options), api };
+  return { ...demo, wait, until, select, openChat, setHeight, openPhone: (route, options) => openPhone(app, page, route, options), api };
 }
 
 async function sharpen(page, size, phone = false) {
@@ -146,10 +166,8 @@ export async function takePicture(page, file, clip) {
   fs.writeFileSync(file, png);
 }
 
-/** What must not be in a public picture: this Mac's real name, person and home, and any address that is not an example. */
+/** Kinds of private words on the page (private.mjs). A terminal's words are drawn, not written: those are read from the finished picture. */
 export async function privateWordsIn(page) {
   const words = await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('input, textarea, select')].map((field) => field.value)].join('\n'));
-  const mine = [os.hostname().replace(/\.local$/, ''), os.userInfo().username, os.homedir()].filter((word) => new RegExp(`(^|[^A-Za-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Za-z0-9]|$)`).test(words));
-  const mails = (words.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) ?? []).filter((mail) => !/@example\.(com|org)$/.test(mail));
-  return [...mine, ...mails];
+  return privateKindsIn(words);
 }

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { checkAll, MAX_PICTURE_BYTES } from './check.mjs';
+import { privateInRelease } from './private.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.join(HERE, '..', '..');
@@ -19,14 +20,25 @@ const { values: args } = parseArgs({ options: {
 if (!args.before || !args.after) throw new Error('--before and --after are needed: built CLImanger checkouts of the two versions');
 const versionOf = (checkout) => JSON.parse(fs.readFileSync(path.join(checkout, 'package.json'), 'utf8')).version;
 const [version, previousVersion] = [versionOf(args.after), versionOf(args.before)];
-const drafts = path.join('/private/tmp', `changelog-shots-${version}`);
+// The two sides are runs of this file. Only they are told where to write; a run of its own makes its own folder, and deletes that one.
+const drafts = args.side ? process.env.CHANGELOG_DRAFTS : newFolder('changelog-shots');
 const { scenes, demoOptions } = await import(pathToFileURL(path.join(HERE, 'scenes', `${version}.mjs`)).href);
 const only = args.only?.split(',');
 const picked = only ? scenes.filter((scene) => only.includes(scene.id)) : scenes;
 const draftOf = (scene, side, part) => path.join(drafts, `${scene.id}-${side}-${part}.png`);
 
 if (args.side) await shootSide(args.side);
-else publish();
+else {
+  try {
+    await takeAll();
+  } finally {
+    fs.rmSync(drafts, { recursive: true, force: true });
+  }
+}
+
+function newFolder(name) {
+  return fs.mkdtempSync(path.join('/private/tmp', `${name}-`));
+}
 
 async function shootSide(side) {
   const { openDemo, privateWordsIn, takePicture } = await import('./demo.mjs');
@@ -40,11 +52,14 @@ async function shootSide(side) {
     const order = [...picked.filter((scene) => !scene.isNew), ...(side === 'after' ? picked.filter((scene) => scene.isNew) : [])];
     for (const scene of order) {
       const { page } = await scene.run({ ...demo, side });
+      const isShown = () => scene.shown({ ...demo, side, page });
+      await demo.until(`${scene.id} (${side}): what the picture is about`, isShown);
       await demo.wait(500);
       const found = await privateWordsIn(page);
-      if (found.length > 0) throw new Error(`${scene.id} (${side}) shows ${found.length} private word(s); the picture was not taken`);
+      if (found.length > 0) throw new Error(`${scene.id} (${side}) shows ${found.join(', ')}; the picture was not taken`);
       if (scene.clip) await takePicture(page, draftOf(scene, side, 'part'), scene.clip);
       await takePicture(page, draftOf(scene, side, 'full'));
+      if (!(await isShown())) throw new Error(`${scene.id} (${side}) changed while its picture was taken`);
       await scene.leave?.({ ...demo, side, page });
       console.log(`${side} ${scene.id}`);
     }
@@ -79,15 +94,18 @@ function partOf({ clip }, shot) {
   return { left: percent(clip.x, windowSize.width), top: percent(clip.y, windowSize.height), width: percent(clip.width, windowSize.width), height: percent(clip.height, windowSize.height) };
 }
 
-function publish() {
-  fs.rmSync(drafts, { recursive: true, force: true });
-  fs.mkdirSync(drafts, { recursive: true });
+async function takeAll() {
+  const silent = scenes.filter((scene) => typeof scene.shown !== 'function');
+  if (silent.length > 0) throw new Error(`${silent.map(({ id }) => id).join(', ')}: write shown(), what must be on the screen before the picture is taken`);
   fs.mkdirSync(path.join(SITE, 'public/changelog', version), { recursive: true });
   // One after the other: both use the same made-up folders, so their paths are the same in both pictures.
+  const demoRoot = newFolder('acme-shots');
   for (const side of ['before', 'after']) {
     const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--side', side], {
-      stdio: 'inherit', env: { ...process.env, CLIM_ROOT: path.resolve(args[side]), CHANGELOG_MOCK_ROOT: path.resolve(args.after) },
+      stdio: 'inherit', env: { ...process.env, CLIM_ROOT: path.resolve(args[side]), CHANGELOG_MOCK_ROOT: path.resolve(args.after), CLIM_DEMO_ROOT: demoRoot, CHANGELOG_DRAFTS: drafts },
     });
+    fs.rmSync(demoRoot, { recursive: true, force: true });
+    if (side === 'before') fs.mkdirSync(demoRoot);
     if (run.status !== 0) throw new Error(`the ${side} pictures were not taken`);
   }
 
@@ -105,8 +123,8 @@ function publish() {
   }
   const updatedAt = new Date().toLocaleDateString('sv-SE');
   fs.writeFileSync(contentFile, `${JSON.stringify({ version, previousVersion, updatedAt, ogImage: `/changelog/${version}/og.jpg`, changes }, null, 2)}\n`);
-  const { problems } = checkAll();
+  const problems = [...checkAll().problems, ...(await privateInRelease(version)).problems];
   for (const problem of problems) console.error(`✗ ${problem}`);
-  if (problems.length > 0) process.exit(1);
+  if (problems.length > 0) throw new Error('the pictures are not fit to be published');
   console.log(`wrote ${path.relative(SITE, contentFile)} · look at every picture before you commit it`);
 }

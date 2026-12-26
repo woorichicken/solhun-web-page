@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import type React from "react"
 import { SITE_URL } from "@/lib/site"
@@ -7,17 +8,16 @@ import { CodeCopyButton, SectionCopyButton } from "./copy-buttons"
 import { DocsScreenshot } from "./docs-screenshot"
 import { DocsMobileToc, DocsSidebar, type DocsNavGroup } from "./docs-sidebar"
 import { ENDPOINT_GROUPS } from "./endpoints"
+import { OpenAllGroupsButton, OpenLinkedGroup } from "./reference-groups"
+import { TOOLS_BY_GROUP } from "./tools"
 
-// 이 페이지의 정본은 CLImanger 저장소 docs/architecture/control-api.md(엔드포인트·상태 계약)와
-// climanager-session 스킬(SKILL.md, 에이전트용 사용법)이다. 앱이 바뀌면 거기부터 보고 맞춘다.
-// 기준: CLI Manager v1.42.0 · control-api.md 8713bce (2026-12-03 확인, fb-1203 QA)
-// 본문 사이 캡처(public/screenshots/docs)는 v1.38.0 데모 인스턴스 — scripts/app-screenshots/docs-shots.mjs (2026-11-28).
-// related.webp 는 v1.42.0 에서 사라진 Related 대화상자, session-folders.webp 헤더에도 지워진 Related 버튼이 보인다 — 재촬영 대기.
-// 엔드포인트 표(endpoints.ts)가 계약 문서와 같은지는 저장소 scripts/check-control-api-endpoints.mjs 로 센다.
+// What this page must match: CLImanger src/main (ControlApiServer.ts, controlApiMcp.ts, ControlApiService.ts) and
+// docs/architecture/control-api.md. Last read against v1.64.0 (2026-12-26).
+// Routes and tool names are compared by scripts/check-control-api.mjs --ref <version>; the sentences are not.
 
 const PAGE_TITLE = "AI Control API"
 const PAGE_DESCRIPTION =
-  "Control visible CLI Manager terminal sessions through MCP or REST: open sessions, send prompts, read results and configure local API authentication."
+  "Control CLI Manager from an agent or a script, over MCP or REST: open sessions you can watch, send prompts, read results, and use checklists, notices, bots, schedules and the Browser tab."
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -60,7 +60,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-03",
+  dateModified: "2026-12-26",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -130,17 +130,56 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   )
 }
 
-// 큰 기능 묶음 → 세부 절. 사이드바(넓은 화면)와 「On this page」(좁은 화면)가 같은 목록을 쓴다.
-// id 는 바깥에서 걸린 링크(#mcp 등)가 깨지지 않게 예전 값을 그대로 둔다.
+// What an agent or a script can do right away, and what stops for the person at the Mac. Every line was read in the app's code.
+function Approval({ runs, asks }: { runs: React.ReactNode; asks: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border border-[rgba(55,50,47,0.12)] bg-[#FAF9F8] px-4 py-3 text-sm text-[#605A57] leading-6 font-sans">
+      <p>
+        <strong className="text-[#37322F]">Runs as soon as it is called:</strong> {runs}
+      </p>
+      <p>
+        <strong className="text-[#37322F]">Only you:</strong> {asks}
+      </p>
+    </div>
+  )
+}
+
+function Bullets({ children }: { children: React.ReactNode }) {
+  return <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">{children}</ul>
+}
+
+function To({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <a href={`#${id}`} className="underline underline-offset-2 text-[#37322F]">
+      {children}
+    </a>
+  )
+}
+
+function Tools({ names }: { names: string[] }) {
+  return (
+    <span className="flex flex-wrap gap-x-1.5 gap-y-1">
+      {names.map((name) => (
+        <Code key={name}>{name}</Code>
+      ))}
+    </span>
+  )
+}
+
+const TOOL_COUNT = Object.values(TOOLS_BY_GROUP).reduce((sum, tools) => sum + tools.length, 0)
+
+// One list for the sidebar (wide screens) and «On this page» (narrow ones).
+// Links from elsewhere point at these ids: keep an id when its section gets another name.
 const NAV_GROUPS: DocsNavGroup[] = [
   {
     label: "Get started",
     items: [
-      { id: "overview", label: "What it does" },
+      { id: "overview", label: "What you can do with it" },
       { id: "enable", label: "On by default" },
       { id: "mcp", label: "Connect Claude Code (MCP)" },
       { id: "rest", label: "Use it without MCP (REST)" },
       { id: "skill", label: "Agent skill" },
+      { id: "everyday", label: "Everyday calls" },
     ],
   },
   {
@@ -157,18 +196,32 @@ const NAV_GROUPS: DocsNavGroup[] = [
   {
     label: "Coordinate agents",
     items: [
-      { id: "orchestrators", label: "Master sessions" },
+      { id: "orchestrators", label: "Who is calling" },
       { id: "related", label: "Related sessions" },
       { id: "inbox", label: "Inbox" },
+      { id: "notices", label: "Notices" },
       { id: "checklists", label: "Checklists" },
+      { id: "bots", label: "Bots" },
       { id: "autocron", label: "Autocron" },
+      { id: "loops", label: "Loops" },
+    ],
+  },
+  {
+    label: "The app and your Macs",
+    items: [
+      { id: "browser", label: "Browser tab" },
+      { id: "plugins", label: "Plugins" },
+      { id: "hosts", label: "Remote hosts and other Macs" },
+      { id: "settings", label: "Settings" },
+      { id: "resources", label: "Resources and usage" },
+      { id: "queues", label: "Queues" },
     ],
   },
   {
     label: "Safety & reference",
     items: [
       { id: "safety", label: "Access and safety rules" },
-      { id: "reference", label: "Endpoint reference" },
+      { id: "reference", label: "Full reference" },
       { id: "troubleshooting", label: "Troubleshooting" },
     ],
   },
@@ -180,8 +233,8 @@ TOKEN=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.c
 H=(-H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json')
 
 curl -s "\${H[@]}" "$URL/v1/templates"                                   # templates you saved (may be empty)
-curl -s "\${H[@]}" -d "{\\"path\\":\\"$PWD\\",\\"command\\":\\"claude\\",\\"prompt\\":\\"fix the failing test\\"}" \\
-     "$URL/v1/sessions"                                                 # open (returns session.id)
+ID=$(curl -s "\${H[@]}" -d "{\\"path\\":\\"$PWD\\",\\"command\\":\\"claude\\",\\"prompt\\":\\"fix the failing test\\"}" \\
+     "$URL/v1/sessions" | python3 -c "import json,sys;print(json.load(sys.stdin)['session']['id'])")   # open
 curl -s "\${H[@]}" -d '{"timeoutMs":300000}' "$URL/v1/sessions/$ID/wait"  # wait until it is idle
 curl -s "\${H[@]}" -d '{"keys":["down","enter"]}' "$URL/v1/sessions/$ID/input"   # answer a question
 curl -s "\${H[@]}" -X DELETE "$URL/v1/sessions/$ID"                      # close`
@@ -212,13 +265,31 @@ const INBOX_EXAMPLE = `curl -s "\${H[@]}" -H "X-Caller-Session: $CLIMANAGER_SESS
      -d '{"kind":"login","text":"Sign in to the dashboard, then tell me","url":"https://example.com/login"}' \\
      "$URL/v1/inbox"`
 
+const NOTICE_EXAMPLE = `curl -s "\${H[@]}" -d '{"text":"The staging database is read-only today.","to":{"roles":["work"]},"days":1}' \\
+     "$URL/v1/notices"                                             # every work session, until tonight
+curl -s "\${H[@]}" -X POST "$URL/v1/notices/$NOTICE_ID/release"      # end it early`
+
 const CHECKLIST_EXAMPLE = `curl -s "\${H[@]}" -H "X-Caller-Session: $CLIMANAGER_SESSION_ID" \\
-     -d '{"title":"v1.24 release","project":"my-app","due":"2026-11-03","items":["Build","Publish"]}' \\
-     "$URL/v1/checklists"                                          # plan in the header
-curl -s "\${H[@]}" -d '{"done":true}' "$URL/v1/checklists/v1.24%20release/items/1"   # check item 1`
+     -d '{"title":"v2.4 release","items":["Build","Publish"]}' "$URL/v1/checklists"        # plan in the header
+curl -s "\${H[@]}" -d '{"done":true}' "$URL/v1/checklists/v2.4%20release/items/1"            # check item 1
+curl -s "\${H[@]}" -d '{"ask":{"text":"Publish now?","replies":["Yes","Wait"]}}' \\
+     "$URL/v1/checklists/v2.4%20release/items/2"                                          # ask you about item 2`
+
+const BOT_EXAMPLE = `curl -s "\${H[@]}" -d '{"name":"triage","soul":"You sort new issues and never close one yourself."}' "$URL/v1/bots"
+curl -s "\${H[@]}" -d '{"prompt":"Sort the issues opened since yesterday"}' "$URL/v1/bots/triage/wake"`
 
 const CRON_EXAMPLE = `curl -s "\${H[@]}" -d '{"name":"nightly triage","schedule":"0 2 * * *","mode":"new",
      "agent":"claude","cwd":"/Users/me/code/api","prompt":"triage new issues"}' "$URL/v1/crons"`
+
+const BROWSER_EXAMPLE = `TAB=$(curl -s "\${H[@]}" -d '{"url":"http://localhost:3000"}' "$URL/v1/browser/tabs" \\
+     | python3 -c "import json,sys;print(json.load(sys.stdin)['id'])")
+curl -s "\${H[@]}" "$URL/v1/browser/tabs/$TAB/snapshot"                          # text, and elements as @e1, @e2 …
+curl -s "\${H[@]}" -d '{"ref":"@e1"}' "$URL/v1/browser/tabs/$TAB/click"
+curl -s "\${H[@]}" -X DELETE "$URL/v1/browser/tabs/$TAB/claim"                    # let go of the tab`
+
+const HOST_EXAMPLE = `curl -s "\${H[@]}" "$URL/v1/hosts"                                              # which machines are listed
+curl -s "\${H[@]}" -d '{"host":"Build Mac","path":"'"$PWD"'","command":"claude"}' "$URL/v1/sessions"
+curl -s "\${H[@]}" "$URL/v1/hosts/Build%20Mac/api/v1/sessions?scope=all"          # that Mac's own sessions`
 
 function MethodBadge({ method }: { method: string }) {
   return <span className="font-mono text-xs font-semibold text-[#37322F]">{method}</span>
@@ -235,6 +306,7 @@ export default function AiControlApiPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(techArticleJsonLd) }}
       />
+      <OpenLinkedGroup />
       <div className="w-full max-w-[1060px] mx-auto px-4 md:px-8 pb-20 grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
         <DocsSidebar groups={NAV_GROUPS} />
 
@@ -245,21 +317,34 @@ export default function AiControlApiPage() {
             </Link>
             <h1 className="text-4xl md:text-5xl font-serif font-medium text-[#37322F]">AI Control API</h1>
             <p className="text-lg text-[#605A57] font-sans leading-8 max-w-2xl">
-              Let an AI open terminal sessions inside CLI Manager, run your templates, send prompts, wait for them and read
-              the result — in ordinary terminals you can watch and step into. Available since v1.9.0; on by default since v1.52.0 — you can switch it off.
+              Let an agent or a script work in CLI Manager the way you do — in terminals you can watch and step into.
             </p>
             <DocsMobileToc groups={NAV_GROUPS} />
           </header>
 
           {/* ───────── Get started ───────── */}
 
-          <Section id="overview" title="What it does">
+          <Section id="overview" title="What you can do with it">
+            <Table
+              head={["You want an agent to…", "Read"]}
+              rows={[
+                ["Connect to CLI Manager", <span key="l"><To id="mcp">Claude Code (MCP)</To> · <To id="rest">any script (REST)</To> · <To id="skill">agent skill</To></span>],
+                ["Open a terminal, run Claude Code or Codex in it and read the result", <To key="l" id="everyday">Everyday calls</To>],
+                ["Answer a question on another session's screen", <To key="l" id="input">Sending input</To>],
+                ["Hand work to other sessions and keep the plan in view", <span key="l"><To id="checklists">Checklists</To> · <To id="related">Related sessions</To></span>],
+                ["Ask you for a sign-in, a look or a decision", <span key="l"><To id="inbox">Inbox</To> · <To id="checklists">Checklists</To></span>],
+                ["Tell every session one thing for a while", <To key="l" id="notices">Notices</To>],
+                ["Keep a helper that remembers, or run work on a schedule", <span key="l"><To id="bots">Bots</To> · <To id="autocron">Autocron</To> · <To id="loops">Loops</To></span>],
+                ["Try a web page and look at it", <To key="l" id="browser">Browser tab</To>],
+                ["Work on another machine or another Mac", <To key="l" id="hosts">Remote hosts and other Macs</To>],
+                ["Change a setting, or fix and restart a plugin", <span key="l"><To id="settings">Settings</To> · <To id="plugins">Plugins</To></span>],
+                ["Look up one route or one tool", <To key="l" id="reference">Full reference</To>],
+              ]}
+            />
             <P>
               Running an agent headless (<Code>claude -p</Code>) means nobody sees what it does until it is done. The AI
               Control API takes the other route: the agent works in a session that appears in your sidebar, in green, with
-              a robot icon. You can read along and type into it. A green robot badge in the header (tooltip: AI connected)
-              is off by default — switch it on under <strong>Settings → Sidebar → Header buttons → AI mark</strong>. To end
-              the AI&apos;s access, switch the API off in Settings.
+              a robot icon. You can read along and type into it.
             </P>
             <DocsScreenshot
               src="/screenshots/ai-control-session.webp"
@@ -267,8 +352,9 @@ export default function AiControlApiPage() {
               caption="A session opened through the API. It is a normal terminal — the input went through the same path as your typing."
             />
             <P>
-              Everything stays on your machine: the server binds to <Code>127.0.0.1</Code>, requires a bearer token, and
-              checks the Host and Origin headers so a web page cannot call it behind your back.
+              The server runs on your Mac: it binds to <Code>127.0.0.1</Code>, requires a bearer token, and checks the Host and
+              Origin headers so a web page cannot call it behind your back. To end the AI&apos;s access,{" "}
+              <To id="enable">switch the API off</To>.
             </P>
           </Section>
 
@@ -301,83 +387,33 @@ export default function AiControlApiPage() {
             <P>Run the command from the settings panel once. It registers CLI Manager as an MCP server for your user:</P>
             <CodeBlock>{`claude mcp add --scope user --transport http cli-manager http://127.0.0.1:${DEFAULT_PORT}/mcp \\
   --header "Authorization: Bearer <token>"`}</CodeBlock>
-            <P>Claude Code then gets these tools, grouped the same way as this page:</P>
-            <Table
-              head={["Area", "MCP tools"]}
-              rows={[
-                [
-                  "Sessions",
-                  <span key="t">
-                    <Code>list_workspaces</Code> <Code>list_templates</Code> <Code>list_sessions</Code>{" "}
-                    <Code>open_session</Code> <Code>send_input</Code> <Code>wait_for_idle</Code> <Code>read_output</Code>{" "}
-                    <Code>focus_session</Code> <Code>rename_session</Code> <Code>set_session_labels</Code>{" "}
-                    <Code>release_session</Code> <Code>close_session</Code> <Code>unregister_workspace</Code>
-                  </span>,
-                ],
-                [
-                  "Reading and usage",
-                  <span key="t">
-                    <Code>read_turns</Code> <Code>list_loops</Code> <Code>get_usage</Code>
-                  </span>,
-                ],
-                [
-                  "Folders and relations",
-                  <span key="t">
-                    <Code>list_session_folders</Code> <Code>create_session_folder</Code> <Code>rename_session_folder</Code>{" "}
-                    <Code>delete_session_folder</Code> <Code>move_session_to_folder</Code> <Code>list_session_relations</Code>
-                  </span>,
-                ],
-                [
-                  "Conversations",
-                  <span key="t">
-                    <Code>list_agent_conversations</Code> <Code>connect_agent_conversation</Code> <Code>fork_session</Code>
-                  </span>,
-                ],
-                [
-                  "Inbox",
-                  <span key="t">
-                    <Code>inbox_notify</Code> <Code>inbox_list</Code>
-                  </span>,
-                ],
-                [
-                  "Checklists",
-                  <span key="t">
-                    <Code>checklist_list</Code> <Code>checklist_create</Code> <Code>checklist_update</Code>{" "}
-                    <Code>checklist_add_items</Code> <Code>checklist_check</Code> <Code>checklist_remove_item</Code>{" "}
-                    <Code>checklist_remove</Code>
-                  </span>,
-                ],
-              ]}
-            />
             <P>
-              Some tools take more than the obvious: <Code>list_sessions</Code> filters by <Code>role</Code> and{" "}
-              <Code>tag</Code>; <Code>open_session</Code> takes <Code>session_folder</Code>, <Code>role</Code> and{" "}
-              <Code>tags</Code>; <Code>send_input</Code> takes <Code>wait_seconds</Code> to type, wait and return the
-              screen in one call; <Code>close_session</Code> takes <Code>hand_to</Code>.
+              Claude Code then has {TOOL_COUNT} tools. You do not have to learn their names: ask in plain words, and start with
+              the five in <To id="everyday">Everyday calls</To>. The rest are listed by feature in the{" "}
+              <To id="reference">full reference</To>.
             </P>
             <P>
               Errors come back as tool results the model can read (<Code>isError: true</Code>), and screen output is plain
-              text. Autocron and Queues have no MCP tools yet — use REST.
+              text. Autocron and Queues have no MCP tools — use REST for those.
             </P>
           </Section>
 
           <Section id="rest" title="Use it without MCP (REST)">
             <P>
-              Any script or agent that can make HTTP requests can use the same API. Branch on the HTTP status code, not on
-              the message text:
+              Any script or agent that can make HTTP requests can use the same API. Branch on the HTTP status and the error
+              code, not on the message text:
             </P>
             <CodeBlock>{CURL_EXAMPLE}</CodeBlock>
             <P>
               <Code>template</Code> takes the name or id of a template you saved in Settings → Templates. The built-in
-              Claude Code and Codex rows are not saved templates, and a fresh install has none — pass{" "}
-              <Code>command</Code> instead (a request with both is refused). Unknown name:{" "}
-              <Code>404 template_not_found</Code>.
+              agent rows are not saved templates, and a fresh install has none — pass <Code>command</Code> instead (a request
+              with both is refused). Unknown name: <Code>404 template_not_found</Code>.
             </P>
             <Table
               head={["Status", "Meaning", "What to do"]}
               rows={[
                 [<Code key="c">409 awaiting_input</Code>, "A question is on screen (permission prompt, folder trust, menu).", "Read the screen, answer with keys — not text."],
-                [<Code key="c">409 disconnected</Code>, "The session was released (release, MCP release_session) while you were waiting on it.", "Stop working in that session unless the user asks to continue."],
+                [<Code key="c">409 disconnected</Code>, "The session was released, or its terminal was replaced, while you were working in it.", "Stop working in that session unless the user asks to continue."],
                 [<Code key="c">timedOut: true</Code>, "The wait ended but the session is still busy.", "Not a failure — wait again or report progress."],
               ]}
             />
@@ -385,9 +421,19 @@ export default function AiControlApiPage() {
 
           <Section id="skill" title="Agent skill: climanager-session">
             <P>
-              <Code>climanager-session</Code> is an agent skill built on the REST API. It wraps every call in a small,
+              <Code>climanager-session</Code> is an agent skill built on the REST API. It wraps the calls in a small,
               dependency-free Node script (<Code>clim.mjs</Code>) so an agent can drive CLI Manager without any MCP setup,
-              and it teaches the agent the safety rules below. A typical run:
+              and it teaches the agent the safety rules below. Install it into Claude Code, Codex or any agent that reads
+              skills — the source is on GitHub at{" "}
+              <a href="https://github.com/woorichicken/climanager-session" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                woorichicken/climanager-session
+              </a>{" "}
+              (MIT):
+            </P>
+            <CodeBlock>{`npx skills add woorichicken/climanager-session@climanager-session`}</CodeBlock>
+            <P>
+              Then ask your agent in plain words, for example “open <Code>~/code/api</Code> in CLI Manager with Claude Code and
+              have it fix the failing test”. A typical run:
             </P>
             <CodeBlock>{CLIM_EXAMPLE}</CodeBlock>
             <P>
@@ -409,15 +455,37 @@ export default function AiControlApiPage() {
                 ["1", "Other API error (no_route = the app is too old for this command)", "Read the message; update CLI Manager"],
               ]}
             />
-            <P>
-              Install it into Claude Code, Codex or any agent that reads skills — the source is on GitHub at{" "}
-              <a href="https://github.com/woorichicken/climanager-session" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                woorichicken/climanager-session
-              </a>{" "}
-              (MIT). Then ask your agent in plain words, for example “open <Code>~/code/api</Code> in CLI Manager with Claude
-              Code and have it fix the failing test”.
-            </P>
-            <CodeBlock>{`npx skills add woorichicken/climanager-session@climanager-session`}</CodeBlock>
+          </Section>
+
+          <Section id="everyday" title="Everyday calls">
+            <P>Most work is these five, in this order. Keep the session id from the first one.</P>
+            <Table
+              head={["Step", "MCP tool", "REST"]}
+              rows={[
+                ["Open a session in a folder, with a first prompt", <Code key="m">open_session</Code>, <Code key="r">POST /v1/sessions</Code>],
+                ["Wait until it settles, and get its screen", <Code key="m">wait_for_idle</Code>, <Code key="r">POST /v1/sessions/:id/wait</Code>],
+                ["Read the screen, or what the agent answered", <Tools key="m" names={["read_output", "read_turns"]} />, <Tools key="r" names={["GET /v1/sessions/:id/output", "GET /v1/sessions/:id/turns"]} />],
+                ["Type the next message, or press keys", <Code key="m">send_input</Code>, <Code key="r">POST /v1/sessions/:id/input</Code>],
+                ["Hand it to the user, or end it", <Tools key="m" names={["release_session", "close_session"]} />, <Tools key="r" names={["POST /v1/sessions/:id/release", "DELETE /v1/sessions/:id"]} />],
+              ]}
+            />
+            <Bullets>
+              <li>
+                <Code>list_sessions</Code> shows only the sessions marked as AI-driven; <Code>scope: &quot;all&quot;</Code> shows every
+                session you have open.
+              </li>
+              <li>
+                <Code>send_input</Code> takes <Code>wait_seconds</Code> to type, wait and return the screen in one call.
+              </li>
+              <li>
+                <Code>close_session</Code> refuses to close over text left unsent in the input box unless you pass{" "}
+                <Code>force: true</Code>. REST closes at once; add <Code>?refuseDraft=1</Code> for the same check.
+              </li>
+              <li>
+                <Code>POST /v1/sessions/:id/close-owned-work</Code> is the careful close for a lead: only an idle work session
+                it opened itself, and only when nothing is waiting in it.
+              </li>
+            </Bullets>
           </Section>
 
           {/* ───────── Drive sessions ───────── */}
@@ -426,16 +494,24 @@ export default function AiControlApiPage() {
             <Table
               head={["state", "Meaning"]}
               rows={[
-                [<Code key="c">starting</Code>, "The session exists but its terminal has not started yet."],
+                [<Code key="c">starting</Code>, "Its terminal has not started yet, or a session on another machine is not connected yet."],
                 [<Code key="c">busy</Code>, "Output in the last 1.5 s, “esc to interrupt” on screen, or a hook reports a running turn."],
                 [<Code key="c">idle</Code>, "None of the above."],
                 [<Code key="c">exited</Code>, "The terminal process is gone."],
               ]}
             />
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
                 <Code>awaitingInput: true</Code> — the bottom of the screen shows a question (permission prompt, folder trust,
                 “Enter to confirm · Esc to cancel”), or a hook reported one.
+              </li>
+              <li>
+                <Code>agentGone: true</Code> — the session still reads busy, but its agent was killed and only the shell is left.
+                A hint: read the screen before giving the work to someone else.
+              </li>
+              <li>
+                <Code>hostLost: true</Code> — the terminal&apos;s host went down, not the program. Send Enter alone and the
+                session gets a new shell (<Code>restarted: true</Code>).
               </li>
               <li>
                 <Code>suggestion</Code> — dim text in an otherwise empty input box, such as Claude Code&apos;s next-prompt
@@ -451,25 +527,22 @@ export default function AiControlApiPage() {
               </li>
               <li>
                 <Code>sessionFolder</Code> — the folder the session sits in (<Code>{`{ id, name }`}</Code>) or{" "}
-                <Code>null</Code>. See <a href="#session-folders" className="underline underline-offset-2">Session folders</a>.
+                <Code>null</Code>. See <To id="session-folders">Session folders</To>.
               </li>
               <li>
                 <Code>role</Code> — what the session is for: <Code>lead</Code>, <Code>work</Code>, <Code>talk</Code>,{" "}
-                <Code>watch</Code> or <Code>null</Code>. <Code>tags</Code> — free words beside the name (<Code>[]</Code>{" "}
-                when none; one line, no leading <Code>#</Code>, up to 32 characters and 8 per session). Set them on open or
-                with <Code>POST /v1/sessions/:id/labels</Code> (MCP <Code>set_session_labels</Code>, since v1.38) and filter
-                with <Code>?role=</Code> and <Code>?tag=</Code>. An unknown role is <Code>400 bad_role</Code>. Changing
-                labels does not set the AI mark or relate any sessions.
+                <Code>watch</Code> or <Code>null</Code>. <Code>tags</Code> — free words beside the name (one line, no leading{" "}
+                <Code>#</Code>, up to 32 characters and 8 per session). Set them on open or with{" "}
+                <Code>set_session_labels</Code>, and filter the list by them. An unknown role is <Code>400 bad_role</Code>.
               </li>
               <li>
-                <Code>orchestrator</Code> and <Code>openedBy</Code> — see{" "}
-                <a href="#orchestrators" className="underline underline-offset-2">Master sessions</a>.
+                <Code>openedBy</Code> — see <To id="orchestrators">Who is calling</To>.
               </li>
               <li>
                 <Code>sleptMs</Code> (on wait results) — time the machine spent asleep during the wait. It does not count
                 against the timeout.
               </li>
-            </ul>
+            </Bullets>
           </Section>
 
           <Section id="input" title="Sending input">
@@ -477,47 +550,50 @@ export default function AiControlApiPage() {
               <Code>POST /v1/sessions/:id/input</Code> (MCP <Code>send_input</Code>) types into a session through the same
               path as your keyboard, so a typed <Code>claude</Code> still gets its session id.
             </P>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
                 <Code>text</Code> is typed, then Enter after a delay that grows with its length — agent TUIs read a fast Enter
                 as part of a paste. <Code>submit: false</Code> types without Enter.
               </li>
               <li>
                 When the program draws an input box (Claude Code does), the API checks that Enter emptied it and presses Enter
-                again, up to twice, 3 s apart.
-              </li>
-              <li>
-                If the text is still in the input box after those Enters, the result says <Code>submitted: false</Code>{" "}
-                (since v1.37). The text is there — <strong>do not send it again</strong>. Press Enter with{" "}
-                <Code>{`keys: ["enter"]`}</Code>, or clear the box.
-              </li>
-              <li>
-                MCP <Code>send_input</Code> also takes <Code>wait_seconds</Code>: type, wait for the session to settle and
-                get the screen back in one call.
+                again, up to twice, 3 s apart. Still there after that: <Code>submitted: false</Code>. The text is in the box —{" "}
+                <strong>do not send it again</strong>. Press Enter with <Code>{`keys: ["enter"]`}</Code>, or clear the box.
               </li>
               <li>
                 Multi-line text goes in as one bracketed paste when the program enabled it (Claude Code does); otherwise each
                 newline is sent as Enter.
               </li>
               <li>
-                Anything sent within 600 ms of an <Code>escape</Code> key waits out the rest — a terminal reads ESC plus a
-                quick character as Alt+character.
-              </li>
-              <li>
                 <Code>keys</Code> run after <Code>text</Code>: a single character, or <Code>enter</Code> <Code>escape</Code>{" "}
                 <Code>tab</Code> <Code>shift-tab</Code> <Code>backspace</Code> <Code>space</Code> <Code>up</Code>{" "}
                 <Code>down</Code> <Code>left</Code> <Code>right</Code> <Code>ctrl-c</Code> <Code>ctrl-d</Code>{" "}
-                <Code>ctrl-l</Code> <Code>ctrl-u</Code>.
+                <Code>ctrl-l</Code> <Code>ctrl-u</Code>. Anything sent within 600 ms of an <Code>escape</Code> waits out the
+                rest — a terminal reads ESC plus a quick character as Alt+character.
               </li>
-              <li>
-                While a question is on screen, text is refused with <Code>409 awaiting_input</Code> — answer with keys, or
-                pass <Code>force: true</Code>.
-              </li>
-            </ul>
+            </Bullets>
             <P>
-              A <Code>prompt</Code> given when you open a session is sent only once the start command is running, the screen
-              has been quiet for 2 s and no question is showing. Otherwise the result says <Code>promptSent: false</Code>{" "}
-              with a <Code>note</Code> — usually Claude Code asking whether to trust a new folder.
+              When it is not safe to type, nothing is typed and the answer says why. <Code>written</Code> tells how far it got:{" "}
+              <Code>false</Code> nothing, <Code>true</Code> the text is in the box or was sent — read the screen first.
+            </P>
+            <Table
+              head={["Answer", "Meaning", "What to do"]}
+              rows={[
+                [<Code key="c">409 awaiting_input</Code>, "A question is on screen.", "Answer it with keys, or pass force: true."],
+                [<Code key="c">409 input_busy</Code>, "With refuseDraft: true — someone left text in the box.", "Wait for them; do not add to it."],
+                [<Code key="c">409 no_foreground</Code>, "With requireAgent: true — the agent has ended and only a shell is there.", "Start the agent again first."],
+                [<Code key="c">409 agent_starting</Code>, "The app is still starting the agent.", "Send it again in a few seconds."],
+                [<Code key="c">409 screen_behind</Code>, "The app cannot read the screen right now.", "Ask the user to look at the terminal. Do not force it."],
+                [<Code key="c">409 remote_disconnected</Code>, "The other machine is not connected.", "The session keeps running there; wait for the connection."],
+              ]}
+            />
+            <P>
+              <strong>A prompt given on open.</strong> Claude Code takes <Code>prompt</Code> together with its start command, so
+              nothing is typed into its screen (since v1.61). For other agents, remote sessions and prompts that start with{" "}
+              <Code>/</Code>, it is typed once the program is up, the screen is quiet and no question is showing.{" "}
+              <Code>promptPending: true</Code> means it is not in yet and goes in by itself — usually after you answer a
+              folder-trust question — so do not send it again. <Code>promptSent: false</Code> with only a <Code>note</Code> means
+              it did not go in; <Code>promptRefused</Code> says why.
             </P>
           </Section>
 
@@ -528,77 +604,73 @@ export default function AiControlApiPage() {
               level). Without it, the setting <strong>Sidebar folder for AI workspaces</strong> in Settings → Agents → AI
               Control API decides (default <Code>AI Work</Code>).
             </P>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
-                <Code>ephemeral: true</Code> (since v1.12) is for throwaway folders such as <Code>/tmp</Code> or a worktree:
-                the workspace is unregistered when its last session closes.
+                <Code>ephemeral: true</Code> is for throwaway folders such as <Code>/tmp</Code> or a worktree: the workspace is
+                unregistered when its last session closes.
               </li>
               <li>
                 <Code>folder</Code> and <Code>ephemeral</Code> apply only when the call registers the folder. On an existing
                 workspace they are ignored and <Code>note</Code> says so — the API never moves what you arranged.
               </li>
               <li>
-                <Code>DELETE /v1/workspaces/:id</Code> (MCP <Code>unregister_workspace</Code>, since v1.12) removes a workspace the API
+                <Code>DELETE /v1/workspaces/:id</Code> (MCP <Code>unregister_workspace</Code>) removes a workspace the API
                 registered from the sidebar. Files on disk are never touched. It is refused for workspaces you added (
                 <Code>403 not_ai_registered</Code>) and while the workspace has sessions (<Code>409 has_sessions</Code>) or
                 worktrees under it (<Code>409 has_worktrees</Code>).
               </li>
-            </ul>
+            </Bullets>
           </Section>
 
           <Section id="session-folders" title="Session folders">
             <P>
-              Sessions can be grouped into folders in the All sessions view. The API reads and arranges the same folders (since v1.21):
-              list, create, rename and delete them, and move a session in or out (MCP <Code>list_session_folders</Code>,{" "}
-              <Code>create_session_folder</Code>, <Code>rename_session_folder</Code>, <Code>delete_session_folder</Code>,{" "}
-              <Code>move_session_to_folder</Code>).
+              Sessions can be grouped into folders that cut across projects. The API reads and arranges the same folders: list,
+              create, rename and delete them, and move a session in or out.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/session-folders.webp"
-              alt="All sessions view with sessions grouped into folders"
-              caption="Choose List in the view menu at the top of the sidebar (it reads Folders ▾ by default) to see every session at once, grouped into session folders. The crown marks a master session; green ones were opened by an agent."
+              alt="The sidebar's List view with sessions grouped into folders"
+              caption="Choose List in the view menu at the top of the sidebar (it reads Folders ▾ by default) to see every session at once, grouped into session folders. Green ones were opened by an agent; the flag marks the lead."
             />
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
                 A folder is named by id first, then by name (case ignored). A name two folders share is{" "}
                 <Code>409 ambiguous_folder</Code>.
               </li>
               <li>
-                <Code>POST /v1/sessions</Code> takes <Code>sessionFolder</Code>; a name no folder has creates it.
+                <Code>POST /v1/sessions</Code> takes <Code>sessionFolder</Code> (MCP <Code>session_folder</Code>); a name no
+                folder has creates it.
               </li>
               <li>Deleting a folder keeps its sessions open — only their membership goes.</li>
               <li>Moving a session is a label change: it does not set the AI mark or relate any sessions.</li>
-            </ul>
+            </Bullets>
           </Section>
 
           <Section id="conversations" title="Agent conversations">
             <P>
-              The same list as the session menu in the app: the Claude Code and Codex conversations that belong to a
-              session&apos;s folder, and a way to connect one of them to the session. Since v1.28.
+              Read what an agent was asked and what it answered, or connect a session to a conversation that already exists in
+              its folder.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/chat-view.webp"
               alt="Chat view of a Claude Code conversation next to the session tabs"
               caption="A Claude Code conversation in Chat view (Terminal | Chat in the header). The session tabs above stay open while you switch."
             />
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
-                <Code>GET /v1/sessions/:id/conversations</Code> (MCP <Code>list_agent_conversations</Code>) — up to 30,
-                most recently changed first, each with its first message masked and folded to one line, and{" "}
-                <Code>linkedTo</Code> when another session already holds it.
+                <Code>GET /v1/sessions/:id/turns</Code> (MCP <Code>read_turns</Code>) reads the last turns from the agent&apos;s
+                transcript instead of the screen — Claude Code, Codex, Antigravity and OpenCode. <Code>limit</Code> is 20 by
+                default, up to 200, oldest first. The text is not masked. <Code>404 no_conversation</Code> when the session has
+                none.
               </li>
               <li>
-                <Code>POST /v1/sessions/:id/conversation</Code> (MCP <Code>connect_agent_conversation</Code>) with{" "}
-                <Code>agent</Code>, <Code>id</Code> and optional <Code>resume</Code> and <Code>force</Code>.
+                <Code>GET /v1/sessions/:id/conversations</Code> (MCP <Code>list_agent_conversations</Code>) — the Claude Code and
+                Codex conversations of the session&apos;s folder, up to 30, most recently changed first, each with its first
+                message masked and folded to one line, and <Code>linkedTo</Code> when another session already holds it.
               </li>
               <li>
-                <Code>GET /v1/sessions/:id/turns</Code> (MCP <Code>read_turns</Code>, since v1.40) reads the last turns of the
-                session&apos;s conversation from the agent&apos;s transcript instead of the screen — <Code>?limit=</Code>,
-                default 20, up to 200, oldest first. The text is not masked. <Code>404 no_conversation</Code> when no
-                Claude Code or Codex conversation is linked.
-              </li>
-              <li>
-                <Code>resume: true</Code> types the resume command but never presses Enter. Read the screen first, then send{" "}
+                <Code>POST /v1/sessions/:id/conversation</Code> (MCP <Code>connect_agent_conversation</Code>) connects one.{" "}
+                <Code>resume: true</Code> types the resume command but never presses Enter: read the screen first, then send{" "}
                 <Code>{`keys: ["enter"]`}</Code> yourself.
               </li>
               <li>
@@ -607,7 +679,7 @@ export default function AiControlApiPage() {
                 <Code>409 agent_running</Code>), or a question or text already on the line (<Code>409 awaiting_input</Code>,{" "}
                 <Code>409 input_busy</Code>).
               </li>
-            </ul>
+            </Bullets>
           </Section>
 
           <Section id="fork" title="Forking a conversation">
@@ -615,9 +687,9 @@ export default function AiControlApiPage() {
               <Code>POST /v1/sessions/:id/fork</Code> (MCP <Code>fork_session</Code>) is the Chat view&apos;s{" "}
               <strong>Fork</strong> button for an AI: a new session that continues the conversation, opened in the background
               in the same workspace and session folder and named <Code>&lt;name&gt; · thread</Code>. An agent should only fork
-              when you explicitly ask to split a conversation. Since v1.31.
+              when you explicitly ask to split a conversation.
             </P>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
                 <Code>scope: &quot;whole&quot;</Code> (default) uses the agent&apos;s own fork — Claude Code{" "}
                 <Code>--resume &lt;id&gt; --fork-session</Code>, Codex <Code>fork &lt;id&gt;</Code>.
@@ -633,66 +705,73 @@ export default function AiControlApiPage() {
               <li>
                 Errors: <Code>409 no_conversation</Code>, <Code>409 turn_changed</Code>, <Code>413 too_large</Code>.
               </li>
-            </ul>
+            </Bullets>
           </Section>
 
           {/* ───────── Coordinate agents ───────── */}
 
-          <Section id="orchestrators" title="Master sessions">
+          <Section id="orchestrators" title="Who is calling: X-Caller-Session">
             <P>
-              An agent that runs inside a CLI Manager terminal and opens other sessions through the API is an orchestrator.
-              Every terminal starts with its own id in <Code>CLIMANAGER_SESSION_ID</Code>; the agent copies it into the{" "}
-              <Code>X-Caller-Session</Code> header (REST and MCP alike). When a request carrying that header opens a session,
-              the caller becomes a master session — drawn in rose with a crown in the sidebar. Since v1.12.
+              An agent that runs inside a CLI Manager terminal can say which session it is. Every terminal starts with its own id
+              in <Code>CLIMANAGER_SESSION_ID</Code>; the agent copies it into the <Code>X-Caller-Session</Code> header, REST and
+              MCP alike. Then the sessions it opens sit under it, its inbox requests carry its name, and its checklist questions
+              come back to it.
             </P>
             <CodeBlock>{CALLER_HEADER_EXAMPLE}</CodeBlock>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
-              <li>The header is self-reported, so it is a display hint, never a permission.</li>
+            <Bullets>
+              <li>The header is self-reported, so it is a display hint, never a permission. An id that names no session is ignored.</li>
               <li>
-                The mark ends when the master&apos;s shell exits, the session is closed, 30 minutes pass without a request
-                carrying its id, or the API is switched off. It is kept in memory only — an app restart clears it.
+                <Code>openedBy</Code> on a session names the one that opened it. It is kept in memory only: an app restart or
+                switching the API off clears it. The pair in <To id="related">Related sessions</To> stays.
               </li>
               <li>
-                Every session carries <Code>orchestrator</Code> (<Code>since</Code>, <Code>lastSeen</Code>,{" "}
-                <Code>client</Code>, <Code>openedCount</Code>) and <Code>openedBy</Code>.
+                A session that hands out work is not marked by itself: give it <Code>role: &quot;lead&quot;</Code>. (Up to v1.62 it
+                was drawn as a “master session” with a crown, and sessions carried an <Code>orchestrator</Code> field; both are gone.)
               </li>
-            </ul>
+            </Bullets>
           </Section>
 
           <Section id="related" title="Related sessions">
             <P>
-              The Map tab lists the sessions that belong together: <strong>⌘⇧L</strong> on the session on screen, or the view menu at the top of the
-              sidebar → <strong>Map</strong> → <strong>Around &lt;session&gt;</strong> → <strong>List</strong>. (Before v1.42 this was a <strong>Related</strong> dialog in
-              the session header.) The API fills it from the <Code>X-Caller-Session</Code> header, since v1.21: <Code>opened</Code> when the caller opens a session, <Code>connected</Code> the
-              first time it types into one it did not open (input, connecting a conversation, a fork). Reading, waiting and
-              focusing relate nothing.
+              Which session works under which. The sidebar&apos;s <strong>Tree</strong> draws it, and the <strong>Map</strong> tab
+              shows it around one session: press <strong>⌘⇧L</strong> on the session on screen, or open Map from the view menu at
+              the top of the sidebar.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/related.webp"
-              alt="The former Related dialog listing the sessions a master session opened"
-              caption="The Related dialog as it was before v1.42: the two sessions a master session opened through the API. The same list is now Map → Around → List."
+              alt="Map tab, list of the sessions around a lead session"
+              caption="Map → Around → List: the sessions a lead opened through the API, under it."
             />
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
-                Relations survive restarts; closing either session deletes the pair. You can add pairs by hand and remove any
-                of them — a removed pair stays removed.
+                A pair is made when a session opens another one with the <Code>X-Caller-Session</Code> header, or forks a
+                conversation (<Code>opened</Code>). Typing into, reading or waiting on a session relates nothing.
               </li>
               <li>
-                <Code>GET /v1/sessions/:id/relations</Code> (MCP <Code>list_session_relations</Code>) lists them with their
-                kind (<Code>opened</Code>, <Code>connected</Code>, <Code>manual</Code>) and direction.
+                <Code>add_session_relation</Code> puts a session under another, for example when a lead takes over a worker it did
+                not open (<Code>manual</Code>, like a pair you add by hand). A pair that would close a loop is{" "}
+                <Code>409 would_loop</Code>; one you removed by hand is <Code>409 removed_by_user</Code>.
               </li>
               <li>
-                <Code>DELETE /v1/sessions/:id?handTo=&lt;id&gt;</Code> (MCP <Code>close_session</Code> with{" "}
-                <Code>hand_to</Code>) copies the closing session&apos;s Related pairs to another session first — for handing work to a successor.
+                <Code>remove_session_relation</Code> takes apart only pairs the API made. A pair you added is{" "}
+                <Code>409 added_by_user</Code>.
               </li>
-            </ul>
+              <li>
+                Relations survive restarts. <Code>DELETE /v1/sessions/:id?handTo=&lt;id&gt;</Code> (MCP{" "}
+                <Code>close_session</Code> with <Code>hand_to</Code>) copies the closing session&apos;s pairs to its successor.
+              </li>
+              <li>
+                With <strong>Tell the session above when one finishes</strong> on (Settings, off by default), the app types one
+                line into the lead when a session it gave work to is done.
+              </li>
+            </Bullets>
           </Section>
 
           <Section id="inbox" title="Inbox">
             <P>
               A session that needs your hands — a browser sign-in an agent cannot do, a result to look at, a question —
               sends a request. It waits in the app&apos;s inbox (the bell in the sidebar header, with the unread count also on
-              the Dock icon) until you check it off. Since v1.18.
+              the Dock icon) until you check it off.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/inbox.webp"
@@ -700,10 +779,11 @@ export default function AiControlApiPage() {
               caption="Three sessions asking for a hand — a sign-in, a question and a review. The orange dot marks each sender in the sidebar."
             />
             <CodeBlock>{INBOX_EXAMPLE}</CodeBlock>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
                 <Code>kind</Code> is <Code>login</Code>, <Code>review</Code>, <Code>question</Code> or <Code>other</Code>{" "}
-                (the default). <Code>text</Code> is required and cut at 200 characters; <Code>url</Code> is optional.
+                (the default). <Code>text</Code> is required and cut at 200 characters; <Code>url</Code> is optional. Any other
+                field is <Code>400 unknown_field</Code>.
               </li>
               <li>
                 The session is <Code>sessionId</Code> in the body or the <Code>X-Caller-Session</Code> header (MCP{" "}
@@ -715,65 +795,143 @@ export default function AiControlApiPage() {
                 <Code>POST /v1/inbox/:id/read</Code> once it solved the problem itself.
               </li>
               <li>
-                The popover&apos;s <strong>Reply</strong> sends an answer to the session that asked (since v1.37). The request
-                stays unread until you check it off.
+                The popover&apos;s <strong>Reply</strong> sends an answer to the session that asked. The request stays unread
+                until you check it off.
               </li>
               <li>There is no sound or system notification — twenty sessions asking at once would be noise.</li>
-            </ul>
+            </Bullets>
+          </Section>
+
+          <Section id="notices" title="Notices">
+            <P>
+              One thing many sessions should know for a while. CLI Manager types it once into each agent session it is meant for,
+              while that agent rests — never into a plain shell, never over a question or a half-written message.
+            </P>
+            <CodeBlock>{NOTICE_EXAMPLE}</CodeBlock>
+            <Bullets>
+              <li>
+                <Code>to</Code> is <Code>{`{ "all": true }`}</Code> or any of <Code>sessions</Code>, <Code>folders</Code>,{" "}
+                <Code>tags</Code> and <Code>roles</Code>.
+              </li>
+              <li>
+                Say how long, one of: <Code>until</Code> (a date), <Code>days</Code> (1 is today only) or{" "}
+                <Code>untilReleased: true</Code>. A session opened while it lasts gets it too.
+              </li>
+              <li>
+                The line reads <Code>[Notice · until MM-DD] … (No reply needed — keep doing what you were doing.)</Code>
+              </li>
+              <li>
+                A session reads the ones meant for it with <Code>GET /v1/notices?mine=1</Code> (MCP <Code>list_notices</Code> with{" "}
+                <Code>mine: true</Code>) — useful after its conversation was compacted.
+              </li>
+              <li>
+                <Code>release_notice</Code> ends one early. Only the sessions you name get a release line.
+              </li>
+              <li>
+                A notice goes to your other Macs with CLI Manager too, unless you pass <Code>macs: &quot;this&quot;</Code>.
+              </li>
+            </Bullets>
           </Section>
 
           <Section id="checklists" title="Checklists">
             <P>
               Titled lists with an optional deadline, usually for one project, shown as a chip in the main header (⌘⇧J). A
               lead agent keeps its plan there instead of in a reply that scrolls away, and whoever finishes an item checks
-              it. A checklist belongs to no session. Since v1.24.
+              it. A checklist belongs to no session.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/checklists.webp"
               alt="Checklist panel opened from the header chip"
-              caption="The header chip shows 2/5 done; clicking it opens the checklist for the current project."
+              caption="The header chip shows how much is done; clicking it opens the checklist for the current project."
             />
             <CodeBlock>{CHECKLIST_EXAMPLE}</CodeBlock>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>A checklist is named by id or title; an item by its number from 1 or its id.</li>
               <li>Creating one with the title of an open checklist reuses it and adds the items it lacks.</li>
               <li>
-                <Code>due</Code> is a local date (<Code>YYYY-MM-DD</Code>) and <Code>overdue</Code> is computed on your Mac.{" "}
-                <Code>project</Code> is a workspace id, name or path.
+                An item can be work: <Code>assignee</Code> (<Code>bot:&lt;name&gt;</Code> or <Code>session:&lt;id&gt;</Code>),{" "}
+                <Code>status</Code> (planned, working, waiting, needs_you, done, canceled) and <Code>doneMeans</Code>, what
+                finished looks like.
               </li>
               <li>
+                <Code>checklist_ask</Code> puts a question to you on an item, with up to five one-tap replies. You answer in the
+                header panel; the item goes back to working and its assignee is told.
+              </li>
+              <li>
+                <Code>checklist_items</Code> lists items across every checklist — an agent finds its own work with{" "}
+                <Code>assignee</Code> and <Code>open</Code>.
+              </li>
+              <li>
+                <Code>due</Code> is a local date (<Code>YYYY-MM-DD</Code>); <Code>project</Code> is a workspace id, name or path.
                 At most 100 checklists with 100 items each — more is refused (<Code>409 too_many</Code>), never trimmed.
               </li>
               <li>
-                MCP: <Code>checklist_list</Code>, <Code>checklist_create</Code>, <Code>checklist_update</Code>,{" "}
-                <Code>checklist_add_items</Code>, <Code>checklist_check</Code>, <Code>checklist_remove_item</Code>,{" "}
-                <Code>checklist_remove</Code>.
+                Two agents editing at once: send <Code>?rev=</Code> with the revision you read, and a changed item answers{" "}
+                <Code>409 changed_since</Code> instead of being overwritten.
               </li>
-            </ul>
+            </Bullets>
+          </Section>
+
+          <Section id="bots" title="Bots">
+            <P>
+              A bot is an agent with a home: a folder with <Code>SOUL.md</Code> (who it is and what it does) and{" "}
+              <Code>MEMORY.md</Code> (what it should remember). It has one session. Wake it with a message and it goes on where
+              it stopped; the sidebar&apos;s Bots section shows it.
+            </P>
+            <CodeBlock>{BOT_EXAMPLE}</CodeBlock>
+            <Bullets>
+              <li>
+                Homes live in <Code>~/.climanager/bots/&lt;name&gt;</Code>, or in the <strong>Bots folder</strong> you set in
+                Settings → Agents. A name is lowercase letters, digits and dashes, up to 32 characters.
+              </li>
+              <li>
+                <Code>bot_wake</Code> types the message into the bot&apos;s session, or opens one: <Code>typed</Code>,{" "}
+                <Code>opened</Code> or <Code>resumed</Code>. A question on its screen refuses it, like any input.{" "}
+                <Code>bot_open</Code> opens the session and says nothing.
+              </li>
+              <li>
+                A checklist item given to <Code>bot:&lt;name&gt;</Code> wakes it when you answer its question, and an{" "}
+                <To id="autocron">Autocron</To> job can wake it on a schedule.
+              </li>
+              <li>
+                <strong>Tidying memory.</strong> The bot writes a draft; the app checks it and changes <Code>MEMORY.md</Code> (
+                <Code>bot_memory_tidy</Code>). <Code>bot_memory_undo</Code> takes the last tidy-up back.
+              </li>
+              <li>No call deletes a bot. To remove one, delete its folder.</li>
+            </Bullets>
+            <P>
+              <strong>Webhooks.</strong> Another program on this Mac can wake a bot with an HTTP request: a GitHub-signed one or
+              one with a secret header. The webhook server is off by default and has its own port (47823). Switch it on and add a
+              hook in Settings → Bots, or with <Code>bot_webhooks</Code>. The API never shows a secret — press{" "}
+              <strong>Rotate secret</strong> in Settings to get one for the sender, then post to{" "}
+              <Code>/hooks/&lt;id&gt;</Code>.
+            </P>
           </Section>
 
           <Section id="autocron" title="Autocron">
             <P>
-              Jobs CLI Manager starts on a schedule, shown in the Loop window&apos;s <strong>Autocron</strong> tab. Since
-              v1.34. REST only for now — there are no MCP tools for it yet.
+              Jobs CLI Manager starts on a schedule, shown in the Loop tab under <strong>Autocron</strong>. REST only — there are
+              no MCP tools for it.
             </P>
             <DocsScreenshot
               src="/screenshots/docs/autocron.webp"
-              alt="Loop window, Autocron tab with scheduled jobs"
-              caption="Loop Dashboard → Autocron: each job with its next run, what happens if a run is missed and who made it."
+              alt="Loop tab, Autocron, with scheduled jobs"
+              caption="Loop tab → Autocron: each job with its next run, what happens if a run is missed and who made it."
             />
             <CodeBlock>{CRON_EXAMPLE}</CodeBlock>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Table
+              head={["mode", "What a run does"]}
+              rows={[
+                [<Code key="c">new</Code>, <span key="d">Opens a session in <Code>cwd</Code> with an <Code>agent</Code> command or a saved <Code>template</Code> and gives it <Code>prompt</Code></span>],
+                [<Code key="c">attach</Code>, <span key="d">Types <Code>prompt</Code> into a running loop (<Code>loopProjectId</Code>)</span>],
+                [<Code key="c">bot</Code>, <span key="d">Wakes a <To id="bots">bot</To> with <Code>prompt</Code>, or tidies its memory with <Code>task: &quot;tidy&quot;</Code></span>],
+              ]}
+            />
+            <Bullets>
               <li>
-                <Code>mode: &quot;new&quot;</Code> opens a session in <Code>cwd</Code> with an <Code>agent</Code> command or a
-                saved <Code>template</Code> and types <Code>prompt</Code>. <Code>mode: &quot;attach&quot;</Code> types{" "}
-                <Code>prompt</Code> into a running Loop Dashboard project (<Code>loopProjectId</Code>).
-              </li>
-              <li>
-                A <Code>mode: &quot;new&quot;</Code> run opens its session in the background (since v1.38): it is left out
-                of the sidebar lists and ⌘[ ], and you reach it from <strong>Open session</strong> on the run row. A Claude
-                Code or Codex session that has been idle for 10 minutes is closed; the run row then offers{" "}
-                <strong>Resume</strong>.
+                A <Code>new</Code> run works in the background: it is left out of the sidebar lists, and you reach it from{" "}
+                <strong>Open session</strong> on the run row. A Claude Code or Codex session that has been idle for 10 minutes is
+                closed; the run row then offers <strong>Resume</strong>.
               </li>
               <li>
                 <Code>schedule</Code> is a five-field cron in your Mac&apos;s local time, or <Code>@hourly</Code>{" "}
@@ -788,7 +946,160 @@ export default function AiControlApiPage() {
               <li>
                 Sessions a job opens are marked AI-driven with the client <Code>autocron</Code>.
               </li>
-            </ul>
+            </Bullets>
+          </Section>
+
+          <Section id="loops" title="Loops">
+            <P>
+              A loop is a workspace where Claude Code keeps working on its own (<Code>/loop</Code>), shown in the Loop tab.{" "}
+              <Code>create_loop</Code> makes a workspace one and starts it, no window needed; the prompt is typed once Claude is
+              up, for example <Code>/loop 10m look at the queue</Code>.
+            </P>
+            <Bullets>
+              <li>
+                <Code>list_loops</Code> shows what runs. A loop&apos;s id is what an Autocron <Code>attach</Code> job takes.
+              </li>
+              <li>
+                <Code>start_loop</Code> goes on with the loop&apos;s conversation; <Code>restart: true</Code> ends what runs in it
+                first.
+              </li>
+              <li>
+                <Code>remove_loop</Code> takes it off the Loop tab and ends its terminal. The folder and the conversation stay.
+              </li>
+            </Bullets>
+          </Section>
+
+          {/* ───────── The app and your Macs ───────── */}
+
+          <Section id="browser" title="Browser tab">
+            <P>
+              An agent can open a page in the app&apos;s Browser tab, read it, click and fill it — while you see the same tab with
+              the session&apos;s name on it.
+            </P>
+            <CodeBlock>{BROWSER_EXAMPLE}</CodeBlock>
+            <Approval
+              runs="opening a page, clicking, typing, moving to another address, taking a picture."
+              asks="signing in with the logins of your own browser — you copy them in the app. Camera, microphone, location and notifications are always refused, and cookies cannot be read."
+            />
+            <Bullets>
+              <li>
+                One session uses a tab at a time. Another one gets <Code>409 tab_in_use</Code> until the tab is let go or idle for
+                60 seconds. Click the tab&apos;s badge to take it back yourself.
+              </li>
+              <li>
+                Element refs (<Code>@e1</Code>) last until the next snapshot or navigation, then answer{" "}
+                <Code>409 stale_ref</Code>. Password values are never returned.
+              </li>
+              <li>
+                <Code>browser_cdp</Code> gives a Chrome DevTools endpoint for that one tab, for tools such as agent-browser (
+                <Code>AGENT_BROWSER_CDP</Code>) or Playwright (<Code>connectOverCDP</Code>).
+              </li>
+              <li>Only http and https addresses, up to 20 tabs.</li>
+            </Bullets>
+          </Section>
+
+          <Section id="plugins" title="Plugins">
+            <P>
+              An agent can write a <Link href="/docs/plugins" className="underline underline-offset-2">plugin</Link>, ask you to
+              install it, restart it after an edit and read its log — without leaving its terminal.
+            </P>
+            <Approval
+              runs="restarting an installed plugin, its own on/off switch, reading its log and the feedback you left."
+              asks="installing. plugin_install opens the install dialog with the warnings and the file list, and nothing is kept until you press Install. Updating, removing and the main Plugins switch are in Settings only."
+            />
+            <Bullets>
+              <li>
+                <Code>POST /v1/plugins/install</Code> answers <Code>202 awaiting_approval</Code>; look at{" "}
+                <Code>GET /v1/plugins</Code> for the outcome. Without a window to ask in it is <Code>409 no_window</Code>.
+              </li>
+              <li>
+                Feedback you leave on a plugin&apos;s panel comes with the spot, your words and the log of that moment. The agent
+                marks it working, fixes it, restarts the plugin and marks it done with a note.
+              </li>
+            </Bullets>
+          </Section>
+
+          <Section id="hosts" title="Remote hosts and other Macs">
+            <P>
+              Pass <Code>host</Code> when opening a session and it runs on that machine over ssh. If CLI Manager runs there too, the
+              same token reaches its API through yours. See{" "}
+              <Link href="/docs/remote-hosts" className="underline underline-offset-2">Remote hosts</Link> for the setup.
+            </P>
+            <CodeBlock>{HOST_EXAMPLE}</CodeBlock>
+            <Approval
+              runs="adding, editing, checking and removing an entry in Settings → Remote hosts, opening sessions on one that is on, and calls passed on to another Mac."
+              asks="your group of Macs. An agent can read it (get_group) but not add or take out a Mac, and an entry that belongs to the group cannot be switched off, pointed elsewhere or removed (409 in_group)."
+            />
+            <Bullets>
+              <li>
+                An entry that is off is refused (<Code>409 host_disabled</Code>). Removing an entry leaves the sessions open there
+                running.
+              </li>
+              <li>
+                <Code>/v1/hosts/:host/api/&lt;path&gt;</Code> (MCP <Code>host_api</Code>) takes any <Code>/v1/…</Code> route of
+                that Mac. Its API must be on: <Code>409 remote_api_off</Code>. One call may take 30 seconds.
+              </li>
+              <li>
+                When a change got no answer back, the error says <Code>mayHaveReached: true</Code>. Look before you send it again.
+              </li>
+              <li>
+                <Code>sessions_from_other_macs</Code> is this Mac&apos;s own switch: may your other Macs run their sessions here.
+              </li>
+            </Bullets>
+          </Section>
+
+          <Section id="settings" title="Settings">
+            <P>
+              An agent can read every setting and change most of them. <Code>GET /v1/settings</Code> says for each key whether it is{" "}
+              <Code>open</Code>, <Code>locked</Code> or <Code>read-only</Code>, with the reason.
+            </P>
+            <Approval
+              runs="every open key — saved and applied at once, all or nothing — and quick replies, keyboard shortcuts and the Claude account name."
+              asks="the locked keys: the API's own switch and port, the phone server, agent hooks, showing documents in the chat, and the Chat settings other than quick replies (403 setting_locked)."
+            />
+            <Bullets>
+              <li>
+                Send only the keys that change; <Code>null</Code> goes back to the default. One bad key refuses the whole change.
+              </li>
+              <li>
+                Quick replies are the one-tap answers over an empty Chat box, at most 8. Each has its own route, so adding one
+                leaves the others alone.
+              </li>
+              <li>
+                A shortcut needs ⌘, ⇧ or ⌥; Ctrl is left to the terminal. Keys another action has are{" "}
+                <Code>409 shortcut_in_use</Code>.
+              </li>
+              <li>
+                The Claude account is only a name. The token stays in a file on the Mac and is never returned.
+              </li>
+            </Bullets>
+          </Section>
+
+          <Section id="resources" title="Resources and usage">
+            <P>
+              Is there room for one more session? <Code>get_resources</Code> answers <Code>ok</Code>, <Code>memory-short</Code> or{" "}
+              <Code>disk-low</Code> with the CPU, memory and disk behind it. <Code>get_usage</Code> shows how much of your Claude
+              (5-hour and 7-day) and Codex (weekly) limits is used and when they reset — no accounts, no emails.
+            </P>
+            <Bullets>
+              <li>
+                <Code>get_resource_history</Code> gives the last hours or days as evenly spaced points: <Code>1h</Code>,{" "}
+                <Code>6h</Code>, <Code>24h</Code> or <Code>7d</Code>.
+              </li>
+              <li>
+                <Code>get_resources_at</Code> names the sessions and programs that used the Mac at a moment. Write the time with
+                its zone, such as <Code>2026-12-24T06:18:00+09:00</Code>.
+              </li>
+              <li>The record covers seven days, only while CLI Manager runs, and only this Mac.</li>
+            </Bullets>
+          </Section>
+
+          <Section id="queues" title="Queues">
+            <P>
+              If you gave the app a <strong>Status command</strong> (Settings → General) that prints your build or job queues,{" "}
+              <Code>GET /v1/queues</Code> returns the same report. With an <strong>Action command</strong> set as well, a row can be
+              acted on — only with an action the report offers for that row right now. REST only.
+            </P>
           </Section>
 
           {/* ───────── Safety & reference ───────── */}
@@ -797,10 +1108,12 @@ export default function AiControlApiPage() {
             <Table
               head={["The API can", "The API cannot"]}
               rows={[
-                ["List workspaces, templates and sessions", "Do anything while the API is switched off"],
-                ["Open sessions (and register a new folder as a workspace)", "Type text while a question is on screen (unless it passes force)"],
-                ["Read, type into, rename, focus, release and close any session — including ones you opened", "Keep waiting on a session once it is released"],
+                ["Open sessions (and register a new folder as a workspace)", "Do anything while the API is switched off"],
+                ["Read, type into, rename, focus, release and close any session — including ones you opened", "Type text while a question is on screen (unless it passes force)"],
                 ["Unregister a workspace it registered, once it has no sessions", "Unregister, move or re-flag a workspace you added"],
+                ["Use the Browser tab, one session per tab", "Read its cookies, or copy logins from your browser"],
+                ["Ask for a plugin install, and restart plugins", "Install, update or remove a plugin without you"],
+                ["Change the open settings and the list of remote hosts", "Change the locked settings, or which Macs are in your group"],
               ]}
             />
             <P>
@@ -811,7 +1124,7 @@ export default function AiControlApiPage() {
               again. The sidebar has no per-session switch for this — to end access altogether, switch the API off in
               Settings → Agents.
             </P>
-            <ul className="list-disc pl-6 flex flex-col gap-2 text-[#605A57] text-base leading-7 font-sans">
+            <Bullets>
               <li>
                 <strong>Answer questions with keys.</strong> Enter picks the highlighted option — on a folder-trust dialog
                 that can be “No, exit”. The API refuses text while a question is showing.
@@ -827,34 +1140,68 @@ export default function AiControlApiPage() {
               <li>
                 <strong>Release instead of close</strong> when the result should stay on screen. Close kills the process.
               </li>
-            </ul>
+            </Bullets>
           </Section>
 
-          <Section id="reference" title="Endpoint reference">
+          <Section id="reference" title="Full reference">
             <P>
-              All requests need <Code>Authorization: Bearer &lt;token&gt;</Code>. An optional <Code>X-Client-Name</Code>{" "}
-              labels who owns the session, and <Code>X-Caller-Session</Code> says which session is calling. Errors look like{" "}
-              <Code>{`{ "error": { "code", "message" } }`}</Code>. MCP lives at <Code>POST /mcp</Code> (JSON-RPC 2.0,
-              stateless, protocol versions 2024-11-05 to 2025-11-25).
+              Every MCP tool and REST route, by feature. All requests need <Code>Authorization: Bearer &lt;token&gt;</Code>. An
+              optional <Code>X-Client-Name</Code> labels who owns the session, and <Code>X-Caller-Session</Code> says which session
+              is calling. Errors look like <Code>{`{ "error": { "code", "message" } }`}</Code>. MCP lives at{" "}
+              <Code>POST /mcp</Code> (JSON-RPC 2.0, stateless, protocol versions 2024-11-05 to 2025-11-25).
             </P>
-            {ENDPOINT_GROUPS.map((group) => (
-              <div key={group.id} id={group.id} data-copy-root="" className="flex flex-col gap-3 scroll-mt-24">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 id={`${group.id}-heading`} className="text-[#37322F] text-lg font-semibold font-sans">
-                    {group.title}
-                  </h3>
-                  <SectionCopyButton title={group.title} />
-                </div>
-                <Table
-                  head={["Method", "Path", "Body / query / result"]}
-                  rows={group.endpoints.map((endpoint) => [
-                    <MethodBadge key="m" method={endpoint.method} />,
-                    <Code key="p">{endpoint.path}</Code>,
-                    endpoint.detail,
-                  ])}
-                />
-              </div>
-            ))}
+            <OpenAllGroupsButton />
+            <div className="flex flex-col gap-3">
+              {ENDPOINT_GROUPS.map((group) => {
+                const tools = TOOLS_BY_GROUP[group.id] ?? []
+                return (
+                  <details
+                    key={group.id}
+                    id={group.id}
+                    data-reference-group=""
+                    data-copy-root=""
+                    className="group scroll-mt-24 rounded-lg border border-[rgba(55,50,47,0.12)] bg-white"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                      <ChevronRight className="h-4 w-4 shrink-0 text-[#605A57] transition-transform group-open:rotate-90" aria-hidden="true" />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <h3 id={`${group.id}-heading`} className="text-[#37322F] text-base font-semibold font-sans">
+                          {group.title}
+                        </h3>
+                        <span data-copy-ignore="" className="text-[#605A57] text-sm font-sans">
+                          {group.summary}
+                        </span>
+                      </span>
+                      <span data-copy-ignore="" className="shrink-0 text-right text-xs text-[#605A57] font-sans">
+                        {tools.length > 0 ? `${tools.length} tools · ` : ""}
+                        {group.endpoints.length} routes
+                      </span>
+                    </summary>
+                    <div className="flex flex-col gap-3 px-4 pb-4">
+                      <div data-copy-ignore="" className="flex justify-end">
+                        <SectionCopyButton title={group.title} />
+                      </div>
+                      {tools.length > 0 ? (
+                        <Table
+                          head={["MCP tool", "What it does"]}
+                          rows={tools.map((tool) => [<Code key="n">{tool.name}</Code>, tool.does])}
+                        />
+                      ) : (
+                        <P>No MCP tools for this — use REST.</P>
+                      )}
+                      <Table
+                        head={["Method", "Path", "Body / query / result"]}
+                        rows={group.endpoints.map((endpoint) => [
+                          <MethodBadge key="m" method={endpoint.method} />,
+                          <Code key="p">{endpoint.path}</Code>,
+                          endpoint.alsoPost ? `${endpoint.detail} (POST works too)` : endpoint.detail,
+                        ])}
+                      />
+                    </div>
+                  </details>
+                )
+              })}
+            </div>
           </Section>
 
           <Section id="troubleshooting" title="Troubleshooting">
@@ -863,7 +1210,8 @@ export default function AiControlApiPage() {
               rows={[
                 ["Can't connect", "The app is closed or the switch is off", "Settings → Agents → AI Control API"],
                 [<Code key="c">terminalStarted: false</Code>, "The app window is closed (running in the background)", "Open the window — sessions are created by it"],
-                [<Code key="c">promptSent: false</Code>, "The program is asking something (often folder trust)", "Read the screen, answer with keys, then send"],
+                [<Code key="c">promptPending: true</Code>, "The program is asking something first (often folder trust)", "Answer with keys; the prompt goes in by itself"],
+                [<Code key="c">promptSent: false</Code>, "The prompt did not go in — note says why", "Read the screen, then send it"],
                 ["Port already in use", "Another process holds the port", "Pick another port in Settings, then re-run the MCP command"],
                 ["Setting is missing", "App older than v1.9.0", "Update CLI Manager"],
                 [<Code key="c">404 no_route</Code>, "The app is older than the route you called", "Update CLI Manager — see the versions below"],
@@ -876,7 +1224,7 @@ export default function AiControlApiPage() {
               rows={[
                 ["v1.9", "The API, MCP and REST"],
                 ["v1.11", "Reaches every session, not only the ones it opened"],
-                ["v1.12", "Master sessions (X-Caller-Session), ephemeral and unregistered workspaces"],
+                ["v1.12", "X-Caller-Session, ephemeral and unregistered workspaces"],
                 ["v1.18", "Inbox"],
                 ["v1.21", "Session folders, related sessions, handTo"],
                 ["v1.24", "Checklists"],
@@ -886,6 +1234,19 @@ export default function AiControlApiPage() {
                 ["v1.37", "Queues, submitted: false, inbox Reply"],
                 ["v1.38", "Role and tags, background Autocron sessions"],
                 ["v1.40", "turns, loops and usage"],
+                ["v1.45", "Remote hosts, adding and removing relations"],
+                ["v1.47", "Adding, editing and removing remote hosts"],
+                ["v1.48", "Plugins: list, log, feedback"],
+                ["v1.49", "Sessions from other Macs"],
+                ["v1.52", "On by default. Settings, Claude account"],
+                ["v1.53", "Notices, bots, the Browser tab, checklist items as work, another Mac's API"],
+                ["v1.56", "Plugins: install, restart, switch"],
+                ["v1.58", "Bot webhooks"],
+                ["v1.59", "close-owned-work"],
+                ["v1.61", "Quick replies, keyboard shortcuts, starting loops, prompts with Claude Code's start command"],
+                ["v1.62", "The group of your Macs"],
+                ["v1.63", "Resources. Master sessions are gone"],
+                ["v1.64", "409 screen_behind"],
               ]}
             />
             <P>

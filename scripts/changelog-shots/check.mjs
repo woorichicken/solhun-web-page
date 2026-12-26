@@ -10,6 +10,8 @@ const OG_SIZE = { width: 1200, height: 630 };
 const VERSION = /^\d+\.\d+\.\d+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+// The page has these ids itself (app/changelog/[version]/page.tsx). Its contents list would lead to the wrong place.
+const IDS_OF_THE_PAGE = ['screens', 'notes', 'improvements', 'fixes', 'patches'];
 
 function webpSize(bytes) {
   if (bytes.toString('latin1', 0, 4) !== 'RIFF' || bytes.toString('latin1', 8, 12) !== 'WEBP') return null;
@@ -89,6 +91,7 @@ export function problemsOf(fileName, siteRoot = SITE_ROOT) {
   for (const change of changes) {
     const where = `changes.${change.id}`;
     text(`${where}.id`, change.id, ID);
+    if (IDS_OF_THE_PAGE.includes(change.id)) say(`${where}.id`, 'the page uses this id itself; choose another');
     text(`${where}.title`, change.title);
     text(`${where}.description`, change.description);
     shot(`${where}.after`, change.after);

@@ -16,6 +16,8 @@ Before it, with the release notes: write what looks different and get it onto `m
 
 - Copy the newest scenes file to `scenes/<version>.mjs` and write 2–8 things. Keep to what the notes say, and only what the old version
   really did otherwise: take both sides and look. Nothing looks different: no file.
+- `title` is also the line in the page's contents list, which is as narrow as 120px: keep it under about 45 characters, and different from the others.
+  `id` is where that line leads. `screens`, `notes`, `improvements`, `fixes` and `patches` are taken by the page (the build stops).
 - The same steps run in both apps. Use `side` only for a control that one of them does not have.
 - `clip` cuts the same part out of both; the whole window is kept for Enlarge. Without `clip` the whole window is the picture; mark the changed part with `highlight` (percent).
 - `isNew: true` when there was nothing before. It gets one picture, marked New.

@@ -291,6 +291,8 @@ const HOST_EXAMPLE = `curl -s "\${H[@]}" "$URL/v1/hosts"                        
 curl -s "\${H[@]}" -d '{"host":"Build Mac","path":"'"$PWD"'","command":"claude"}' "$URL/v1/sessions"
 curl -s "\${H[@]}" "$URL/v1/hosts/Build%20Mac/api/v1/sessions?scope=all"          # that Mac's own sessions`
 
+const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`
+
 function MethodBadge({ method }: { method: string }) {
   return <span className="font-mono text-xs font-semibold text-[#37322F]">{method}</span>
 }
@@ -1173,8 +1175,8 @@ export default function AiControlApiPage() {
                         </span>
                       </span>
                       <span data-copy-ignore="" className="shrink-0 text-right text-xs text-[#605A57] font-sans">
-                        {tools.length > 0 ? `${tools.length} tools · ` : ""}
-                        {group.endpoints.length} routes
+                        {tools.length > 0 ? `${countOf(tools.length, "tool")} · ` : ""}
+                        {countOf(group.endpoints.length, "route")}
                       </span>
                     </summary>
                     <div className="flex flex-col gap-3 px-4 pb-4">

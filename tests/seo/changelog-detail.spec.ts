@@ -3,6 +3,8 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writ
 import { spawnSync } from "node:child_process"
 import os from "node:os"
 import path from "node:path"
+import { ADDED_RELEASES_FILE } from "../../playwright.config"
+import { onlySaved } from "../../lib/release-version"
 
 const root = path.join(__dirname, "../..")
 const contentDir = path.join(root, "content/changelog")
@@ -141,13 +143,37 @@ test("enlarged: the whole window, before and after with the arrow keys, and back
   await page.keyboard.press("ArrowLeft")
   await expect(shown).toHaveAttribute("src", (compared.before.full ?? compared.before).src)
   await dialog.getByRole("button", { name: "Close" }).click()
-  await expect(dialog).toHaveCount(0)
+  // The element, not the role: a closed dialog has no role a moment before the page has taken it away.
+  await expect(page.locator("dialog")).toHaveCount(0)
 
   const opener = article.getByRole("button", { name: /^Enlarge/ })
   await opener.press("Enter")
   await expect(dialog).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(opener).toBeFocused()
+})
+
+test("enlarged on a phone: with the focus on the picture the arrow keys move it, elsewhere they switch", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/changelog/1.63.0")
+  await changeOf(page, compared.id).getByRole("button", { name: /^Enlarge/ }).press("Enter")
+  const dialog = page.getByRole("dialog")
+  const picture = dialog.getByRole("group", { name: "Picture" })
+  const shown = dialog.locator("img:visible")
+  await expect.poll(() => isDrawn(shown)).toBe(true)
+  await page.keyboard.press("Tab")
+  while (!(await picture.evaluate((frame) => frame === document.activeElement))) await page.keyboard.press("Tab")
+  const src = await shown.getAttribute("src")
+  const start = await picture.evaluate((frame) => frame.scrollLeft)
+  await page.keyboard.press("ArrowRight")
+  await expect.poll(() => picture.evaluate((frame) => frame.scrollLeft)).toBeGreaterThan(start)
+  await page.keyboard.press("ArrowLeft")
+  await page.keyboard.press("ArrowLeft")
+  await expect.poll(() => picture.evaluate((frame) => frame.scrollLeft)).toBeLessThan(start)
+  await expect(shown).toHaveAttribute("src", src!)
+  await dialog.getByRole("button", { name: "Close" }).focus()
+  await page.keyboard.press("ArrowLeft")
+  await expect(shown).toHaveAttribute("src", (compared.before.full ?? compared.before).src)
 })
 
 test("a new screen shows one picture, marked New", async ({ page }) => {
@@ -170,6 +196,29 @@ test("a release without pictures is words only, and an unknown one is 404", asyn
   const withV = await request.get("/changelog/v1.63.0", { maxRedirects: 0 })
   expect(withV.status()).toBe(308)
   expect(withV.headers().location).toBe("/changelog/1.63.0")
+})
+
+test("a release added while the site runs is there at once, also at an address that was 404 before", async ({ request }) => {
+  const added = "9.8.7"
+  const [row] = JSON.parse(readFileSync(path.join(__dirname, "fixtures/changelogs.json"), "utf8"))
+  rmSync(ADDED_RELEASES_FILE, { force: true })
+  expect((await request.get(`/changelog/${added}`)).status()).toBe(404)
+  try {
+    writeFileSync(ADDED_RELEASES_FILE, JSON.stringify([{ ...row, id: 987, version: `v${added}`, title: "Added while it runs" }]))
+    const page = await request.get(`/changelog/${added}`)
+    expect(page.status()).toBe(200)
+    expect(await page.text()).toContain("Added while it runs")
+    expect(await (await request.get("/changelog/1.63.0")).text()).toContain(`/changelog/${added}`)
+  } finally {
+    rmSync(ADDED_RELEASES_FILE, { force: true })
+  }
+  expect((await request.get(`/changelog/${added}`)).status()).toBe(404)
+})
+
+test("the sitemap leaves out a release that has pictures but is not in the changelog yet", () => {
+  const withPictures = [{ version: "1.64.0" }, { version: "1.63.0" }, { version: "1.1.1" }]
+  expect(onlySaved(withPictures, ["v1.63.0", "1.1.1"]).map((release) => release.version)).toEqual(["1.63.0", "1.1.1"])
+  expect(onlySaved(withPictures, [])).toEqual([])
 })
 
 test("a wrong release file or a missing picture stops the build", () => {

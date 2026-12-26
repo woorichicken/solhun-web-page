@@ -1,5 +1,5 @@
 // Takes the before/after pictures of one release and writes content/changelog/<version>.json with them. See README.md.
-// Run: heavy-run --short -- node scripts/changelog-shots/capture.mjs --before <built checkout> --after <built checkout> [--only id,id] [--drafts <dir>]
+// Run: heavy-run --short -- node scripts/changelog-shots/capture.mjs --before <built checkout> --after <built checkout> [--only id,id]
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,12 +14,12 @@ const SIDE_LIMIT_MS = 50_000;
 const QUALITIES = [86, 80, 72, 64, 56, 48];
 
 const { values: args } = parseArgs({ options: {
-  before: { type: 'string' }, after: { type: 'string' }, only: { type: 'string' }, drafts: { type: 'string' }, side: { type: 'string' },
+  before: { type: 'string' }, after: { type: 'string' }, only: { type: 'string' }, side: { type: 'string' },
 } });
 if (!args.before || !args.after) throw new Error('--before and --after are needed: built CLImanger checkouts of the two versions');
 const versionOf = (checkout) => JSON.parse(fs.readFileSync(path.join(checkout, 'package.json'), 'utf8')).version;
 const [version, previousVersion] = [versionOf(args.after), versionOf(args.before)];
-const drafts = args.drafts ?? path.join('/private/tmp', `changelog-shots-${version}`);
+const drafts = path.join('/private/tmp', `changelog-shots-${version}`);
 const { scenes, demoOptions } = await import(pathToFileURL(path.join(HERE, 'scenes', `${version}.mjs`)).href);
 const only = args.only?.split(',');
 const picked = only ? scenes.filter((scene) => only.includes(scene.id)) : scenes;
@@ -85,7 +85,7 @@ function publish() {
   fs.mkdirSync(path.join(SITE, 'public/changelog', version), { recursive: true });
   // One after the other: both use the same made-up folders, so their paths are the same in both pictures.
   for (const side of ['before', 'after']) {
-    const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--drafts', drafts, '--side', side], {
+    const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--side', side], {
       stdio: 'inherit', env: { ...process.env, CLIM_ROOT: path.resolve(args[side]), CHANGELOG_MOCK_ROOT: path.resolve(args.after) },
     });
     if (run.status !== 0) throw new Error(`the ${side} pictures were not taken`);

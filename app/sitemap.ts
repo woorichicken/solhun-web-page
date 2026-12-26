@@ -3,6 +3,7 @@ import { desc } from "drizzle-orm"
 import { SITE_URL } from "@/lib/site"
 import { db, changelogs } from "@/lib/db"
 import { allReleaseShots } from "@/lib/changelog-shots"
+import { onlySaved, releasePath } from "@/lib/release-version"
 import { guides, GUIDES_UPDATED_AT } from "@/lib/guides"
 
 // canonical/sitemap 은 리디렉트 없이 200 을 주는 정식 주소로 통일한다(lib/site.ts).
@@ -40,13 +41,6 @@ const PAGES: SitemapPage[] = [
   { path: "/docs/plugins", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/remote-hosts", updatedAt: "2026-12-05", changeFrequency: "monthly", priority: 0.6 },
   { path: CHANGELOG_PATH, updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.7 },
-  // Releases with pictures only: the others repeat what /changelog already says.
-  ...allReleaseShots.map((release): SitemapPage => ({
-    path: `${CHANGELOG_PATH}/${release.version}`,
-    updatedAt: release.updatedAt,
-    changeFrequency: "yearly",
-    priority: 0.5,
-  })),
   { path: "/roadmap", updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.6 },
   { path: "/feedback", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
   { path: "/gallery", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
@@ -54,24 +48,31 @@ const PAGES: SitemapPage[] = [
   { path: "/compare/antigravity-cursor", updatedAt: "2026-12-17", changeFrequency: "monthly", priority: 0.6 },
 ]
 
-async function getLatestReleaseDate(): Promise<Date | null> {
+// Newest first.
+async function getSavedReleases(): Promise<Array<{ version: string; createdAt: Date }>> {
   try {
-    const [latest] = await db
-      .select({ createdAt: changelogs.createdAt })
+    return await db
+      .select({ version: changelogs.version, createdAt: changelogs.createdAt })
       .from(changelogs)
       .orderBy(desc(changelogs.createdAt))
-      .limit(1)
-    return latest?.createdAt ?? null
   } catch (error) {
-    console.error("Failed to fetch latest release date for sitemap:", error)
-    return null
+    console.error("Failed to fetch releases for sitemap:", error)
+    return []
   }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const latestReleaseDate = await getLatestReleaseDate()
+  const savedReleases = await getSavedReleases()
+  const latestReleaseDate = savedReleases[0]?.createdAt
+  // Releases with pictures only: the others repeat what /changelog already says.
+  const releasePages = onlySaved(allReleaseShots, savedReleases.map((release) => release.version)).map((release): SitemapPage => ({
+    path: releasePath(release.version),
+    updatedAt: release.updatedAt,
+    changeFrequency: "yearly",
+    priority: 0.5,
+  }))
 
-  return PAGES.map((page) => {
+  return [...PAGES, ...releasePages].map((page) => {
     const staticDate = new Date(page.updatedAt)
     const lastModified =
       page.path === CHANGELOG_PATH && latestReleaseDate && latestReleaseDate > staticDate

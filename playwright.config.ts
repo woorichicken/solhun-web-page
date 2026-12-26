@@ -2,6 +2,7 @@ import path from "node:path"
 import { defineConfig } from "@playwright/test"
 
 const fakeDatabase = path.join(__dirname, "tests/seo/fake-changelog-db.cjs")
+export const ADDED_RELEASES_FILE = path.join(__dirname, "seo-results/added-releases.json")
 
 export default defineConfig({
   testDir: "./tests/seo",
@@ -16,6 +17,6 @@ export default defineConfig({
     url: "http://127.0.0.1:3417",
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { DATABASE_URL: "postgresql://test:test@db.changelog.test/test", NODE_OPTIONS: `--require "${fakeDatabase}"` },
+    env: { DATABASE_URL: "postgresql://test:test@db.changelog.test/test", NODE_OPTIONS: `--require "${fakeDatabase}"`, ADDED_RELEASES_FILE },
   },
 })

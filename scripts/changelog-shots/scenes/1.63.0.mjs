@@ -29,7 +29,7 @@ export const scenes = [
     title: 'Reply to an answer in Chat',
     description: 'Press Reply under an answer, or select words in it. The answer is quoted above your message and goes with it.',
     clip: { x: 280, y: 324, width: 610, height: 444 },
-    alt: { before: 'A conversation in Chat with an empty message box', after: 'The same conversation with the answer quoted above the message box' },
+    alt: { before: 'A conversation in Chat with a reply typed in the message box and nothing that says what it answers', after: 'The same conversation with the answer quoted above the message box' },
     async run({ page, openChat, side }) {
       const chat = await openChat(CHAT);
       const answer = chat.getByTestId('chat-turn').last();

@@ -19,7 +19,7 @@
         "src": "/changelog/1.63.0/chat-reply-before.webp",
         "width": 1220,
         "height": 888,
-        "alt": "A conversation in Chat with an empty message box",
+        "alt": "A conversation in Chat with a reply typed in the message box and nothing that says what it answers",
         "full": {
           "src": "/changelog/1.63.0/chat-reply-before-full.webp",
           "width": 1800,

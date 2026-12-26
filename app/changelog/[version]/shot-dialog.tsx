@@ -42,6 +42,9 @@ export function ShotDialog({ change, version, previousVersion, side, onSideChang
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (!before || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return
+    // With the focus on a picture wider than the screen, the arrows move the picture.
+    const frame = pictureRef.current
+    if (frame && event.target === frame && frame.scrollWidth > frame.clientWidth) return
     event.preventDefault()
     onSideChange(event.key === "ArrowLeft" ? "before" : "after")
   }
@@ -66,7 +69,7 @@ export function ShotDialog({ change, version, previousVersion, side, onSideChang
           <X size={20} aria-hidden="true" />
         </button>
       </div>
-      <div ref={pictureRef} className={styles.picture} onClick={(event) => event.target === event.currentTarget && dialogRef.current?.close()}>
+      <div ref={pictureRef} role="group" aria-label="Picture" tabIndex={0} className={styles.picture} onClick={(event) => event.target === event.currentTarget && dialogRef.current?.close()}>
         {sides.map((entry) => {
           const picture = entry.shot.full ?? entry.shot
           return (

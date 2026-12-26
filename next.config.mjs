@@ -20,6 +20,12 @@ const LEGACY_MOVED_PATHS = [
   "/products/:path*",
 ]
 
+const RETIRED_PATHS = ["/roadmap", "/feedback"]
+
+function buildRetiredPathRedirects() {
+  return RETIRED_PATHS.map((source) => ({ source, destination: "/", permanent: false }))
+}
+
 function buildLegacyHostRedirects() {
   if (process.env.REDIRECT_LEGACY_HOSTS !== "1") return []
 
@@ -69,7 +75,7 @@ const nextConfig = {
   },
   assetPrefix: resolveAssetPrefix(),
   async redirects() {
-    return buildLegacyHostRedirects()
+    return [...buildLegacyHostRedirects(), ...buildRetiredPathRedirects()]
   },
 }
 

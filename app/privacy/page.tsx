@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <PageWrapper>
-      <LegalContent title="Privacy Policy" updated="September 14, 2026">
+      <LegalContent title="Privacy Policy" updated="December 26, 2026">
         <section>
           <p>
             This policy explains what information is collected by <strong>solhun.com</strong> (including the CLI Manager
@@ -40,8 +40,8 @@ export default function PrivacyPage() {
           <h2>1. Information collected on this website</h2>
           <ul>
             <li>
-              <strong>Feedback and comments</strong> you submit on the Feedback and Roadmap pages: the message and an optional
-              name. They are stored in our database so they can be shown on the site and answered.
+              <strong>Feedback and comments</strong> sent through this website&apos;s former feedback page: the message and an
+              optional name. The page is closed and takes no new messages; earlier ones remain in our database.
             </li>
             <li>
               <strong>Usage analytics</strong> through Google Analytics, which uses cookies to measure aggregate visits. You can

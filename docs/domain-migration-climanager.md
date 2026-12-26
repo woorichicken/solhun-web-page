@@ -56,7 +56,7 @@ solhun-web-page 의 라우트 전수(`app/**/page.tsx`, `route.ts`, 메타데이
 |---|---|---|
 | `/` | **Portfolio 홈** | 도메인의 새 주인. CLI Manager 로 가는 링크를 포트폴리오 안에 둔다 |
 | `/changelog` | 301 → `climanager.solhun.com/changelog` | 구버전 앱(v1.10.0 이하)의 "view changelog" 가 이 주소를 연다 — **영구 유지** |
-| `/docs`, `/gallery`, `/roadmap`, `/feedback` | 301 → 같은 경로 | CLI Manager 페이지 |
+| `/docs`, `/gallery`, `/roadmap`, `/feedback` | 301 → 같은 경로 | CLI Manager 페이지. `/roadmap`·`/feedback` 은 2026-12-26 에 없애서 새 주소가 첫 화면으로 다시 보낸다(307) |
 | `/compare/cli-agents`, `/compare/antigravity-cursor` (`/compare/:path*`) | 301 → 같은 경로 | 색인된 비교 페이지 |
 | `/admin/changelog`, `/admin/feedback`, `/admin/roadmap` (`/admin/:path*`) | 301 → 같은 경로 | 운영 화면 |
 | `/products/:path*` | 301 → 같은 경로 | 지금도 404(layout 만 있음). 외부 링크 대비 |

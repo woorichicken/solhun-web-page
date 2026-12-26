@@ -24,9 +24,9 @@ interface SitemapPage {
 const CHANGELOG_PATH = "/changelog"
 
 const PAGES: SitemapPage[] = [
-  { path: "", updatedAt: "2026-12-18", changeFrequency: "weekly", priority: 1 },
+  { path: "", updatedAt: "2026-12-26", changeFrequency: "weekly", priority: 1 },
   { path: "/apps/fair-social-ops", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/privacy", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/privacy", updatedAt: "2026-12-26", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
   { path: "/docs", updatedAt: "2026-12-17", changeFrequency: "weekly", priority: 0.7 },
   { path: "/guides", updatedAt: GUIDES_UPDATED_AT, changeFrequency: "monthly", priority: 0.8 },
@@ -41,8 +41,6 @@ const PAGES: SitemapPage[] = [
   { path: "/docs/plugins", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/remote-hosts", updatedAt: "2026-12-05", changeFrequency: "monthly", priority: 0.6 },
   { path: CHANGELOG_PATH, updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.7 },
-  { path: "/roadmap", updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.6 },
-  { path: "/feedback", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
   { path: "/gallery", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
   { path: "/compare/cli-agents", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.6 },
   { path: "/compare/antigravity-cursor", updatedAt: "2026-12-17", changeFrequency: "monthly", priority: 0.6 },

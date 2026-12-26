@@ -16,7 +16,7 @@ test("all sitemap pages render distinct metadata and valid structured data witho
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.status()).toBe(200)
   const urls = extract(await sitemap.text(), /<loc>([^<]+)<\/loc>/g)
-  expect(urls).toHaveLength(22 + releasesWithPictures.length)
+  expect(urls).toHaveLength(20 + releasesWithPictures.length)
   for (const version of releasesWithPictures) expect(urls).toContain(`${origin}/changelog/${version}`)
   expect(new Set(urls).size).toBe(urls.length)
   const titles = new Set<string>()

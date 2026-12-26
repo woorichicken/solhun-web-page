@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { deleteFeedback } from "@/app/feedback/actions";
+import { deleteFeedback } from "./actions";
 import type { Feedback } from "@/lib/db";
 
 // 카테고리 뱃지

@@ -33,13 +33,6 @@ const NAV_MENUS = {
       { href: "/changelog", label: "Changelog" },
     ],
   },
-  community: {
-    label: "Community",
-    items: [
-      { href: "/roadmap", label: "Roadmap" },
-      { href: "/feedback", label: "Feedback" },
-    ],
-  },
   compare: {
     label: "Compare",
     items: [

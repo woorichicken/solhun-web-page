@@ -56,22 +56,17 @@ ${guides.map((guide) => `- [${guide.title}](${SITE_URL}/guides/${guide.slug}): $
 
 - [Gallery](${SITE_URL}/gallery): Screenshots and visual demonstrations of the application
 - [Changelog](${SITE_URL}/changelog): Version history and feature updates
-- [Roadmap](${SITE_URL}/roadmap): What is planned next
 - [FAQ](${SITE_URL}/#faq): Frequently asked questions about CLI agent management
 - [Privacy Policy](${SITE_URL}/privacy): How solhun.com and CLI Manager handle personal data and analytics
 - [Terms of Service](${SITE_URL}/terms): Terms for using solhun.com and the CLI Manager application
 
 ## Technical Details
 
-- Platform: macOS Desktop Application
+- Platform: macOS Desktop Application; Windows and Linux release dates are not promised
 - Supported CLI Tools: Claude Code, Codex, Antigravity, and custom CLI tools
 - Data Privacy: Agent traffic follows each CLI provider’s settings and policies; the website uses analytics
 - Security: Apple notarized application
 - Price: Free and open source (MIT license)
-
-## Optional
-
-- [Roadmap](${SITE_URL}/roadmap): Check current platform plans; Windows and Linux release dates are not promised
 `
 
   return new Response(body, {

@@ -1,7 +1,7 @@
 // 「Remote hosts」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, **굵게**, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/decisions/0021 · 0018 · docs/architecture/control-api.md 「Remote hosts」 · README 「Remote Hosts」.
-// 기준: 앱 1.47.0(2026-12-05 — Control API 호스트 편집). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
+// 기준: 앱 1.64.0(2026-12-26 — My Macs · 다른 맥의 API · 원격 Chat 확장). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 
 export type Lang = "en" | "ko"
@@ -59,7 +59,7 @@ chmod 600 ~/.config/climanager-tokens/token-work`
 const API_EXAMPLE = `curl -s "\${H[@]}" "$URL/v1/hosts"                      # the list in Settings — no ssh is run
 curl -s "\${H[@]}" -X POST "$URL/v1/hosts/my-server/check"   # one ssh, up to ~25 s
 curl -s "\${H[@]}" -d '{"name":"build-box","target":"me@build-box:2222","claudeAccount":{"mode":"aswap"}}' "$URL/v1/hosts"   # add (1.47+)
-curl -s "\${H[@]}" -d '{"enabled":false}' "$URL/v1/hosts/build-box"          # edit — only hosts the API added
+curl -s "\${H[@]}" -d '{"enabled":false}' "$URL/v1/hosts/build-box"          # edit — only the fields you send
 curl -s "\${H[@]}" -X DELETE "$URL/v1/hosts/build-box"
 curl -s "\${H[@]}" -d '{"path":"'$PWD'","command":"claude","host":"my-server","remoteCwd":"~/work/app","prompt":"run the tests"}' \\
   "$URL/v1/sessions"`
@@ -79,7 +79,7 @@ const en: Content = {
   },
   title: "Remote hosts",
   lead:
-    "Run a session on another machine over ssh. It lives in tmux there, so a closed laptop or a dropped connection only pauses it — and it sits in the same lists as your local sessions, marked with the host.",
+    "Run a session on another machine over ssh. It keeps running there when your laptop closes or the connection drops, and it sits in the same lists as your local sessions, marked with the host.",
   nav: [
     { label: "Start", items: [
       { id: "what", label: "What it is" },
@@ -105,7 +105,17 @@ const en: Content = {
       id: "what",
       title: "What it is",
       blocks: [
-        { kind: "p", text: "A **remote host** is a machine you can reach over ssh. A remote session is an ordinary terminal in CLI Manager that runs ssh and, on the host, a tmux session with your agent inside. Nothing of CLI Manager is installed on the host." },
+        { kind: "p", text: "A **remote host** is a machine you can reach over ssh. A remote session looks like any other terminal in CLI Manager; your agent runs on the host. There are two kinds of host, and Settings lists them apart:" },
+        {
+          kind: "table",
+          data: {
+            head: ["In Settings › Remote hosts", "What it is", "Where a session runs"],
+            rows: [
+              ["**My Macs**", "Your own Macs, each with CLI Manager. They form one group and share notices, scheduled jobs, checklists, loops and the inbox.", "In that Mac's CLI Manager."],
+              ["**Other servers**", "Any machine you reach over ssh. Nothing of CLI Manager has to be installed there.", "In tmux — or in CLI Manager, when the entry says so."],
+            ],
+          },
+        },
         { kind: "p", text: "Typical reasons to use one:" },
         {
           kind: "bullets",
@@ -115,8 +125,8 @@ const en: Content = {
             "Use a Linux box (for example one with a GPU) for work your own machine cannot do.",
           ],
         },
-        { kind: "p", text: "The session shows up in the sidebar, tabs, Board and Map like any other, with a small mark for the host. Status dots, the Control API's read/wait/input, and Chat for Claude all work on it." },
-        { kind: "p", text: "Remote sessions arrived in **1.43**. The host list in Settings, **Check**, Claude accounts and the host's own skills in the `/` menu came in **1.45**; since **1.47** the Control API can also add, edit and delete hosts it added. This page describes 1.47." },
+        { kind: "p", text: "The session shows up in the sidebar, tabs, Board and Map like any other, with a small mark for the host. Status dots, the Control API's read/wait/input, and Chat all work on it." },
+        { kind: "p", text: "Remote sessions arrived in **1.43**, the host list, **Check** and Claude accounts in **1.45**, sessions that run in another Mac's CLI Manager in **1.49**, and **My Macs** in **1.62**. This page describes 1.64." },
       ],
     },
     {
@@ -133,9 +143,9 @@ const en: Content = {
         {
           kind: "bullets",
           items: [
-            "**tmux on the host** (recommended). Without it the session still runs, but ends when the connection drops. CLI Manager uses its own tmux socket and an empty config, so your own tmux is left alone.",
-            "**Claude Code and/or Codex on the host**, installed and on the login shell's `PATH`. Check tells you what it finds.",
-            "**Keys, jump hosts and special options stay in `~/.ssh/config`.** The app's host list only holds a name, a target, a port and a folder. CLI Manager never writes to your ssh config.",
+            "**tmux on the host** (recommended, for a server without CLI Manager). Without it the session still runs, but ends when the connection drops. CLI Manager uses its own tmux socket and an empty config, so your own tmux is left alone.",
+            "**Your agent on the host** — Claude Code, Codex or another one — installed and on the login shell's `PATH`. Check tells you about Claude Code and Codex.",
+            "**Keys, jump hosts and special options stay in `~/.ssh/config`.** The app's host list holds a name, a target, a folder and a few choices. CLI Manager never writes to your ssh config.",
           ],
         },
         { kind: "code", code: SSH_CONFIG, caption: "~/.ssh/config — then use my-server as the target" },
@@ -149,9 +159,10 @@ const en: Content = {
           kind: "steps",
           items: [
             "Open **Settings › Remote hosts**.",
-            "Press **Add host** — or, under **Import from ssh config**, press an alias to fill the form from it. The file is only read.",
+            "Under **Other servers**, press **Add server** — or, under **Import from ssh config**, press an alias to fill the form from it. The file is only read.",
             "Fill in **Name** (what you will see in menus), **ssh target** and, if you like, **Default folder** on the host (blank means `~`).",
-            "Press **Add host** in the form. The line under the fields shows the exact `ssh …` it will run, or says the target is not accepted.",
+            "If that machine runs CLI Manager too, tick **Open new sessions in CLI Manager on this host**. **Agent** is the one that starts when you send a Chat message to `&` and this host.",
+            "Save the form. The line under the fields shows the exact `ssh …` it will run, or says the target is not accepted.",
             "Press **Check** on the new row (next section).",
           ],
         },
@@ -168,7 +179,8 @@ const en: Content = {
             ],
           },
         },
-        { kind: "p", text: "User and host may use letters, digits and `. _ -` and cannot start with `-`; the port is 1–65535. The list holds up to 50 hosts, and changes are saved at once (there is no Save button)." },
+        { kind: "p", text: "User and host may use letters, digits and `. _ -` and cannot start with `-`; the port is 1–65535. The list holds up to 50 hosts, and changes are saved at once." },
+        { kind: "p", text: "**Another Mac of yours?** Press **Add a Mac** under **My Macs** instead. Turn on Remote Login on that Mac first (System Settings › General › Sharing). You sign in to it once, a window lists what will change on each Mac, and nothing is changed before you press Add. After that every Mac in the group can open sessions on the others. **Remove from group…** takes one out again." },
         { kind: "p", text: "Each row has an **on/off switch**, **Check**, **Edit** and **Delete** (press twice). **Turning a host off, editing it or deleting it only affects new sessions** — a session already open on it keeps running, reconnects after a drop and after an app restart, and ends the way it always did." },
       ],
     },
@@ -183,6 +195,7 @@ const en: Content = {
             head: ["Line", "What it tells you", "If it is not green"],
             rows: [
               ["Connection", "ssh got through, and how long it took.", "Shows ssh's last line. Fix it in a terminal with `ssh <target>` first."],
+              ["CLI Manager", "Whether CLI Manager on the host can take sessions. Shown when it matters for this host.", "The line says what to do there."],
               ["tmux", "The tmux version on the host.", "Not installed — sessions end when the connection drops."],
               ["Claude Code", "The `claude` version.", "Not installed or not on the login shell's `PATH`."],
               ["Codex", "The `codex` version.", "Same, if you use Codex there."],
@@ -233,58 +246,57 @@ const en: Content = {
           kind: "steps",
           items: [
             "Press **New session** in the sidebar's tool row (under the header, above the list).",
-            "Pick the project and template as usual, then choose the host under **Where**. With no host listed, **Add a remote host…** opens Settings › Remote hosts.",
+            "Pick the project and what to run as usual, then choose the host under **Where**. With no host listed, **Add a remote host…** opens Settings › Remote hosts.",
             "Check **Folder on host** — it starts from the host's default folder, and you can change it for this one session. The project still decides where the session is filed in your sidebar.",
             "Press Create. The first prompt is typed once the agent's input box is on screen, not before.",
           ],
         },
         { kind: "p", text: "Under **Session** you can instead **attach** to a tmux session that already runs on the host — one CLI Manager left there, or one of your own. Ending an attached session of your own detaches from it and leaves it running." },
         { kind: "p", text: "The host mark on the sidebar row and the tab is **teal** when connected, **amber** with a pulsing dot while it waits to reconnect, and **red** when ssh cannot get through at all. The phone page shows the same tag." },
-        { kind: "p", text: "Ending the session (sidebar, tab, ⌘W, the API) also ends its tmux session on the host. Closing the app, sleeping the Mac or losing the network does not." },
+        { kind: "p", text: "Ending the session (sidebar, tab, the API) also ends it on the host. Closing the app, sleeping the Mac or losing the network does not." },
       ],
     },
     {
       id: "drops",
       title: "When the connection drops",
       blocks: [
-        { kind: "p", text: "The agent keeps running inside tmux on the host. CLI Manager's terminal keeps trying to ssh back in, on its own:" },
+        { kind: "p", text: "The agent keeps running on the host. CLI Manager's terminal keeps trying to ssh back in, on its own:" },
         {
           kind: "bullets",
           items: [
             "Tries come after 1, 2, 5, 5, 10, 10, 10 seconds, then every 30 seconds. A banner over the terminal shows how long ago the connection was lost and the next try; **Retry now** skips the wait.",
             "On wake from sleep, on unlock and when the network comes back, it retries at once. After a long sleep it drops a connection that only looks alive and redials, instead of waiting for ssh's keepalive.",
             "While it is not connected, text from the Control API, Chat and the phone is **refused** (409 `remote_disconnected`) so it can never land in a shell on this Mac. Keys you press in the terminal yourself are not blocked.",
-            "If the host itself restarted and lost the tmux session, a notice says a new one started there.",
+            "If the host itself restarted and lost the session, a notice says a new one started there.",
             "A wrong alias or a refused key shows as **red** — «Cannot reach …» — rather than waiting forever.",
           ],
         },
-        { kind: "p", text: "After an app restart, remote sessions reconnect to their tmux sessions with their screen history, and nothing is typed again." },
+        { kind: "p", text: "After an app restart, remote sessions reconnect with their screen history, and nothing is typed again." },
       ],
     },
     {
       id: "limits",
       title: "Limits",
       blocks: [
-        { kind: "p", text: "What the screen shows works the same as locally. What needs files on **this** Mac does not reach the host yet:" },
+        { kind: "p", text: "What the screen shows works the same as locally. Where a session needs files, they are the host's, not this Mac's:" },
         {
           kind: "bullets",
           items: [
-            "**Chat** reads and sends for **Claude** on the host. Codex and other agents there are terminal-only.",
-            "In a remote Chat, **Reply in thread**, attachments, `@` file mentions, file links and the phone's file reads are turned off — each would act on, or read a same-named file on, this Mac.",
+            "**Chat** reads and sends for Claude Code, Codex, Antigravity and OpenCode on the host. All but Claude Code need Python 3.6 or newer there.",
+            "In a remote Chat, a file you attach is copied to the host, and a file link opens a copy fetched from the host.",
+            "**Reply in thread**, `@` file mentions, opening a path in Finder or an editor, and file links on the phone are off — each would act on this Mac, not on the host.",
             "The `/` menu lists the **host's own** skills and commands (read over ssh, kept 10 minutes), not this Mac's. Project skills in the host folder and plugins are not read yet.",
-            "Opening paths in Finder or an editor, resuming a conversation after the host's tmux is gone, and agent hooks do not work on the host.",
-            "Output that tmux redraws instead of scrolling reaches the app's scrollback only as the final screen; tmux keeps the full history on the host.",
+                        "In a tmux session, output that tmux redraws instead of scrolling reaches the app's scrollback only as the final screen; tmux keeps the full history on the host.",
             "The phone page lists and shows remote sessions but cannot create them or edit hosts.",
           ],
         },
-        { kind: "p", text: "Hosts you add in Settings are yours: the Control API cannot edit or delete them (see below)." },
       ],
     },
     {
       id: "api",
       title: "Control API",
       blocks: [
-        { kind: "p", text: "With the [AI Control API](href:/docs/ai-control-api) on, an agent can read the host list, run Check, open a session on a host, and (1.47+) add hosts and then edit or delete the ones it added." },
+        { kind: "p", text: "With the [AI Control API](href:/docs/ai-control-api#hosts) on, an agent can read the host list, run Check, open a session on a host, and add, edit or delete an entry. Your group of Macs is the exception: an agent can read it, only you change it." },
         { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, add_host, update_host, remove_host, open_session with host / remote_cwd)" },
         {
           kind: "bullets",
@@ -294,7 +306,9 @@ const en: Content = {
             "A value that is in no entry is still used as a plain ssh destination, so existing scripts keep working. The list is what the app offers, not an allow-list.",
             "`remoteCwd` overrides the folder. A bad target answers `400 bad_remote`; an unknown host in `check` answers `404 unknown_host`.",
             "A session reports its `remote` — host, folder, and the chosen account as a name only. No token value passes through the API.",
-            "Adding uses the same checks as Settings (no target that starts with `-`, no shell characters, ports 1–65535). A host the API added shows **Added by API** in Settings and `\"addedBy\": \"api\"` in the list. Editing or deleting a host added in Settings answers `403 added_by_user`.",
+            "Adding uses the same checks as Settings (no target that starts with `-`, no shell characters, ports 1–65535). A host the API added shows **Added by API** in Settings and `\"addedBy\": \"api\"` in the list. Deleting an entry leaves the sessions open there running.",
+            "An entry that is a Mac of your group answers `409 in_group` when an agent tries to switch it off, point it elsewhere or delete it.",
+            "If CLI Manager runs on the host with its API on, `/v1/hosts/<host>/api/…` (MCP `host_api`) reaches that Mac's own API through yours.",
           ],
         },
       ],
@@ -315,8 +329,8 @@ const en: Content = {
               ["A session starts without an account, first line says so", "The token file `token-<name>` is missing on the host, or agent-swap did not answer. Fix it and open a new session; the open one keeps what it started with."],
               ["Typing from an agent or the phone is refused (`remote_disconnected`)", "The session is not connected. Wait for the reconnect or press Retry now."],
               ["The mouse wheel or Ctrl-B stopped the agent from getting keys", "A tmux 3.8 default (mouse on) opened copy-mode. Fixed in **1.45**: update the app. The session's own options are now set explicitly."],
-              ["«The session was not running … any more»", "The host restarted and lost its tmux session; a new one was started."],
-              ["Session ends when the connection drops", "tmux is not installed on the host. Install it, then open a new session."],
+              ["«The session was not running … any more»", "The host restarted and lost the session; a new one was started."],
+              ["Session ends when the connection drops", "The server has no tmux. Install it, then open a new session."],
             ],
           },
         },
@@ -340,7 +354,7 @@ const ko: Content = {
   },
   title: "원격 호스트",
   lead:
-    "다른 기계에서 ssh 로 세션을 돌립니다. 그쪽 tmux 안에서 돌기 때문에 노트북을 닫거나 연결이 끊겨도 멈춰 있을 뿐 사라지지 않고, 로컬 세션과 같은 목록에 호스트 표시만 달고 나타납니다.",
+    "다른 기계에서 ssh 로 세션을 돌립니다. 노트북을 닫거나 연결이 끊겨도 그쪽에서 계속 돌고, 로컬 세션과 같은 목록에 호스트 표시만 달고 나타납니다.",
   nav: [
     { label: "시작", items: [
       { id: "what", label: "무엇인가" },
@@ -366,7 +380,17 @@ const ko: Content = {
       id: "what",
       title: "무엇인가",
       blocks: [
-        { kind: "p", text: "**원격 호스트**는 ssh 로 닿는 기계입니다. 원격 세션은 CLI Manager 안의 평범한 터미널이 ssh 를 돌리고, 호스트에서는 에이전트가 든 tmux 세션이 도는 것입니다. 호스트에 CLI Manager 를 따로 설치하지 않습니다." },
+        { kind: "p", text: "**원격 호스트**는 ssh 로 닿는 기계입니다. 원격 세션은 CLI Manager 의 다른 터미널과 똑같이 보이고, 에이전트는 호스트에서 돕니다. 호스트는 두 가지이고 Settings 도 둘로 나눠 보여 줍니다." },
+        {
+          kind: "table",
+          data: {
+            head: ["Settings › Remote hosts 에서", "무엇인가", "세션이 도는 곳"],
+            rows: [
+              ["**My Macs**", "CLI Manager 를 쓰는 내 맥들. 한 그룹이 되어 공지·예약 작업·체크리스트·루프·인박스를 함께 씁니다.", "그 맥의 CLI Manager."],
+              ["**Other servers**", "ssh 로 닿는 모든 기계. CLI Manager 를 설치하지 않아도 됩니다.", "tmux — 항목에서 고르면 그쪽 CLI Manager."],
+            ],
+          },
+        },
         { kind: "p", text: "이럴 때 씁니다." },
         {
           kind: "bullets",
@@ -376,8 +400,8 @@ const ko: Content = {
             "내 기계로는 안 되는 일을 리눅스 기계(예: GPU 가 있는 서버)에서 합니다.",
           ],
         },
-        { kind: "p", text: "세션은 사이드바·탭·Board·Map 에 다른 세션과 똑같이 나오고 호스트 표시만 작게 붙습니다. 상태 점, Control API 의 읽기·기다리기·입력, Claude 의 Chat 이 그대로 됩니다." },
-        { kind: "p", text: "원격 세션은 **1.43** 에 들어왔고, Settings 의 호스트 목록·**Check**·Claude 계정·`/` 메뉴의 호스트 스킬은 **1.45** 에 들어왔습니다. **1.47** 부터는 Control API 도 자기가 더한 호스트를 추가·수정·삭제합니다. 이 글은 1.47 기준입니다." },
+        { kind: "p", text: "세션은 사이드바·탭·Board·Map 에 다른 세션과 똑같이 나오고 호스트 표시만 작게 붙습니다. 상태 점, Control API 의 읽기·기다리기·입력, Chat 이 그대로 됩니다." },
+        { kind: "p", text: "원격 세션은 **1.43**, 호스트 목록·**Check**·Claude 계정은 **1.45**, 다른 맥의 CLI Manager 안에서 도는 세션은 **1.49**, **My Macs** 는 **1.62** 에 들어왔습니다. 이 글은 1.64 기준입니다." },
       ],
     },
     {
@@ -394,9 +418,9 @@ const ko: Content = {
         {
           kind: "bullets",
           items: [
-            "**호스트의 tmux**(권장). 없어도 세션은 돌지만 연결이 끊기면 같이 끝납니다. CLI Manager 는 자기 전용 tmux 소켓과 빈 설정을 쓰므로 내 tmux 는 건드리지 않습니다.",
-            "**호스트의 Claude Code 나 Codex** — 설치돼 있고 로그인 셸의 `PATH` 에 있어야 합니다. Check 가 찾은 것을 알려 줍니다.",
-            "**키·점프 호스트·특수 옵션은 `~/.ssh/config` 에 둡니다.** 앱의 호스트 목록은 이름·target·포트·폴더만 갖고, ssh 설정 파일에는 쓰지 않습니다.",
+            "**호스트의 tmux**(CLI Manager 가 없는 서버라면 권장). 없어도 세션은 돌지만 연결이 끊기면 같이 끝납니다. CLI Manager 는 자기 전용 tmux 소켓과 빈 설정을 쓰므로 내 tmux 는 건드리지 않습니다.",
+            "**호스트의 에이전트** — Claude Code·Codex 등이 설치돼 있고 로그인 셸의 `PATH` 에 있어야 합니다. Claude Code 와 Codex 는 Check 가 알려 줍니다.",
+            "**키·점프 호스트·특수 옵션은 `~/.ssh/config` 에 둡니다.** 앱의 호스트 목록은 이름·target·폴더와 몇 가지 선택만 갖고, ssh 설정 파일에는 쓰지 않습니다.",
           ],
         },
         { kind: "code", code: SSH_CONFIG, caption: "~/.ssh/config — target 으로 my-server 를 씁니다" },
@@ -410,9 +434,10 @@ const ko: Content = {
           kind: "steps",
           items: [
             "**Settings › Remote hosts** 를 엽니다.",
-            "**Add host** 를 누릅니다. 아니면 **Import from ssh config** 아래의 별칭을 눌러 그 값으로 폼을 채웁니다(파일은 읽기만 합니다).",
+            "**Other servers** 에서 **Add server** 를 누릅니다. 아니면 **Import from ssh config** 아래의 별칭을 눌러 그 값으로 폼을 채웁니다(파일은 읽기만 합니다).",
             "**Name**(메뉴에 보일 이름), **ssh target**, 원하면 호스트의 **Default folder**(비우면 `~`)를 적습니다.",
-            "폼의 **Add host** 를 누릅니다. 입력칸 아래 줄이 실제로 돌 `ssh …` 를 보여 주거나, 받지 않는 target 이라고 알려 줍니다.",
+            "그 기계도 CLI Manager 를 쓰면 **Open new sessions in CLI Manager on this host** 를 켭니다. **Agent** 는 Chat 에서 `&` 와 이 호스트로 메시지를 보낼 때 시작할 에이전트입니다.",
+            "폼을 저장합니다. 입력칸 아래 줄이 실제로 돌 `ssh …` 를 보여 주거나, 받지 않는 target 이라고 알려 줍니다.",
             "새 줄의 **Check** 를 누릅니다(다음 절).",
           ],
         },
@@ -429,7 +454,8 @@ const ko: Content = {
             ],
           },
         },
-        { kind: "p", text: "사용자와 호스트는 영문자·숫자·`. _ -` 만 쓰고 `-` 로 시작할 수 없으며, 포트는 1–65535 입니다. 호스트는 최대 50개이고, 바꾼 것은 바로 저장됩니다(저장 버튼이 없습니다)." },
+        { kind: "p", text: "사용자와 호스트는 영문자·숫자·`. _ -` 만 쓰고 `-` 로 시작할 수 없으며, 포트는 1–65535 입니다. 호스트는 최대 50개이고, 바꾼 것은 바로 저장됩니다." },
+        { kind: "p", text: "**내 다른 맥이라면** **My Macs** 의 **Add a Mac** 을 누르세요. 먼저 그 맥에서 원격 로그인을 켭니다(시스템 설정 › 일반 › 공유). 그 맥에 한 번 로그인하면 맥마다 무엇이 바뀌는지 창에 나오고, Add 를 누르기 전에는 아무것도 바뀌지 않습니다. 그 뒤로는 그룹의 맥끼리 서로 세션을 열 수 있습니다. **Remove from group…** 으로 다시 뺍니다." },
         { kind: "p", text: "줄마다 **켜기/끄기 스위치**, **Check**, **Edit**, **Delete**(두 번 누름)가 있습니다. **끄거나 고치거나 지워도 새 세션에만 영향이 있습니다.** 이미 열린 세션은 그대로 돌고, 끊기면 다시 붙고, 앱을 다시 켜도 이어지며, 끝낼 때만 끝납니다." },
       ],
     },
@@ -444,6 +470,7 @@ const ko: Content = {
             head: ["줄", "알려 주는 것", "초록이 아니면"],
             rows: [
               ["Connection", "ssh 가 닿았는지, 걸린 시간.", "ssh 의 마지막 줄이 나옵니다. 먼저 터미널에서 `ssh <target>` 로 고치세요."],
+              ["CLI Manager", "호스트의 CLI Manager 가 세션을 받을 수 있는지. 이 호스트에 필요할 때만 나옵니다.", "그 줄이 거기서 할 일을 알려 줍니다."],
               ["tmux", "호스트의 tmux 버전.", "Not installed — 연결이 끊기면 세션도 끝납니다."],
               ["Claude Code", "`claude` 버전.", "설치 안 됨, 또는 로그인 셸의 `PATH` 에 없음."],
               ["Codex", "`codex` 버전.", "거기서 Codex 를 쓸 때만 봅니다."],
@@ -494,58 +521,57 @@ const ko: Content = {
           kind: "steps",
           items: [
             "사이드바 도구 줄(머리 줄 아래, 목록 위)의 **New session** 을 누릅니다.",
-            "프로젝트와 템플릿은 평소처럼 고르고 **Where** 에서 호스트를 고릅니다. 목록에 호스트가 없으면 **Add a remote host…** 가 Settings › Remote hosts 를 엽니다.",
+            "프로젝트와 실행할 것은 평소처럼 고르고 **Where** 에서 호스트를 고릅니다. 목록에 호스트가 없으면 **Add a remote host…** 가 Settings › Remote hosts 를 엽니다.",
             "**Folder on host** 를 확인합니다. 호스트의 기본 폴더로 채워지고, 이번 세션만 바꿀 수 있습니다. 사이드바 어디에 둘지는 프로젝트가 정합니다.",
             "Create 를 누릅니다. 첫 프롬프트는 에이전트 입력칸이 화면에 뜬 뒤에 입력됩니다.",
           ],
         },
         { kind: "p", text: "**Session** 에서는 새로 만드는 대신 호스트에서 이미 도는 tmux 세션에 **붙을** 수도 있습니다 — CLI Manager 가 남겨 둔 것이든 내 것이든. 내 tmux 세션에 붙은 것을 끝내면 떼어낼 뿐 그 세션은 계속 돕니다." },
         { kind: "p", text: "사이드바 줄과 탭의 호스트 표시는 연결되면 **청록**, 다시 붙기를 기다리면 맥박 치는 점이 있는 **호박색**, ssh 가 아예 닿지 않으면 **빨강**입니다. 폰 페이지에도 같은 표지가 보입니다." },
-        { kind: "p", text: "세션을 끝내면(사이드바·탭·⌘W·API) 호스트의 tmux 세션도 같이 끝납니다. 앱을 닫거나 Mac 이 잠들거나 네트워크가 끊겨도 끝나지 않습니다." },
+        { kind: "p", text: "세션을 끝내면(사이드바·탭·API) 호스트에서도 같이 끝납니다. 앱을 닫거나 Mac 이 잠들거나 네트워크가 끊겨도 끝나지 않습니다." },
       ],
     },
     {
       id: "drops",
       title: "연결이 끊기면",
       blocks: [
-        { kind: "p", text: "에이전트는 호스트의 tmux 안에서 계속 돕니다. CLI Manager 의 터미널은 알아서 다시 ssh 로 들어가려고 합니다." },
+        { kind: "p", text: "에이전트는 호스트에서 계속 돕니다. CLI Manager 의 터미널은 알아서 다시 ssh 로 들어가려고 합니다." },
         {
           kind: "bullets",
           items: [
             "시도는 1·2·5·5·10·10·10초 뒤에, 그다음에는 30초마다 합니다. 터미널 위 띠에 끊긴 지 얼마나 됐는지와 다음 시도가 보이고, **Retry now** 가 기다림을 건너뜁니다.",
             "잠자기에서 깨거나, 화면 잠금을 풀거나, 네트워크가 돌아오면 바로 다시 시도합니다. 오래 잔 뒤에는 살아 있는 척하는 연결을 끊고 ssh keepalive 를 기다리지 않고 바로 다시 겁니다.",
             "연결되기 전에는 Control API·Chat·폰이 보내는 글을 **거절합니다**(409 `remote_disconnected`). 그 글이 이 Mac 의 셸에 들어가는 일이 없게 하려는 것입니다. 직접 터미널에서 누르는 키는 막지 않습니다.",
-            "호스트 자체가 재시작돼 tmux 세션을 잃었으면 새로 시작했다는 알림이 뜹니다.",
+            "호스트 자체가 재시작돼 세션을 잃었으면 새로 시작했다는 알림이 뜹니다.",
             "별칭이 틀렸거나 키가 거절되면 끝없이 기다리지 않고 **빨강** «Cannot reach …» 로 보입니다.",
           ],
         },
-        { kind: "p", text: "앱을 다시 켜면 원격 세션은 화면 기록과 함께 자기 tmux 세션에 다시 붙고, 아무것도 다시 입력하지 않습니다." },
+        { kind: "p", text: "앱을 다시 켜면 원격 세션은 화면 기록과 함께 다시 붙고, 아무것도 다시 입력하지 않습니다." },
       ],
     },
     {
       id: "limits",
       title: "한계",
       blocks: [
-        { kind: "p", text: "화면에서 읽는 것은 로컬과 똑같이 됩니다. **이 Mac** 의 파일이 필요한 것은 아직 호스트에 닿지 않습니다." },
+        { kind: "p", text: "화면에서 읽는 것은 로컬과 똑같이 됩니다. 세션이 쓰는 파일은 이 Mac 이 아니라 호스트의 것입니다." },
         {
           kind: "bullets",
           items: [
-            "**Chat** 은 호스트의 **Claude** 만 읽고 보냅니다. 거기의 Codex 같은 다른 에이전트는 터미널로만 봅니다.",
-            "원격 Chat 에서는 **Reply in thread**·첨부·`@` 파일·파일 링크·폰의 파일 읽기가 꺼져 있습니다. 모두 이 Mac 에서 동작하거나 같은 이름의 이 Mac 파일을 읽게 되기 때문입니다.",
+            "**Chat** 은 호스트의 Claude Code·Codex·Antigravity·OpenCode 를 읽고 보냅니다. Claude Code 말고는 호스트에 Python 3.6 이상이 필요합니다.",
+            "원격 Chat 에 첨부한 파일은 호스트로 복사되고, 파일 링크는 호스트에서 가져온 사본을 엽니다.",
+            "**Reply in thread**·`@` 파일·Finder 나 에디터로 경로 열기·폰의 파일 링크는 꺼져 있습니다. 호스트가 아니라 이 Mac 에서 동작하게 되기 때문입니다.",
             "`/` 메뉴는 이 Mac 이 아니라 **호스트의** 스킬·명령을 보여 줍니다(ssh 로 읽어 10분 보관). 호스트 폴더의 프로젝트 스킬과 플러그인은 아직 읽지 않습니다.",
-            "Finder·에디터로 경로 열기, 호스트의 tmux 가 사라진 뒤의 대화 이어 가기, 에이전트 훅은 호스트에서 동작하지 않습니다.",
-            "tmux 가 스크롤 대신 다시 그리는 출력은 앱의 스크롤백에 마지막 화면으로만 남습니다. 전체 기록은 호스트의 tmux 에 있습니다.",
+                        "tmux 세션에서는 tmux 가 스크롤 대신 다시 그리는 출력은 앱의 스크롤백에 마지막 화면으로만 남습니다. 전체 기록은 호스트의 tmux 에 있습니다.",
             "폰 페이지는 원격 세션을 목록과 화면으로 보여 주지만 만들거나 호스트를 고칠 수는 없습니다.",
           ],
         },
-        { kind: "p", text: "Settings 에서 더한 호스트는 사람 것입니다. Control API 는 그 항목을 고치거나 지우지 못합니다(아래)." },
       ],
     },
     {
       id: "api",
       title: "Control API",
       blocks: [
-        { kind: "p", text: "[AI Control API](href:/docs/ai-control-api) 가 켜져 있으면 에이전트가 호스트 목록을 읽고, Check 를 돌리고, 호스트에서 세션을 열 수 있습니다. **1.47** 부터는 호스트를 더하고, 자기가 더한 호스트를 고치거나 지울 수도 있습니다." },
+        { kind: "p", text: "[AI Control API](href:/docs/ai-control-api#hosts) 가 켜져 있으면 에이전트가 호스트 목록을 읽고, Check 를 돌리고, 호스트에서 세션을 열고, 항목을 더하거나 고치거나 지울 수 있습니다. 내 맥 그룹만 예외입니다 — 에이전트는 읽기만 하고, 바꾸는 것은 사람만 합니다." },
         { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, add_host, update_host, remove_host, host / remote_cwd 를 준 open_session)" },
         {
           kind: "bullets",
@@ -555,7 +581,9 @@ const ko: Content = {
             "어느 항목에도 없는 값은 지금처럼 평범한 ssh 목적지로 열립니다. 기존 스크립트가 그대로 돕니다. 목록은 앱이 권하는 것이지 허용 목록이 아닙니다.",
             "`remoteCwd` 는 폴더를 덮어씁니다. 잘못된 target 은 `400 bad_remote`, `check` 에 모르는 호스트면 `404 unknown_host` 입니다.",
             "세션의 `remote` 에 호스트·폴더·고른 계정(이름만)이 나옵니다. 토큰 값은 API 로 오가지 않습니다.",
-            "추가는 Settings 와 같은 검사를 거칩니다(`-` 로 시작하는 target·셸 문자 거절, 포트 1–65535). API 가 더한 호스트는 Settings 에 **Added by API** 로, 목록에 `\"addedBy\": \"api\"` 로 보입니다. Settings 에서 더한 호스트를 고치거나 지우면 `403 added_by_user` 입니다.",
+            "추가는 Settings 와 같은 검사를 거칩니다(`-` 로 시작하는 target·셸 문자 거절, 포트 1–65535). API 가 더한 호스트는 Settings 에 **Added by API** 로, 목록에 `\"addedBy\": \"api\"` 로 보입니다. 항목을 지워도 거기 열려 있는 세션은 계속 돕니다.",
+            "내 그룹의 맥인 항목을 에이전트가 끄거나 다른 곳을 가리키게 하거나 지우려 하면 `409 in_group` 입니다.",
+            "호스트에서 CLI Manager 가 돌고 그 API 가 켜져 있으면 `/v1/hosts/<host>/api/…`(MCP `host_api`)로 내 API 를 거쳐 그 맥의 API 를 부릅니다.",
           ],
         },
       ],
@@ -576,8 +604,8 @@ const ko: Content = {
               ["계정 없이 시작하고 첫 줄이 그렇게 알림", "호스트에 토큰 파일 `token-<name>` 이 없거나 agent-swap 이 답하지 않았습니다. 고친 뒤 새 세션을 여세요. 열린 세션은 시작할 때 값을 유지합니다."],
               ["에이전트·폰이 보내는 글이 거절됨(`remote_disconnected`)", "세션이 연결돼 있지 않습니다. 다시 붙기를 기다리거나 Retry now 를 누르세요."],
               ["마우스 휠이나 Ctrl-B 뒤 에이전트가 키를 못 받음", "tmux 3.8 의 기본값(마우스 켬)이 copy-mode 를 열었습니다. **1.45** 에서 고쳤으니 앱을 업데이트하세요. 이제 세션의 옵션을 명시해서 둡니다."],
-              ["«The session was not running … any more»", "호스트가 재시작돼 tmux 세션을 잃어서 새로 시작했습니다."],
-              ["연결이 끊기면 세션도 끝남", "호스트에 tmux 가 없습니다. 설치한 뒤 새 세션을 여세요."],
+              ["«The session was not running … any more»", "호스트가 재시작돼 세션을 잃어서 새로 시작했습니다."],
+              ["연결이 끊기면 세션도 끝남", "서버에 tmux 가 없습니다. 설치한 뒤 새 세션을 여세요."],
             ],
           },
         },

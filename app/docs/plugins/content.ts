@@ -1,7 +1,7 @@
 // 「Writing a plugin」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx · diagram.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/architecture/plugins.md(계약) · docs/decisions/0016(신뢰 모델) · tests/fixtures/plugins/hello-todos(예제).
-// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 절과 매니페스트 `feedback` 칸은 앱 1.53.0(2026-12-18). 정본에 없는 동작은 쓰지 않는다.
+// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 은 앱 1.53.0(2026-12-18), `mentions.trigger` 는 1.55, API 설치·재시작은 1.56 — 1.64.0(2026-12-26)과 대조했다. 정본에 없는 동작은 쓰지 않는다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 import {
   MANIFEST_FULL,
@@ -146,6 +146,7 @@ const en: Content = {
               ["`server`", "A `.js` `.mjs` `.cjs` file (or a type-strippable `.ts`) inside the folder, not in a dot folder. No `npm install` or build runs — ship bundled output."],
               ["`panel.entry`", "An `.html` file inside the folder. `panel.title` is the panel's name."],
               ["`mentions`", "Needs a `server`. `mentions.title` names the group in the `@` menu."],
+              ["`mentions.trigger`", "One character that opens this plugin's own menu in place of `@`: `&` `%` `+` `=` `^` `;` or `|` (1.55+). Left out: the `@` menu. Any other character is refused, because an agent already uses it."],
               ["`network`", "Where the plugin's data goes: `host` (meaning https), `https://host[:port]`, or `http://localhost` / `http://127.0.0.1[:port]`. Shown before install, and used as the panel's `connect-src`."],
               ["`feedback`", "`true` or `false` (anything else is refused). Left out: on for a plugin installed from a folder, off for one pinned from GitHub — see «Panel feedback» below."],
             ],
@@ -159,7 +160,7 @@ const en: Content = {
       blocks: [
         { kind: "p", text: "The server talks to the app over stdin and stdout, one JSON object per line. The app writes `{\"id\":1,\"method\":\"…\",\"params\":…}`; you answer with `{\"id\":1,\"result\":…}` or `{\"id\":1,\"error\":{\"message\":\"…\"}}`." },
         { kind: "code", code: PROTOCOL_LINES },
-        { kind: "p", text: "Anything else on stdout, and everything on stderr, is the plugin's log — the last 200 lines, shown in Settings." },
+        { kind: "p", text: "Anything else on stdout, and everything on stderr, is the plugin's log — the last 200 lines, shown in Settings and readable by an agent. Errors the panel throws land there too, marked `[panel]`." },
         {
           kind: "table",
           data: {
@@ -211,7 +212,8 @@ const en: Content = {
           kind: "bullets",
           items: [
             "Picking a row puts its `text` in the message box. If you leave `text` out, the `label` is used.",
-            "The menu's order is Sessions first, then plugins' groups in install order, then Files.",
+            "With a `trigger` such as `&`, your server is asked only while `&` is typed, never for `@`. Plugins that share a character share the menu.",
+            "The `@` menu's order is Sessions first, then plugins' groups in install order, then Files.",
             "The menu never waits for you: after 1.5 seconds, or on an error or a wrong shape, your group is skipped for that keystroke.",
           ],
         },
@@ -244,7 +246,7 @@ const en: Content = {
             ],
           },
         },
-        { kind: "p", text: "The loop: list → fix the plugin → Restart it in Settings › Plugins → working → done. `GET /v1/plugins` shows a `feedback` field on each plugin when the app has these routes." },
+        { kind: "p", text: "The loop: list → working → fix the plugin → restart it (`plugin_restart`, 1.56+, or Restart in Settings › Plugins) → done. `GET /v1/plugins` shows a `feedback` field on each plugin when the app has these routes." },
       ],
     },
     {
@@ -255,6 +257,7 @@ const en: Content = {
           kind: "bullets",
           items: [
             "In **Settings › Plugins**, turn the global switch on, then choose **From a folder…** and pick your plugin folder.",
+            "**An agent can ask for the install** (1.56+): `plugin_install` or `POST /v1/plugins/install` with `folder` or `repo` opens the same dialog on your screen and says an agent asked. Nothing is kept until you press Install. It can also restart a plugin and turn its switch on or off — see [AI Control API](href:/docs/ai-control-api#plugins).",
             "Before anything is kept, an approval dialog shows the warnings (the server's rights, `network`, where the plugin lives) and the file list. Cancel keeps nothing.",
             "A folder plugin is used where it is. Edits apply on **Restart**. Removing it leaves your folder alone.",
             "Turn on the plugin's own switch. Open the panel from its header button or the 🧩 menu, and type `@` in a Chat to see the group.",
@@ -505,6 +508,7 @@ const ko: Content = {
               ["`server`", "폴더 안의 `.js` `.mjs` `.cjs`(또는 타입을 떼어 낼 수 있는 `.ts`) 파일. 점으로 시작하는 폴더 안은 안 됩니다. `npm install` 이나 빌드는 돌지 않으니 묶은 결과물을 내세요."],
               ["`panel.entry`", "폴더 안의 `.html` 파일. `panel.title` 이 패널 이름입니다."],
               ["`mentions`", "`server` 가 있어야 합니다. `mentions.title` 이 `@` 메뉴의 묶음 이름입니다."],
+              ["`mentions.trigger`", "`@` 대신 이 플러그인만의 메뉴를 여는 글자 하나: `&` `%` `+` `=` `^` `;` `|`(1.55+). 빠지면 `@` 메뉴입니다. 다른 글자는 에이전트가 이미 쓰고 있어서 거절합니다."],
               ["`network`", "플러그인의 데이터가 가는 곳: `host`(https 를 뜻함), `https://host[:port]`, 또는 `http://localhost` / `http://127.0.0.1[:port]`. 설치 전에 보여 주고, 패널의 `connect-src` 가 됩니다."],
               ["`feedback`", "`true` 또는 `false`(그 밖의 값은 거절). 빠지면 폴더로 설치한 플러그인은 켜짐, GitHub 에서 고정한 것은 꺼짐 — 아래 「패널 피드백」 참고."],
             ],
@@ -518,7 +522,7 @@ const ko: Content = {
       blocks: [
         { kind: "p", text: "서버는 stdin · stdout 으로 앱과 말하며, 한 줄에 JSON 객체 하나입니다. 앱이 `{\"id\":1,\"method\":\"…\",\"params\":…}` 를 쓰면, 서버는 `{\"id\":1,\"result\":…}` 또는 `{\"id\":1,\"error\":{\"message\":\"…\"}}` 로 답합니다." },
         { kind: "code", code: PROTOCOL_LINES },
-        { kind: "p", text: "stdout 의 그 밖의 줄과 stderr 전부는 플러그인의 로그입니다 — 마지막 200줄이 Settings 에 보입니다." },
+        { kind: "p", text: "stdout 의 그 밖의 줄과 stderr 전부는 플러그인의 로그입니다 — 마지막 200줄이 Settings 에 보이고 에이전트도 읽을 수 있습니다. 패널에서 난 오류도 `[panel]` 을 달고 여기 남습니다." },
         {
           kind: "table",
           data: {
@@ -570,6 +574,7 @@ const ko: Content = {
           kind: "bullets",
           items: [
             "줄을 고르면 그 `text` 가 입력칸에 들어갑니다. `text` 를 빼면 `label` 이 쓰입니다.",
+            "`&` 같은 `trigger` 를 두면 `&` 를 칠 때만 서버에 묻고 `@` 에는 나오지 않습니다. 같은 글자를 쓰는 플러그인은 메뉴를 함께 씁니다.",
             "`@` 메뉴의 순서는 Sessions, 그다음 플러그인 묶음(설치한 순서), 그다음 Files 입니다.",
             "메뉴는 서버를 기다려 주지 않습니다. 1.5초가 지났거나 오류가 났거나 모양이 틀리면 그 키 입력에서는 내 묶음을 건너뜁니다.",
           ],
@@ -603,7 +608,7 @@ const ko: Content = {
             ],
           },
         },
-        { kind: "p", text: "순서: 목록 → 플러그인 고치기 → Settings › Plugins 에서 Restart → working → done. 이 경로가 있는 앱이면 `GET /v1/plugins` 의 각 플러그인에 `feedback` 칸이 있습니다." },
+        { kind: "p", text: "순서: 목록 → working → 플러그인 고치기 → 다시 시작(`plugin_restart`, 1.56+, 또는 Settings › Plugins 의 Restart) → done. 이 경로가 있는 앱이면 `GET /v1/plugins` 의 각 플러그인에 `feedback` 칸이 있습니다." },
       ],
     },
     {
@@ -614,6 +619,7 @@ const ko: Content = {
           kind: "bullets",
           items: [
             "**Settings › Plugins** 에서 전체 스위치를 켜고, **From a folder…** 로 플러그인 폴더를 고릅니다.",
+            "**에이전트가 설치를 부탁할 수도 있습니다**(1.56+). `plugin_install` 이나 `POST /v1/plugins/install` 에 `folder` 또는 `repo` 를 주면 같은 창이 내 화면에 뜨고 에이전트가 부탁했다고 적힙니다. Install 을 누르기 전에는 아무것도 남지 않습니다. 플러그인을 다시 시작하고 켜고 끄는 것도 할 수 있습니다 — [AI Control API](href:/docs/ai-control-api#plugins).",
             "무엇이든 남기기 전에 승인 창이 경고(서버 권한, `network`, 플러그인이 있는 곳)와 파일 목록을 보여 줍니다. Cancel 하면 아무것도 남지 않습니다.",
             "폴더 플러그인은 그 자리에서 씁니다. 고친 내용은 **Restart** 하면 적용됩니다. 제거해도 내 폴더는 그대로 둡니다.",
             "플러그인 자기 스위치를 켭니다. 헤더 버튼이나 🧩 메뉴에서 패널을 열고, Chat 에서 `@` 를 쳐서 묶음을 확인합니다.",

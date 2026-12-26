@@ -47,8 +47,8 @@ const GUIDES = [
     href: "/docs/ai-control-api",
     title: "AI Control API",
     description:
-      "Let Claude Code, Codex or a script open sessions, send prompts and read the screen — in terminals you can watch. Setup, MCP, REST and safety rules.",
-    badge: "New in v1.9",
+      "Let Claude Code, Codex or a script open sessions, send prompts and read the screen — in terminals you can watch. Also inbox, checklists, bots, the Browser tab and settings. Setup, MCP, REST and safety rules.",
+    badge: "MCP and REST",
   },
   {
     href: "/docs/how-it-runs",
@@ -62,14 +62,14 @@ const GUIDES = [
     title: "Writing a plugin",
     description:
       "Add a panel or an @ menu group with a folder: the manifest, the server's JSON lines, the sandboxed panel, installing from a folder or GitHub, and a minimal example.",
-    badge: "New in v1.40",
+    badge: "Since v1.40",
   },
   {
     href: "/docs/remote-hosts",
     title: "Remote hosts",
     description:
-      "Run sessions on another machine over ssh, kept alive in tmux: add a host, Check it, pick a Claude account with a setup token, and what happens when the connection drops.",
-    badge: "New in v1.45",
+      "Run sessions on a server or on another Mac of yours over ssh: add it, Check it, pick a Claude account, and see what happens when the connection drops.",
+    badge: "Since v1.43",
   },
 ]
 

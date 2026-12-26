@@ -182,8 +182,8 @@ export const CONTENT: Record<Lang, Content> = {
       intro: "Parts in the app:",
       parts: [
         "[Sessions](api:states) — an agent opens a terminal, types into it and reads the screen",
-        "[Master sessions](api:orchestrators) — the session that opened others is marked as their master",
-        "[Related sessions](api:related) — sessions that worked together are listed in one place",
+        "[Roles](api:states) — a session can be marked as the lead, a worker, a talk or a watcher",
+        "[Related sessions](api:related) — the sidebar and the Map show which session works under which",
         "[Inbox](api:inbox) — what only a human can do (a sign-in, a look, a question) waits here",
         "[Checklists](api:checklists) — a plan lives here instead of in a reply that scrolls away",
       ],
@@ -314,7 +314,7 @@ export const CONTENT: Record<Lang, Content> = {
           "It answers its workers from the brief and the role card's permission table, and passes up only what it cannot decide.",
         ] },
         { id: "lead-work", label: "Lead → Work sessions", body: [
-          "Work sessions appear under their lead in the sidebar Tree and in Related; once a lead opens a fifth, they are grouped into one session folder.",
+          "Work sessions appear under their lead in the sidebar Tree and on the Map; once a lead opens a fifth, they are grouped into one session folder.",
           "Two work sessions at once per lead, six work sessions per batch — and the launcher stops at nine sessions counting the leads. A work session reports to its lead, not to you.",
         ] },
         { id: "report", label: "Report cards ↑", body: [
@@ -438,8 +438,8 @@ export const CONTENT: Record<Lang, Content> = {
       intro: "앱에 있는 부품:",
       parts: [
         "[세션](api:states) — 에이전트가 터미널을 열고, 입력하고, 화면을 읽는다",
-        "[마스터 세션](api:orchestrators) — 다른 세션을 연 세션이 그 세션들의 마스터로 표시된다",
-        "[관련 세션](api:related) — 같이 일한 세션이 한곳에 묶인다",
+        "[역할](api:states) — 세션에 팀장·작업·대화·지켜보기 표시를 붙인다",
+        "[관련 세션](api:related) — 어느 세션이 어느 세션 아래에서 일하는지 사이드바와 Map 에 보인다",
         "[인박스](api:inbox) — 사람만 할 수 있는 일(로그인 · 확인 · 질문)이 여기서 기다린다",
         "[체크리스트](api:checklists) — 계획을 흘러가는 답 대신 여기에 둔다",
       ],
@@ -570,7 +570,7 @@ export const CONTENT: Record<Lang, Content> = {
           "작업 세션의 질문은 지시문과 역할 카드의 권한 표로 먼저 답하고, 스스로 못 정하는 것만 올립니다.",
         ] },
         { id: "lead-work", label: "팀장 → 작업 세션", body: [
-          "작업 세션은 사이드바 Tree 와 Related 에서 팀장 아래에 보이고, 다섯 번째부터는 세션 폴더 하나로 묶입니다.",
+          "작업 세션은 사이드바 Tree 와 Map 에서 팀장 아래에 보이고, 다섯 번째부터는 세션 폴더 하나로 묶입니다.",
           "팀장마다 동시에 작업 세션 2개, 배치 전체 작업 세션 6개까지 — 팀장까지 세면 런처가 9개에서 멈춥니다. 작업 세션은 사람이 아니라 자기 팀장에게 보고합니다.",
         ] },
         { id: "report", label: "보고 카드 ↑", body: [

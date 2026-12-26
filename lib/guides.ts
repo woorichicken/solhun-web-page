@@ -19,7 +19,7 @@ export interface Guide {
   references: { href: string; label: string }[]
 }
 
-export const GUIDES_UPDATED_AT = "2026-12-17"
+export const GUIDES_UPDATED_AT = "2026-12-26"
 
 export const guides: Guide[] = [
   {
@@ -47,7 +47,7 @@ export const guides: Guide[] = [
           "Check About This Mac. A Mac with an Apple chip uses the arm64 download; a Mac with an Intel processor uses x64.",
           "Download the matching .dmg, open it and install CLI Manager. Follow macOS prompts for the downloaded application.",
           "Open CLI Manager, then add the project folder you intend to work in. Use a disposable project for your first experiment if you are still learning the agent.",
-          "Open New session, choose the project and the appropriate terminal template, then create the session. Read its first output before sending a coding request.",
+          "Open New session, choose the project and what to run, then create the session. Read its first output before sending a coding request.",
         ],
       },
       {
@@ -174,7 +174,7 @@ export const guides: Guide[] = [
         title: "What remains separate between the tools?",
         paragraphs: [
           "Each CLI keeps its own conversation and authentication behavior. Instructions typed into one session are not automatically a shared brief. Use a repository document or a concise handoff when both need the same context. Be deliberate about sensitive files and provider-specific data handling before giving either tool access.",
-          "For automation, the AI Control API can open, read and drive visible sessions. Enabling it grants access beyond one designated review session, so read its scope and token rules first. You do not need to enable that API to organize two terminals manually, inspect their output or review their changes.",
+          "For automation, the AI Control API can open, read and drive visible sessions. It is on by default since v1.52.0 and reaches every session in the app, not only one designated review session, so read its scope and token rules first. You do not need that API to organize two terminals manually, inspect their output or review their changes.",
         ],
       },
     ],
@@ -306,7 +306,7 @@ export const guides: Guide[] = [
         title: "What do the documented session states mean?",
         paragraphs: ["The AI Control API describes activity using four states. Use them to decide where to look next, rather than as a completion certificate for the underlying task."],
         bullets: [
-          "starting: the session exists, but its terminal has not started yet.",
+          "starting: the session exists, but its terminal has not started yet, or a session on another machine is not connected yet.",
           "busy: recent output, an on-screen interruption cue or an agent hook indicates activity.",
           "idle: none of the documented busy conditions are present. Read the output to learn whether the task finished, failed or stopped for another reason.",
           "exited: the terminal process is gone. Check the recorded output before deciding whether to open another session.",
@@ -334,9 +334,9 @@ export const guides: Guide[] = [
       },
       {
         id: "api-access",
-        title: "Know what enabling the AI Control API allows",
+        title: "Know what the AI Control API allows",
         paragraphs: [
-          "The Control API is optional and token-protected. While enabled, it can reach sessions you opened yourself as well as sessions opened through the API. Its AI-controlled mark shows interaction; it is not a per-session permission boundary. Do not share the token in screenshots, issues or task logs.",
+          "The Control API is on by default since v1.52.0 and token-protected; you can switch it off. While it is on, it can reach sessions you opened yourself as well as sessions opened through the API. Its AI-controlled mark shows interaction; it is not a per-session permission boundary. Do not share the token in screenshots, issues or task logs.",
           "Releasing a session removes its AI mark and stops an active wait, but a later API call can mark the session again. To end API access altogether, switch it off in Settings → Agents. Use the full API guide when setting up automation so you understand the difference between releasing a session, closing its terminal and disabling access.",
         ],
       },

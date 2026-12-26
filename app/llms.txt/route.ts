@@ -37,10 +37,10 @@ ${recent}
 ## Documentation
 
 - [Getting Started](${SITE_URL}/docs): Installation guide and initial setup instructions
-- [AI Control API guide](${SITE_URL}/docs/ai-control-api): Setup, MCP tools, REST endpoints, session states, folders, inbox, checklists, autocron and safety rules
+- [AI Control API guide](${SITE_URL}/docs/ai-control-api): Setup, everyday calls, sending input, related sessions, inbox, notices, checklists, bots, Autocron, loops, the Browser tab, plugins, remote hosts, settings, safety rules and a full MCP and REST reference
 - [How a team of agents runs](${SITE_URL}/docs/how-it-runs): Example setup with a chief session, a lead per domain and their work sessions
-- [Writing a plugin](${SITE_URL}/docs/plugins): Add a panel or an @ menu group with a folder — manifest, server JSON lines, sandboxed panel, installing
-- [Remote hosts](${SITE_URL}/docs/remote-hosts): Run sessions on another machine over ssh, kept alive in tmux, with a Claude account per host
+- [Writing a plugin](${SITE_URL}/docs/plugins): Add a panel or an @ menu group with a folder — manifest, server JSON lines, sandboxed panel, installing (also by an agent, with your approval)
+- [Remote hosts](${SITE_URL}/docs/remote-hosts): Run sessions on a server or on another Mac of yours over ssh, with a Claude account per host
 
 ## Workflow Guides
 

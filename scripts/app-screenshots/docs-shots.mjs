@@ -20,6 +20,13 @@ const { app, page, pid, api } = await launchDemo();
 console.log('demo pid', pid);
 fs.mkdirSync(TMP, { recursive: true });
 
+// 화면 가운데를 가리는 안내(What's new 팁 · 「터미널에 쓰던 글」 알림)를 닫는다
+async function closeTips() {
+  for (const close of ['[data-whats-new-tip-close]', 'button[aria-label="Dismiss"]']) {
+    for (const button of await page.locator(close).all()) await button.click({ timeout: 2000 }).catch(() => {});
+  }
+}
+
 async function shot(name, mode = 'main') {
   await sleep(700);
   const png = path.join(TMP, name + '.png');
@@ -44,6 +51,7 @@ try {
   await page.getByTestId('view-toggle-chat').first().click();
   await page.getByTestId('chat-turn').first().waitFor({ timeout: 15_000 });
   await sleep(1500);
+  await closeTips();
   await shot('chat-view');
 
   // 2 inbox — 세 세션이 사람 손이 필요한 일을 보낸 상태
@@ -71,16 +79,18 @@ try {
   await shot('checklists');
   await dismiss();
 
-  // 4 related — Claude 세션이 X-Caller-Session 으로 두 세션을 연다 → master(왕관) + Related 쌍
+  // 4 related — Claude 세션이 X-Caller-Session 으로 두 세션을 연다 → 그 아래 쌍. Map 탭 › Around › List 로 본다(⌘⇧L 과 같은 곳)
   const caller = { 'X-Caller-Session': CHAT_SESSION_ID, 'X-Client-Name': 'claude-code' };
-  ok('open tests', await api('POST', '/v1/sessions', { workspaceId: 'ws-pay', name: 'AI: contract tests' }, caller));
-  ok('open docs', await api('POST', '/v1/sessions', { workspaceId: 'ws-docs', name: 'AI: payment flow docs' }, caller));
+  ok('open tests', await api('POST', '/v1/sessions', { workspaceId: 'ws-pay', name: 'AI: contract tests', role: 'work' }, caller));
+  ok('lead role', await api('POST', `/v1/sessions/${CHAT_SESSION_ID}/labels`, { role: 'lead' }));
+  ok('open docs', await api('POST', '/v1/sessions', { workspaceId: 'ws-docs', name: 'AI: payment flow docs', role: 'work' }, caller));
   await sleep(2000);
   await select('Claude · webhook retry');
-  await page.locator(`[data-related-button="${CHAT_SESSION_ID}"]`).first().click();
-  await page.locator(`[data-related-modal="${CHAT_SESSION_ID}"]`).waitFor({ timeout: 10_000 });
+  await page.keyboard.press('Meta+Shift+L');
+  await page.locator('[data-map-scope="around"]').waitFor({ timeout: 10_000 });
+  await page.locator('[data-map-view] button', { hasText: 'List' }).click();
   await shot('related');
-  await page.keyboard.press('Escape'); await sleep(600);
+  await select('Claude · webhook retry');
 
   // 5 session-folders — All sessions 보기에서 세션을 폴더로 묶은 상태
   const listed = await api('GET', '/v1/sessions?scope=all');
@@ -98,7 +108,7 @@ try {
   await sleep(1500);
   await shot('session-folders');
 
-  // 6 autocron — Loop 창 Autocron 탭. 예약 시각이 캡처 중에 오지 않으므로 아무것도 실행되지 않는다(runNow 없음)
+  // 6 autocron — Loop 탭(1.6x 부터 창이 아니라 탭)의 Autocron. 예약 시각이 캡처 중에 오지 않으므로 아무것도 실행되지 않는다(runNow 없음)
   ok('cron triage', await api('POST', '/v1/crons', { name: 'nightly triage', schedule: '0 2 * * *', mode: 'new', agent: 'claude',
     cwd: path.join(DEMO_ROOT, 'projects', 'payments-api'), prompt: 'Triage new issues and label them' }));
   ok('cron deps', await api('POST', '/v1/crons', { name: 'weekly dependency check', schedule: '0 9 * * 1', mode: 'new', template: 'Codex',
@@ -106,16 +116,11 @@ try {
     missed: { policy: 'skip', withinMinutes: 360 } }));
   ok('cron report', await api('POST', '/v1/crons', { name: 'morning summary', schedule: '30 8 * * 1-5', mode: 'new', agent: 'claude',
     cwd: path.join(DEMO_ROOT, 'projects', 'docs-site'), prompt: 'Summarize yesterday\'s merged PRs', missed: { policy: 'notify', withinMinutes: 360 } }));
-  const loopOpened = app.waitForEvent('window');
-  await page.evaluate(() => window.api.openLoopWindow());
-  const loop = await loopOpened;
-  await loop.waitForLoadState('domcontentloaded');
-  await sizeWindow(app, 1280, 800, 'loop');
-  await sleep(1500);
-  await loop.getByTestId('loop-tab-autocron').click();
-  await loop.getByTestId('autocron-item').first().waitFor({ timeout: 10_000 });
+  await page.locator('[data-loop-button]').first().click();
+  await page.getByTestId('loop-tab-autocron').click();
+  await page.getByTestId('autocron-item').first().waitFor({ timeout: 10_000 });
   await sleep(1200);
-  await shot('autocron', 'loop');
+  await shot('autocron');
 } finally {
   await app.close();
   fs.rmSync(DEMO_ROOT, { recursive: true, force: true });

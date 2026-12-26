@@ -4,10 +4,10 @@ import { RemoteHostsView } from "./view"
 
 // 원격 호스트 가이드. 정본은 CLI Manager 저장소의 docs/decisions/0021(호스트 목록·Check·Claude 계정) · 0018(ssh + tmux 원격 세션) ·
 // docs/architecture/control-api.md 「Remote hosts」 · README 「Remote Hosts」다. 글은 content.ts(영어 · 한국어), 화면은 view.tsx.
-// 기준: 앱 1.45.0(2026-12-04). 정본에 없는 동작은 쓰지 않는다.
+// 기준: 앱 1.64.0(2026-12-26). 정본에 없는 동작은 쓰지 않는다.
 const PAGE_TITLE = "Remote hosts"
 const PAGE_DESCRIPTION =
-  "Run CLI Manager agent sessions on a remote host over SSH and tmux. Configure hosts and Claude accounts, check connections and understand reconnect behavior."
+  "Run CLI Manager agent sessions on a server or on another Mac of yours over SSH. Add hosts, choose a Claude account, check connections and see what happens on a drop."
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -50,7 +50,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-05",
+  dateModified: "2026-12-26",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },

@@ -15,4 +15,5 @@ SHOTS_OUT=/tmp/shots heavy-run --short -- node …/shots.mjs   # 저장소를 �
   가짜 Claude 대화(lib.mjs `transcriptLines`)를 `resume:false` 로 잇고, Autocron 은 캡처 중 오지 않는 시각으로만 만든다 —
   아무 에이전트도 돌지 않는다. 데모 PATH 맨 앞의 `claude`·`codex` 는 가짜 스크립트다.
 - v1.38 빌드로 찍을 때는 `CLIM_ROOT=<그 빌드의 checkout>` 을 준다(기본 `~/Downloads/CLImanger` 의 out/ 이 옛 빌드일 수 있다).
-- 마지막 회차: 2026-11-28 v1.38.0 (fb-1128).
+- 마지막 회차: docs-shots 는 2026-12-26 v1.64.0 후보 빌드(site-docs-1226) · 나머지 10장은 2026-11-28 v1.38.0 (fb-1128).
+- 1.6x 부터 Loop 은 창이 아니라 탭이고 Related 창은 Map 탭 › Around › List 다. `shots.mjs` 는 아직 옛 화면 기준이다.

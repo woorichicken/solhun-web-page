@@ -2,12 +2,13 @@
 
 지금 고치지 않고 근거·트리거와 함께 적어 둔다. 고칠 때 이 줄을 지운다.
 
-## AI Control API 가이드는 앱 계약을 손으로 따라간다 (2026-11-22, fb-1122)
+## AI Control API 가이드 대조가 릴리즈 절차에 아직 없다 (2026-11-22, fb-1122 · 2026-12-26 갱신)
 
-- **근거**: `/docs/ai-control-api` 는 v1.11 기준에서 v1.36 까지 손으로 안 고쳐져 절 10개·엔드포인트 20여 개가 빠져 있었다(PR #14 에서 채움).
-  `scripts/check-control-api-endpoints.mjs <CLImanger docs/architecture/control-api.md>` 가 method·path 집합만 센다 — 상세 문구는 안 본다. CI 가 없어 아무도 안 돌린다.
-- **트리거**: CLImanger 릴리즈에서 control-api.md 가 바뀔 때.
-- **안**: CLImanger `post-release.cjs` 끝에서 이 스크립트를 돌려 다르면 경고, 또는 이 저장소에 CI 한 줄.
+- **근거**: 이 페이지는 두 번 밀렸다 — v1.11→v1.36(PR #14), v1.42→v1.64(site-docs-1226: 경로 78개·MCP 도구 65개 빠짐).
+  이제 `node scripts/check-control-api.mjs --ref v<버전>` 이 앱 코드에서 모든 경로(PATCH 포함)와 MCP 도구 이름을 읽어 대조한다
+  (빠지면 종료 1, 못 읽으면 2). 문장이 맞는지는 보지 않는다. CI 가 없어 부르는 사람이 있어야 돈다.
+- **트리거**: CLImanger 릴리즈마다(태그가 생긴 직후).
+- **안**: 릴리즈 절차에 위 한 줄을 넣는다(앱 저장소 쪽 일). 넣으면 이 항목을 지운다.
 
 ## changelog 노트 언어를 아무도 검사하지 않는다 (2026-10-03, feedback-cycle)
 

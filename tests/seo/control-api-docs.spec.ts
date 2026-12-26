@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test"
+import { ENDPOINT_GROUPS } from "../../app/docs/ai-control-api/endpoints"
+import { TOOLS_BY_GROUP } from "../../app/docs/ai-control-api/tools"
 
 const PAGE = "/docs/ai-control-api"
 
 test("the folded reference is in the page text before anything is opened", async ({ request }) => {
-  const html = await (await request.get(PAGE)).text()
-  expect(html).toContain("browser_snapshot")
-  expect(html).toContain("/v1/browser/tabs/:id/snapshot")
+  const html = (await (await request.get(PAGE)).text()).replaceAll("&amp;", "&")
+  const names = [...ENDPOINT_GROUPS.flatMap((group) => group.endpoints.map((endpoint) => endpoint.path)), ...Object.values(TOOLS_BY_GROUP).flat().map((tool) => tool.name)]
+  expect(names.filter((name) => !html.includes(`>${name}</code>`))).toEqual([])
 })
 
 test("the reference starts folded and one button opens all of it", async ({ page }) => {

@@ -1,0 +1,63 @@
+{
+  "version": "1.64.0",
+  "previousVersion": "1.63.0",
+  "updatedAt": "2026-12-27",
+  "ogImage": "/changelog/1.64.0/og.jpg",
+  "changes": [
+    {
+      "id": "diff-question",
+      "title": "A review comment waits while the agent asks something",
+      "description": "Press Send in the Diff window while the agent asks something: the window stays open with your comment and the reason. Before, it closed and the comment was gone.",
+      "highlight": null,
+      "part": null,
+      "before": {
+        "src": "/changelog/1.64.0/diff-question-before.webp",
+        "width": 1800,
+        "height": 1600,
+        "alt": "The terminal after Send: the window is gone and the question is still open",
+        "full": null
+      },
+      "after": {
+        "src": "/changelog/1.64.0/diff-question-after.webp",
+        "width": 1800,
+        "height": 1600,
+        "alt": "The Diff window with the comment kept and a line that says the agent is asking a question",
+        "full": null
+      }
+    },
+    {
+      "id": "dictation-keeps",
+      "title": "Dictation leaves your words alone",
+      "description": "Take a waiting message back with Edit while the microphone listens. It stays, and the words you say go on around it.",
+      "highlight": null,
+      "part": {
+        "left": 31.1,
+        "top": 70,
+        "width": 67.8,
+        "height": 26.5
+      },
+      "before": {
+        "src": "/changelog/1.64.0/dictation-keeps-before.webp",
+        "width": 1220,
+        "height": 424,
+        "alt": "The message box with the dictated words only",
+        "full": {
+          "src": "/changelog/1.64.0/dictation-keeps-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.64.0/dictation-keeps-after.webp",
+        "width": 1220,
+        "height": 424,
+        "alt": "The message box with the message taken back and the dictated words",
+        "full": {
+          "src": "/changelog/1.64.0/dictation-keeps-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    }
+  ]
+}

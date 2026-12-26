@@ -184,11 +184,108 @@ test("a new screen shows one picture, marked New", async ({ page }) => {
   await expect(article.getByRole("button", { name: "Overlay" })).toHaveCount(0)
 })
 
+const contentsLabels = [...latest.changes.map((change: any) => change.title), "Improvements (8)", "Fixes (12)"]
+const topOf = (locator: Locator) => locator.evaluate((element) => element.getBoundingClientRect().top)
+
+test("contents: always beside the page on a wide screen, and it says what is being read", async ({ page }) => {
+  await page.goto("/changelog/1.63.0", { waitUntil: "networkidle" })
+  const contents = page.getByRole("navigation", { name: "On this page" })
+  const current = contents.locator("[aria-current]")
+  await expect(contents.getByRole("link")).toHaveText(contentsLabels)
+  await expect(page.getByRole("button", { name: "On this page" })).toBeHidden()
+  await expect(current).toHaveCount(0)
+
+  for (const width of [1400, 1440, 1728]) {
+    await page.setViewportSize({ width, height: 900 })
+    const [list, main] = await Promise.all([contents.boundingBox(), page.locator("main").boundingBox()])
+    expect(list!.x, `${width}`).toBeGreaterThan(main!.x + main!.width)
+    expect(list!.x + list!.width, `${width}`).toBeLessThanOrEqual(width)
+    for (const change of latest.changes) {
+      await contents.getByRole("link", { name: change.title }).click()
+      await expect(current).toHaveText([change.title])
+      const top = await topOf(changeOf(page, change.id))
+      expect(top).toBeGreaterThanOrEqual(0)
+      expect(top).toBeLessThan(140)
+    }
+    await page.screenshot({ path: `seo-results/screens/changelog-contents-${width}.png` })
+  }
+
+  // The two lists stand side by side, so both are being read.
+  await contents.getByRole("link", { name: "Improvements (8)" }).click()
+  await expect(current).toHaveText(["Improvements (8)", "Fixes (12)"])
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(current).toHaveCount(0)
+})
+
+test("contents: every release with pictures has its titles there, also one the fixtures do not know yet", async ({ page }) => {
+  const saved = JSON.parse(readFileSync(path.join(__dirname, "fixtures/changelogs.json"), "utf8"))
+  const isSaved = (version: string) => saved.some((row: any) => row.version === `v${version}`)
+  const added = released.filter((release) => !isSaved(release.version)).map((release, index) => ({ ...saved[0], id: 900 + index, version: `v${release.version}` }))
+  try {
+    writeFileSync(ADDED_RELEASES_FILE, JSON.stringify(added))
+    for (const release of released) {
+      await page.goto(`/changelog/${release.version}`)
+      const links = page.getByRole("navigation", { name: "On this page" }).getByRole("link")
+      const titles = release.changes.map((change: any) => change.title)
+      expect((await links.allTextContents()).slice(0, titles.length), release.version).toEqual(titles)
+      await page.screenshot({ path: `seo-results/screens/changelog-contents-of-${release.version}.png` })
+    }
+  } finally {
+    rmSync(ADDED_RELEASES_FILE, { force: true })
+  }
+})
+
+test("contents: in a low window the list follows what is being read", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 420 })
+  await page.goto("/changelog/1.63.0", { waitUntil: "networkidle" })
+  const contents = page.getByRole("navigation", { name: "On this page" })
+  for (const id of ["fixes", latest.changes[0].id]) {
+    await page.evaluate((target) => document.getElementById(target)!.scrollIntoView(), id)
+    await expect(contents.locator(`a[href="#${id}"]`)).toHaveAttribute("aria-current", "location")
+    await expect(contents.locator(`a[href="#${id}"]`)).toBeInViewport({ ratio: 0.95 })
+  }
+})
+
+for (const [width, height] of [[1399, 900], [1280, 800], [768, 900], [390, 844], [320, 568]]) {
+  test(`contents: opened with a button where there is no room beside the page (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto("/changelog/1.63.0", { waitUntil: "networkidle" })
+    await expect(page.getByRole("navigation", { name: "On this page" })).toBeHidden()
+    const opener = page.getByRole("button", { name: "On this page" })
+    const dialog = page.getByRole("dialog", { name: "On this page" })
+    const target = latest.changes.at(-1)
+
+    await page.evaluate((id) => document.getElementById(id)!.scrollIntoView(), latest.changes[1].id)
+    await page.screenshot({ path: `seo-results/screens/changelog-contents-button-${width}.png` })
+    await opener.click()
+    await expect(dialog.getByRole("link")).toHaveText(contentsLabels)
+    await expect(dialog.locator("[aria-current]")).toHaveText([latest.changes[1].title])
+    await page.screenshot({ path: `seo-results/screens/changelog-contents-open-${width}.png` })
+    for (const link of await dialog.getByRole("link").all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await dialog.getByRole("link", { name: target.title }).click()
+    await expect(page.locator("dialog")).toHaveCount(0)
+    await expect.poll(() => topOf(changeOf(page, target.id))).toBeLessThan(140)
+    expect(await topOf(changeOf(page, target.id))).toBeGreaterThanOrEqual(0)
+
+    await opener.press("Enter")
+    await page.keyboard.press("Escape")
+    await expect(page.locator("dialog")).toHaveCount(0)
+    await expect(opener).toBeFocused()
+    await opener.click()
+    await page.mouse.click(5, 5)
+    await expect(page.locator("dialog")).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.screenshot({ path: `seo-results/screens/changelog-contents-end-${width}.png` })
+  })
+}
+
 test("a release without pictures is words only, and an unknown one is 404", async ({ page, request }) => {
   await page.goto("/changelog/1.61.1")
   await expect(page.locator("h1")).toHaveText("Chats from other Macs keep up on slow connections")
   await expect(page.getByRole("heading", { name: "What changed on screen" })).toHaveCount(0)
   await expect(page.getByTestId("screen-change")).toHaveCount(0)
+  await expect(page.getByText("On this page")).toHaveCount(0)
   await expect(page.getByRole("heading", { name: "Improvements" })).toHaveCount(0)
   await expect(page.getByRole("heading", { name: "Fixes (1)" })).toBeVisible()
 
@@ -238,6 +335,11 @@ test("a wrong release file or a missing picture stops the build", () => {
     const result = check()
     expect(result.status).toBe(1)
     expect(result.stderr).toContain(`changes.${wrong.changes[0].id}.title: is missing`)
+
+    const taken = structuredClone(latest)
+    taken.changes[0].id = "fixes"
+    writeFileSync(path.join(copy, "content/changelog/1.63.0.json"), JSON.stringify(taken))
+    expect(check().stderr).toContain("changes.fixes.id: the page uses this id itself")
   } finally {
     rmSync(copy, { recursive: true, force: true })
   }

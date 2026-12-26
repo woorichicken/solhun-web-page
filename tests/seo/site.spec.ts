@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test"
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs"
 import { guides } from "../../lib/guides"
+import { onlySaved } from "../../lib/release-version"
+import savedReleases from "./fixtures/changelogs.json"
 
 const origin = "https://climanager.solhun.com"
-const releasesWithPictures = readdirSync("content/changelog").filter((name) => name.endsWith(".json")).map((name) => name.replace(/\.json$/, ""))
+const releasesWithPictures = readdirSync("content/changelog").filter((name) => name.endsWith(".json")).map((name) => ({ version: name.replace(/\.json$/, "") }))
+// The pictures of a new release come before the fixtures know it.
+const releasesInSitemap = onlySaved(releasesWithPictures, savedReleases.map((release) => release.version)).map((release) => release.version)
 const canonicalPath = (value: string) => new URL(value).pathname.replace(/\/$/, "") || "/"
 const extract = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((match) => match[1])
 
@@ -16,8 +20,8 @@ test("all sitemap pages render distinct metadata and valid structured data witho
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.status()).toBe(200)
   const urls = extract(await sitemap.text(), /<loc>([^<]+)<\/loc>/g)
-  expect(urls).toHaveLength(20 + releasesWithPictures.length)
-  for (const version of releasesWithPictures) expect(urls).toContain(`${origin}/changelog/${version}`)
+  expect(urls).toHaveLength(20 + releasesInSitemap.length)
+  for (const version of releasesInSitemap) expect(urls).toContain(`${origin}/changelog/${version}`)
   expect(new Set(urls).size).toBe(urls.length)
   const titles = new Set<string>()
   const rows = []

@@ -2,17 +2,20 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { PageWrapper } from "@/components/page-wrapper"
-import type { ChangelogItem } from "@/lib/db"
+import type { Changelog, ChangelogItem } from "@/lib/db"
 import { findReleaseShots } from "@/lib/changelog-shots"
 import { toReleaseHighlight } from "@/lib/recent-releases"
 import { isVersion, releasePath, withoutV } from "@/lib/release-version"
 import { getNeighbours, getRelease, type ReleaseLink } from "@/lib/releases"
 import { SITE_URL } from "@/lib/site"
+import { ReleaseContents } from "./release-contents"
 import { ScreenComparison } from "./screen-comparison"
 
 type ReleasePageProps = { params: { version: string } }
 
 const DEFAULT_OG_IMAGE = "/og-climanager.png"
+const SCREENS_TITLE = "What changed on screen"
+const NOTES_TITLE = "Everything in this release"
 
 export const dynamic = "force-dynamic"
 
@@ -47,11 +50,25 @@ export async function generateMetadata({ params }: ReleasePageProps): Promise<Me
   }
 }
 
-function NoteList({ title, items }: { title: string; items: ChangelogItem[] | null }) {
-  if (!items?.length) return null
+interface Notes {
+  id: string
+  label: string
+  items: ChangelogItem[]
+}
+
+function notesOf({ improvements, fixes, patches }: Changelog): Notes[] {
+  const lists = [
+    { id: "improvements", title: "Improvements", items: improvements ?? [] },
+    { id: "fixes", title: "Fixes", items: fixes ?? [] },
+    { id: "patches", title: "Patches", items: patches ?? [] },
+  ]
+  return lists.filter(({ items }) => items.length > 0).map(({ id, title, items }) => ({ id, label: `${title} (${items.length})`, items }))
+}
+
+function NoteList({ id, label, items }: Notes) {
   return (
     <section>
-      <h3 className="text-base font-semibold text-[#37322F]">{title} ({items.length})</h3>
+      <h3 id={id} className="scroll-mt-28 text-base font-semibold text-[#37322F]">{label}</h3>
       <ul className="mt-3 ml-4 list-disc space-y-2 marker:text-gray-400">
         {items.map((item) => (
           <li key={item.text} className="pl-1 text-[15px] leading-relaxed text-[#605A57] break-words">{item.text}</li>
@@ -76,6 +93,7 @@ function NeighbourLink({ label, release, className }: { label: string; release: 
 export default async function ReleasePage({ params }: ReleasePageProps) {
   const { version, release, headline, shots } = await loadRelease(params.version)
   const { older, newer } = await getNeighbours(version)
+  const notes = notesOf(release)
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -106,8 +124,17 @@ export default async function ReleasePage({ params }: ReleasePageProps) {
           </header>
 
           {shots && (
+            <ReleaseContents
+              groups={[
+                { label: SCREENS_TITLE, items: shots.changes.map(({ id, title }) => ({ id, label: title })) },
+                { label: NOTES_TITLE, items: notes.map(({ id, label }) => ({ id, label })) },
+              ].filter((group) => group.items.length > 0)}
+            />
+          )}
+
+          {shots && (
             <section aria-labelledby="screens" className="mt-12 border-t border-[rgba(55,50,47,0.12)] pt-10">
-              <h2 id="screens" className="font-serif text-3xl font-medium text-[#37322F]">What changed on screen</h2>
+              <h2 id="screens" className="font-serif text-3xl font-medium text-[#37322F]">{SCREENS_TITLE}</h2>
               {shots.changes.map((change) => (
                 <ScreenComparison key={change.id} change={change} version={shots.version} previousVersion={shots.previousVersion} />
               ))}
@@ -115,11 +142,9 @@ export default async function ReleasePage({ params }: ReleasePageProps) {
           )}
 
           <section aria-labelledby="notes" className="mt-14 border-t border-[rgba(55,50,47,0.12)] pt-10">
-            <h2 id="notes" className="font-serif text-3xl font-medium text-[#37322F]">Everything in this release</h2>
+            <h2 id="notes" className="font-serif text-3xl font-medium text-[#37322F]">{NOTES_TITLE}</h2>
             <div className="mt-6 grid gap-10 md:grid-cols-2">
-              <NoteList title="Improvements" items={release.improvements} />
-              <NoteList title="Fixes" items={release.fixes} />
-              <NoteList title="Patches" items={release.patches} />
+              {notes.map((list) => <NoteList key={list.id} {...list} />)}
             </div>
           </section>
 

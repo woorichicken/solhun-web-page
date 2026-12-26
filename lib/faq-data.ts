@@ -22,7 +22,7 @@ export const faqData: FAQItem[] = [
   {
     question: "Do you support Windows/Linux?",
     answer:
-      "The published desktop builds support macOS on Apple Silicon and Intel. Check the roadmap for Windows and Linux plans; this site does not provide a release date for either platform.",
+      "The published desktop builds support macOS on Apple Silicon and Intel. This site does not provide a release date for Windows or Linux.",
   },
   {
     question: "Can an AI agent control CLI Manager?",

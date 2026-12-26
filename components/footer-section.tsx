@@ -70,9 +70,6 @@ export default function FooterSection() {
               <Link href="/gallery" className="text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                 Gallery
               </Link>
-              <Link href="/roadmap" className="text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
-                Roadmap
-              </Link>
             </div>
           </div>
 
@@ -99,9 +96,6 @@ export default function FooterSection() {
               {/* 에이전트용 API 가이드(제보 db019a26) */}
               <Link href="/docs/ai-control-api" className="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                 AI Control API
-              </Link>
-              <Link href="/feedback" className="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
-                Feedback
               </Link>
               <Link href="/compare/antigravity-cursor" className="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                 vs Antigravity / Cursor

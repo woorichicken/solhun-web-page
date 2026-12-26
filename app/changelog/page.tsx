@@ -3,6 +3,7 @@ import { db, changelogs, type Changelog } from "@/lib/db";
 import { desc } from "drizzle-orm";
 import { unstable_noStore as noStore } from "next/cache";
 import { PageWrapper } from "../../components/page-wrapper";
+import { allReleaseShots } from "@/lib/changelog-shots";
 import { ChangelogClient } from "./changelog-client";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ async function getChangelogs(): Promise<Changelog[]> {
 // --- Main Page (Server Component) ---
 export default async function ChangelogPage() {
   const data = await getChangelogs();
+  const screenCounts = Object.fromEntries(allReleaseShots.map((release) => [release.version, release.changes.length]));
 
   return (
     <PageWrapper>
@@ -79,7 +81,7 @@ export default async function ChangelogPage() {
               No changelogs available yet.
             </div>
           ) : (
-            <ChangelogClient changelogs={data} />
+            <ChangelogClient changelogs={data} screenCounts={screenCounts} />
           )}
         </div>
       </div>

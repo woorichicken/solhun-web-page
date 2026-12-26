@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test"
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs"
 import { guides } from "../../lib/guides"
 
 const origin = "https://climanager.solhun.com"
+const releasesWithPictures = readdirSync("content/changelog").filter((name) => name.endsWith(".json")).map((name) => name.replace(/\.json$/, ""))
 const canonicalPath = (value: string) => new URL(value).pathname.replace(/\/$/, "") || "/"
 const extract = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((match) => match[1])
 
@@ -15,7 +16,8 @@ test("all sitemap pages render distinct metadata and valid structured data witho
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.status()).toBe(200)
   const urls = extract(await sitemap.text(), /<loc>([^<]+)<\/loc>/g)
-  expect(urls).toHaveLength(22)
+  expect(urls).toHaveLength(22 + releasesWithPictures.length)
+  for (const version of releasesWithPictures) expect(urls).toContain(`${origin}/changelog/${version}`)
   expect(new Set(urls).size).toBe(urls.length)
   const titles = new Set<string>()
   const rows = []
@@ -45,6 +47,11 @@ test("all sitemap pages render distinct metadata and valid structured data witho
     expect(extract(html, /<h1\b[^>]*>([\s\S]*?)<\/h1>/g), route).toHaveLength(1)
     expect(html, route).not.toContain('href="https://fonts.googleapis.com/')
     const jsonld = extract(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).flatMap((raw) => JSON.parse(raw))
+    if (route.startsWith("/changelog/")) {
+      expect(meta(html, "og:image"), route).toBe(`${origin}${route}/og.jpg`)
+      expect((await request.get(`${route}/og.jpg`)).status(), route).toBe(200)
+      expect(jsonld.some((entry) => entry["@type"] === "BreadcrumbList"), route).toBe(true)
+    }
     if (route.startsWith("/guides/")) {
       expect(jsonld.some((entry) => entry["@type"] === "TechArticle"), route).toBe(true)
       expect(html).toContain("Related guides")

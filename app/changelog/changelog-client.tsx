@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Play, Star } from "lucide-react";
+import { ChevronDown, Columns2, Play } from "lucide-react";
 import type { Changelog, ChangelogItem } from "@/lib/db";
+
+// How many screens of a release have before/after pictures, by version without "v".
+export type ScreenCounts = Record<string, number>;
 
 // --- Helper Functions ---
 
@@ -155,7 +159,11 @@ function ChangelogSection({
   );
 }
 
-function ChangelogRow({ entry }: { entry: Changelog }) {
+function ChangelogRow({ entry, screenCounts }: { entry: Changelog; screenCounts: ScreenCounts }) {
+  const version = entry.version.replace(/^v/, "");
+  const href = `/changelog/${version}`;
+  const screenCount = screenCounts[version] ?? 0;
+
   // Null check (null values can come from DB)
   const improvements = entry.improvements || [];
   const fixes = entry.fixes || [];
@@ -175,11 +183,22 @@ function ChangelogRow({ entry }: { entry: Changelog }) {
       <div className="md:w-3/4 flex flex-col gap-4">
         <div>
           <h2 className="text-xl md:text-2xl font-semibold text-[#37322F] font-serif mb-2">
-            {entry.title}
+            <Link href={href} className="hover:underline underline-offset-4 decoration-1">
+              {entry.title}
+            </Link>
           </h2>
           <p className="text-[#605A57] leading-relaxed font-sans text-sm">
             {entry.description}
           </p>
+          {screenCount > 0 && (
+            <Link
+              href={href}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#37322F] px-5 text-sm font-medium text-white font-sans transition-colors hover:bg-[#49423D]"
+            >
+              <Columns2 size={16} aria-hidden="true" />
+              Before and after · {screenCount} {screenCount === 1 ? "screen" : "screens"}
+            </Link>
+          )}
         </div>
 
         {/* Toggles */}
@@ -198,7 +217,7 @@ function ChangelogRow({ entry }: { entry: Changelog }) {
 }
 
 // --- Exported Client Component ---
-export function ChangelogClient({ changelogs }: { changelogs: Changelog[] }) {
+export function ChangelogClient({ changelogs, screenCounts }: { changelogs: Changelog[]; screenCounts: ScreenCounts }) {
   // Find featured changelog with YouTube URL (most recent one only)
   const featuredChangelog = changelogs.find(
     (c) => c.isFeatured && c.youtubeUrl
@@ -213,7 +232,7 @@ export function ChangelogClient({ changelogs }: { changelogs: Changelog[] }) {
 
       {/* Changelog list */}
       {changelogs.map((entry) => (
-        <ChangelogRow key={entry.id} entry={entry} />
+        <ChangelogRow key={entry.id} entry={entry} screenCounts={screenCounts} />
       ))}
     </>
   );

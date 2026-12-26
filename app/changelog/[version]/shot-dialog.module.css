@@ -1,0 +1,118 @@
+.dialog {
+  --readable-width: 0px;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: #1f1c1a;
+  color: #fff;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.sides {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.sides button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.sides button[aria-pressed="true"] {
+  background: #fff;
+  color: #37322f;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dialog button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.picture {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 1rem 1rem;
+}
+
+.picture img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
+.picture img[hidden] {
+  display: none;
+}
+
+/* On a phone the picture keeps a size its words can be read at, and is moved with a finger. */
+@media (max-width: 767px) {
+  .dialog {
+    --readable-width: 100rem;
+  }
+
+  .title {
+    order: -2;
+  }
+
+  .close {
+    order: -1;
+  }
+
+  .sides {
+    width: 100%;
+  }
+
+  .picture img {
+    max-width: none;
+    max-height: none;
+  }
+}

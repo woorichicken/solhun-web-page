@@ -1,0 +1,227 @@
+[
+  {
+    "id": 106,
+    "version": "v1.63.0",
+    "date": "Dec 26, 2026",
+    "title": "Replies in Chat, notices on the phone, and words that stay",
+    "description": "Reply to an answer in Chat, see the inbox and Autocron on the phone, and look back at what slowed the Mac down. Text you were writing stays where you left it in many more places.",
+    "improvements": [
+      {
+        "text": "Chat: reply to a whole answer or to the words you selected"
+      },
+      {
+        "text": "Phone: an inbox and Autocron. An answer that did not arrive says so"
+      },
+      {
+        "text": "System Monitor shows when the Mac slowed down and what was using it"
+      },
+      {
+        "text": "Autocron: a job can belong to a bot and is shown on that bot's screen"
+      },
+      {
+        "text": "Choose the dictation language in Settings › Chat"
+      },
+      {
+        "text": "Terminal: ⌘-click opens files with Korean names, pictures and documents, also when the path is cut at the edge"
+      },
+      {
+        "text": "Ending a session says when a session hidden under it goes on running"
+      },
+      {
+        "text": "Control API: a session whose agent was killed is marked agentGone. The old orchestrator field is gone; use openedBy"
+      }
+    ],
+    "fixes": [
+      {
+        "text": "Intel Macs: terminals open again. Please download this version's dmg and install it; it was not checked on a real Intel Mac"
+      },
+      {
+        "text": "Text being written stays in small fields, checklists, sidebar names and memos, and on the phone when you change sessions"
+      },
+      {
+        "text": "In a split pane, what you type goes to the thread card over the Chat, not to the session behind it"
+      },
+      {
+        "text": "A line typed in the terminal runs exactly as typed"
+      },
+      {
+        "text": "Chat's plan card shows the plan, and approves only when all of it is shown"
+      },
+      {
+        "text": "A thread opened with Reply in thread starts in its parent session's current permission mode"
+      },
+      {
+        "text": "agy and OpenCode open again with the options they were started with. Options saved wrongly before stay; restart those once by hand"
+      },
+      {
+        "text": "Other Macs: closed sessions stay closed, a Mac can be added to the group again, and an answer that did not come is not called a failure"
+      },
+      {
+        "text": "The app starts and quits also when the disk is full"
+      },
+      {
+        "text": "Settings saves only what it has read"
+      },
+      {
+        "text": "A notifier you never set in Codex: first turn off the Codex connection in Settings › Agents, only then delete the notify line in ~/.codex/config.toml that is not inside a longer text, and turn the connection on again"
+      },
+      {
+        "text": "Before going back to 1.62.0, make a copy of ~/.codex/config.toml"
+      }
+    ],
+    "patches": [],
+    "is_featured": true,
+    "youtube_url": null,
+    "created_at": "2026-12-25T18:22:57.164Z",
+    "updated_at": "2026-12-25T18:22:57.164Z"
+  },
+  {
+    "id": 105,
+    "version": "v1.62.0",
+    "date": "Dec 25, 2026",
+    "title": "Your Macs as one group",
+    "description": "Make your registered Macs a group with one press, add a new Mac by signing in once, and take one out again. The phone lists other Macs' sessions, and ⌘+ and ⌘- zoom the chat.",
+    "improvements": [
+      {
+        "text": "Mac group: one press in Settings › Remote hosts makes your registered Macs a group, and notices, Autocron, checklists, loops and the inbox go to the Macs of the group only. Every Mac needs this version"
+      },
+      {
+        "text": "Add a Mac: sign in once, and it is registered with every Mac of the group. A window first says which files get which lines"
+      },
+      {
+        "text": "Remove from group: taken off on every Mac, its login ends and open connections are closed. Keys you set up yourself stay"
+      },
+      {
+        "text": "The phone's List and Tree show other Macs' sessions; a tap opens that Mac's own phone page"
+      },
+      {
+        "text": "The chat of a session on another Mac says when it is catching up"
+      },
+      {
+        "text": "⌘+, ⌘- and ⌘0 zoom the chat instead of the terminal behind it"
+      },
+      {
+        "text": "App log: what happened in the app (starts, kinds of errors, lost connections, text that did not go in) is kept on this Mac for up to 14 days. No conversation or terminal text, typed words, keys or paths, and nothing is sent. Turn it off in Settings › General"
+      },
+      {
+        "text": "Control API: read the Mac group with GET /v1/group"
+      }
+    ],
+    "fixes": [
+      {
+        "text": "Text that arrives right after the app restarts waits for the agent instead of running as a shell command, and is reported as failed if the agent does not come back"
+      },
+      {
+        "text": "An update download that breaks off says why and can be tried again"
+      },
+      {
+        "text": "Search in files, Create PR and the diff take special characters in typed text and in branch and file names as they are"
+      }
+    ],
+    "patches": [],
+    "is_featured": true,
+    "youtube_url": null,
+    "created_at": "2026-12-24T19:32:47.908Z",
+    "updated_at": "2026-12-24T19:32:47.908Z"
+  },
+  {
+    "id": 104,
+    "version": "v1.61.1",
+    "date": "Dec 24, 2026",
+    "title": "Chats from other Macs keep up on slow connections",
+    "description": "A quick fix release: after a restart, the chat of a session on another Mac could stop showing new answers on a slow connection. It now catches up in small steps, the chat you are looking at first.",
+    "improvements": [],
+    "fixes": [
+      {
+        "text": "The chat of a session on another Mac shows new answers again on a slow connection: conversations come in small steps, the open chat first, and continue where they stopped after a restart"
+      }
+    ],
+    "patches": [],
+    "is_featured": true,
+    "youtube_url": null,
+    "created_at": "2026-12-24T00:50:56.539Z",
+    "updated_at": "2026-12-24T00:50:56.539Z"
+  },
+  {
+    "id": 103,
+    "version": "v1.61.0",
+    "date": "Dec 24, 2026",
+    "title": "Several Macs, one place to work",
+    "description": "Notices, Autocron jobs, checklists, loops and the inbox of every connected Mac now show on each of them. A Memos tab keeps every session's memo together, and many cases where text could land in the wrong place are closed.",
+    "improvements": [
+      {
+        "text": "Notices, Autocron, checklists, loops and the inbox list every connected Mac's items, each marked with its Mac; a change is made on the Mac that has it. Both Macs need this version"
+      },
+      {
+        "text": "Memos tab (⌘6): every session's memo in one place, and a closed session keeps its memo"
+      },
+      {
+        "text": "Memos of sessions on another Mac are shared with that Mac"
+      },
+      {
+        "text": "Sessions on a Mac that is off stay in their place in the Tree and the Map, dimmed"
+      },
+      {
+        "text": "Type &Mac and a task in the chat to open a session on that Mac"
+      },
+      {
+        "text": "Send a line to the shell beside the Map and the Board, and drag the Map to move it"
+      },
+      {
+        "text": "Hide a session together with those under it; status dots are on by default; the header shows the session's folder"
+      },
+      {
+        "text": "Edit a notice on its card, or copy it for an agent"
+      },
+      {
+        "text": "Give a bot a shown name and a picture, animated GIFs included"
+      },
+      {
+        "text": "One alert when an approval question with a countdown opens in a session you are not looking at"
+      },
+      {
+        "text": "Undo ending a session for 15 seconds (Settings › Sidebar, off by default)"
+      },
+      {
+        "text": "Show HTML documents an answer points to inside the chat (Settings › Chat, off by default)"
+      },
+      {
+        "text": "Control API: read and change quick replies and keyboard shortcuts"
+      },
+      {
+        "text": "Control API: a remote session that is connecting, disconnected or waiting for its agent answers starting instead of idle, and wait goes on"
+      },
+      {
+        "text": "Control API: when a session opens but its first prompt is refused, the answer is 200 with the session and promptRefused"
+      }
+    ],
+    "fixes": [
+      {
+        "text": "A new Claude session gets its first message with its start command, so falling snow on its screen no longer keeps scheduled runs from starting"
+      },
+      {
+        "text": "Waking a bot, first messages and Loop prompts are no longer typed into a shell an ended agent left behind"
+      },
+      {
+        "text": "Text that did not go in is no longer reported as sent, and a checklist answer that was not delivered says why and can be sent again"
+      },
+      {
+        "text": "Closing sessions and tidying worktrees keeps unsent text, open sessions and folders that belong to another worktree"
+      },
+      {
+        "text": "Codex: a message no longer picks «Update now» in the startup menu, and a session reopens the conversation you switched to"
+      },
+      {
+        "text": "Less CPU while terminals print, most of all with many sessions"
+      },
+      {
+        "text": "The chat of a session on another Mac shows who sent each message"
+      }
+    ],
+    "patches": [],
+    "is_featured": true,
+    "youtube_url": null,
+    "created_at": "2026-12-23T19:25:40.333Z",
+    "updated_at": "2026-12-23T19:25:40.333Z"
+  }
+]

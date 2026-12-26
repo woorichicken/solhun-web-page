@@ -2,6 +2,7 @@ import { MetadataRoute } from "next"
 import { desc } from "drizzle-orm"
 import { SITE_URL } from "@/lib/site"
 import { db, changelogs } from "@/lib/db"
+import { allReleaseShots } from "@/lib/changelog-shots"
 import { guides, GUIDES_UPDATED_AT } from "@/lib/guides"
 
 // canonical/sitemap 은 리디렉트 없이 200 을 주는 정식 주소로 통일한다(lib/site.ts).
@@ -39,6 +40,13 @@ const PAGES: SitemapPage[] = [
   { path: "/docs/plugins", updatedAt: "2026-12-03", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/remote-hosts", updatedAt: "2026-12-05", changeFrequency: "monthly", priority: 0.6 },
   { path: CHANGELOG_PATH, updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.7 },
+  // Releases with pictures only: the others repeat what /changelog already says.
+  ...allReleaseShots.map((release): SitemapPage => ({
+    path: `${CHANGELOG_PATH}/${release.version}`,
+    updatedAt: release.updatedAt,
+    changeFrequency: "yearly",
+    priority: 0.5,
+  })),
   { path: "/roadmap", updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.6 },
   { path: "/feedback", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
   { path: "/gallery", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },

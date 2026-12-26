@@ -7,6 +7,7 @@ Next.js App Router marketing/documentation site. `main` deploys production on Ve
 - `lib/site.ts`: canonical production URL; `NEXT_PUBLIC_SITE_URL` is a build-time override.
 - `lib/guides.ts`: workflow guide content, source links and actual review date. `app/guides/[slug]/page.tsx` renders static pages and matching metadata/JSON-LD; `/guides`, sitemap and llms consume the same list.
 - `app/sitemap.ts`: public 200 pages only; no admin/API routes. Update `lastModified` only for actual content changes.
+- `/changelog/<version>` (`app/changelog/[version]/`): one release, by its version without `v`. Words come from the database (`lib/releases.ts`), before/after pictures from `content/changelog/<version>.json` and `public/changelog/<version>/` (`lib/changelog-shots.ts`). Only releases with pictures are in the sitemap. `pnpm build` stops when a picture is missing or the file is malformed. Take new ones with `scripts/changelog-shots/README.md`.
 - Existing `/docs/*` pages must override parent Open Graph and Twitter values as well as canonical.
 - No hreflang for client-only language switches. Add it only for separately crawlable, reciprocal translations.
 - `components/google-analytics.tsx`: production-host-only page views and `download_click`. Download clicks are not completed installations. Manual page views preserve only the six standard utm_* campaign keys; other query parameters are excluded. Check GA4 Enhanced Measurement history events before interpreting page-view totals.
@@ -16,5 +17,6 @@ Next.js App Router marketing/documentation site. `main` deploys production on Ve
 
 - `pnpm typecheck` and `pnpm test:seo` (after build) cover metadata, sitemap, robots, structured data, guide navigation, desktop/mobile rendering and analytics dispatch. `playwright.config.ts` uses one worker and a bounded production server on 127.0.0.1:3417.
 - `bash scripts/verify-seo.sh` builds and runs that focused check with production DB access disabled; output: `seo-results/`. It is heavy work: select a host with `remote-job-runner/scripts/pick-host.mjs` first, then run through a folder job or `heavy-run` on the selected host.
+- `tests/seo/fake-changelog-db.cjs` answers the changelog queries of the server under test from `tests/seo/fixtures/changelogs.json`; no test reads the production database.
 - This repository has no `mini` remote. Do not invent one. For a folder job exclude `.env*`, `.next/` and `seo-results/`, fetch `seo-results` (and `.next` only when needed for local preview), and run `bash scripts/verify-seo.sh`.
 - Never solve or submit CAPTCHA automatically. Close only the servers/browsers started by this task using their precise PIDs.

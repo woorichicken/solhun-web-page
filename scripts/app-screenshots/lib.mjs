@@ -25,10 +25,10 @@ export const FOLDERS = [
   { id: 'f-side', name: 'Side projects', isExpanded: true, createdAt: T0 + 1 },
 ];
 
-const WT_PATH = path.join(DEMO_ROOT, 'projects', 'payments-api-worktrees', 'feat-webhook-retry');
+export const WT_PATH = path.join(DEMO_ROOT, 'projects', 'payments-api-worktrees', 'feat-webhook-retry');
 // Chat view 용 세션 — 가짜 Claude Code 대화(아래 TRANSCRIPT)를 REST 로 이어 붙인다(linkChat). 실제 claude 는 안 띄운다.
 export const CHAT_SESSION_ID = 's-wt-claude';
-const CHAT_CONVERSATION_ID = '7f3c2a10-5b4e-4c1d-9a8e-2d6f0b1c3e42';
+export const CHAT_CONVERSATION_ID = '7f3c2a10-5b4e-4c1d-9a8e-2d6f0b1c3e42';
 // 탭 줄에 여러 탭이 열려 있게 — 없으면 미리보기 탭 하나만 보인다(v1.38 「session-tab-bar」)
 const SESSION_TABS = { ids: ['s-web-dev', 's-web-shell', 's-pay-log', CHAT_SESSION_ID], activeId: 's-web-dev', previewIds: [] };
 
@@ -140,7 +140,11 @@ async function freePort() {
   throw new Error('no free port');
 }
 
-export async function launchDemo() {
+/**
+ * 옵션은 changelog-shots 가 쓴다: 워크스페이스에 세션 더하기(sessions: { [workspaceId]: [...] }) · 설정·config·환경변수 덧붙이기 ·
+ * 앱을 켜기 전에 데모 파일 더 만들기(prepare).
+ */
+export async function launchDemo({ sessions = {}, settings = {}, config: extraConfig = {}, env = {}, prepare } = {}) {
   seedFiles();
   const userDataDir = path.join(DEMO_ROOT, 'userdata');
   const climHome = path.join(DEMO_ROOT, 'climanager-home');
@@ -151,7 +155,7 @@ export async function launchDemo() {
       id: w.id, name: w.name, path: w.path, createdAt: T0 + i,
       ...(w.folderId ? { folderId: w.folderId } : {}), ...(w.isHome ? { isHome: true } : {}),
       ...(w.parentWorkspaceId ? { parentWorkspaceId: w.parentWorkspaceId, branchName: w.branchName } : {}),
-      sessions: w.sessions.map((s) => ({ type: 'regular', cwd: w.path, ...s })),
+      sessions: [...w.sessions, ...(sessions[w.id] ?? [])].map((s) => ({ type: 'regular', cwd: w.path, ...s })),
     })),
     folders: FOLDERS,
     sessionTabs: SESSION_TABS,
@@ -166,12 +170,16 @@ export async function launchDemo() {
       controlApi: { enabled: true, port },
       portFilter: { enabled: true, minPort: 4317, maxPort: 4317 },
       ignoredPorts: [], ignoredProcesses: [], portActionLogs: [],
+      ...settings,
     },
+    ...extraConfig,
   };
   fs.mkdirSync(userDataDir, { recursive: true });
   fs.mkdirSync(climHome, { recursive: true });
   fs.mkdirSync(config.playgroundPath, { recursive: true });
   fs.writeFileSync(path.join(userDataDir, 'config.json'), JSON.stringify(config, null, 2));
+
+  prepare?.({ home: HOME, climHome, bin: DEMO_BIN, transcript: transcriptLines() });
 
   const apiUrl = `http://127.0.0.1:${port}`;
   const app = await electron.launch({
@@ -184,6 +192,7 @@ export async function launchDemo() {
       CODEX_HOME: path.join(HOME, '.codex'),
       CLIMANGER_TEST_USERDATA: userDataDir, CLIMANGER_TEST_HEADLESS: '1',
       CLIMANAGER_HOME: climHome, CLIMANGER_TERM_DEBUG: '1', VITE_NO_SESSION_RESTORE: 'true',
+      ...env,
     },
   });
   const page = await app.firstWindow();

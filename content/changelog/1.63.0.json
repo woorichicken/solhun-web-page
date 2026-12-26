@@ -1,0 +1,200 @@
+{
+  "version": "1.63.0",
+  "previousVersion": "1.62.0",
+  "updatedAt": "2026-12-26",
+  "ogImage": "/changelog/1.63.0/og.jpg",
+  "changes": [
+    {
+      "id": "chat-reply",
+      "title": "Reply to an answer in Chat",
+      "description": "Press Reply under an answer, or select words in it. The answer is quoted above your message and goes with it.",
+      "highlight": null,
+      "part": {
+        "left": 31.1,
+        "top": 40.5,
+        "width": 67.8,
+        "height": 55.5
+      },
+      "before": {
+        "src": "/changelog/1.63.0/chat-reply-before.webp",
+        "width": 1220,
+        "height": 888,
+        "alt": "A conversation in Chat with an empty message box",
+        "full": {
+          "src": "/changelog/1.63.0/chat-reply-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.63.0/chat-reply-after.webp",
+        "width": 1220,
+        "height": 888,
+        "alt": "The same conversation with the answer quoted above the message box",
+        "full": {
+          "src": "/changelog/1.63.0/chat-reply-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "system-monitor",
+      "title": "See what slowed the Mac down",
+      "description": "System Monitor keeps a history. Pick a moment on the chart to see which sessions and apps were using the Mac.",
+      "highlight": null,
+      "part": {
+        "left": 30.6,
+        "top": 10.2,
+        "width": 68.4,
+        "height": 86.7
+      },
+      "before": {
+        "src": "/changelog/1.63.0/system-monitor-before.webp",
+        "width": 1232,
+        "height": 1560,
+        "alt": "System Monitor with the numbers of this moment only",
+        "full": {
+          "src": "/changelog/1.63.0/system-monitor-before-full.webp",
+          "width": 1800,
+          "height": 1800
+        }
+      },
+      "after": {
+        "src": "/changelog/1.63.0/system-monitor-after.webp",
+        "width": 1232,
+        "height": 1560,
+        "alt": "System Monitor with a chart of the last day, what happened, and who was using the Mac",
+        "full": {
+          "src": "/changelog/1.63.0/system-monitor-after-full.webp",
+          "width": 1800,
+          "height": 1800
+        }
+      }
+    },
+    {
+      "id": "phone-inbox",
+      "title": "The inbox on the phone",
+      "description": "What your sessions need from you, with a count on the bell. Tap a line to open its session.",
+      "highlight": null,
+      "part": null,
+      "before": null,
+      "after": {
+        "src": "/changelog/1.63.0/phone-inbox-after.webp",
+        "width": 780,
+        "height": 1688,
+        "alt": "The phone page with three requests from sessions in the inbox",
+        "full": null
+      }
+    },
+    {
+      "id": "phone-autocron",
+      "title": "Autocron on the phone",
+      "description": "See your scheduled jobs and when they run next. Open one to run it now, pause it or resume it.",
+      "highlight": null,
+      "part": null,
+      "before": null,
+      "after": {
+        "src": "/changelog/1.63.0/phone-autocron-after.webp",
+        "width": 780,
+        "height": 1688,
+        "alt": "The phone page with four scheduled jobs and their next runs",
+        "full": null
+      }
+    },
+    {
+      "id": "bot-jobs",
+      "title": "A bot's screen lists the jobs that belong to it",
+      "description": "A scheduled job that runs a script can belong to a bot. It is shown, paused and run from the bot’s screen.",
+      "highlight": null,
+      "part": {
+        "left": 51.7,
+        "top": 54,
+        "width": 47.2,
+        "height": 41.8
+      },
+      "before": {
+        "src": "/changelog/1.63.0/bot-jobs-before.webp",
+        "width": 850,
+        "height": 668,
+        "alt": "A bot's screen with one scheduled job",
+        "full": {
+          "src": "/changelog/1.63.0/bot-jobs-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.63.0/bot-jobs-after.webp",
+        "width": 850,
+        "height": 668,
+        "alt": "The same bot's screen with two scheduled jobs, one marked script",
+        "full": {
+          "src": "/changelog/1.63.0/bot-jobs-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "dictation-language",
+      "title": "Choose the dictation language",
+      "description": "Settings › Chat has the language the microphone listens for. Without a choice it follows the Mac.",
+      "highlight": null,
+      "part": {
+        "left": 28.4,
+        "top": 42.5,
+        "width": 64.2,
+        "height": 34
+      },
+      "before": {
+        "src": "/changelog/1.63.0/dictation-language-before.webp",
+        "width": 1156,
+        "height": 544,
+        "alt": "Chat settings without a dictation language",
+        "full": {
+          "src": "/changelog/1.63.0/dictation-language-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.63.0/dictation-language-after.webp",
+        "width": 1156,
+        "height": 544,
+        "alt": "Chat settings with the dictation language set to English",
+        "full": {
+          "src": "/changelog/1.63.0/dictation-language-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "phone-terminal-light",
+      "title": "The phone's Terminal in the light theme",
+      "description": "Keys, buttons and the line you type can be read in the light theme.",
+      "highlight": {
+        "left": 0.5,
+        "top": 82.6,
+        "width": 99,
+        "height": 10.6
+      },
+      "part": null,
+      "before": {
+        "src": "/changelog/1.63.0/phone-terminal-light-before.webp",
+        "width": 780,
+        "height": 1688,
+        "alt": "The phone's Terminal in the light theme with faint keys",
+        "full": null
+      },
+      "after": {
+        "src": "/changelog/1.63.0/phone-terminal-light-after.webp",
+        "width": 780,
+        "height": 1688,
+        "alt": "The phone's Terminal in the light theme with dark, readable keys",
+        "full": null
+      }
+    }
+  ]
+}

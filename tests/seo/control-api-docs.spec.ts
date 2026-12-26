@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test"
+
+const PAGE = "/docs/ai-control-api"
+
+test("the folded reference is in the page text before anything is opened", async ({ request }) => {
+  const html = await (await request.get(PAGE)).text()
+  expect(html).toContain("browser_snapshot")
+  expect(html).toContain("/v1/browser/tabs/:id/snapshot")
+})
+
+test("the reference starts folded and one button opens all of it", async ({ page }) => {
+  await page.goto(PAGE)
+  const groups = page.locator("details[data-reference-group]")
+  const total = await groups.count()
+  expect(total).toBeGreaterThan(10)
+  await expect(page.locator("details[data-reference-group][open]")).toHaveCount(0)
+  await page.getByRole("button", { name: "Open all" }).click()
+  await expect(page.locator("details[data-reference-group][open]")).toHaveCount(total)
+})
+
+test("a link into a folded group opens that group only", async ({ page }) => {
+  await page.goto(`${PAGE}#ref-sessions`)
+  await expect(page.locator("details#ref-sessions")).toHaveAttribute("open", "")
+  await expect(page.locator("details[data-reference-group][open]")).toHaveCount(1)
+  await expect(page.locator("details#ref-sessions")).toBeInViewport()
+})
+
+test("the page does not scroll sideways on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(PAGE)
+  await page.getByRole("button", { name: "Open all" }).click()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})

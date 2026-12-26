@@ -4,7 +4,7 @@ import { PluginsView } from "./view"
 
 // 플러그인 작성 가이드. 정본은 CLI Manager 저장소의 docs/architecture/plugins.md(계약) · docs/decisions/0016(신뢰 모델) ·
 // tests/fixtures/plugins/hello-todos(예제)다. 글은 content.ts(영어 · 한국어), 화면은 view.tsx, 그림은 diagram.tsx, 예제 코드는 code.ts.
-// 기준: 앱 1.40.0(2026-11-30).
+// 기준: 앱 1.64.0(2026-12-26).
 const PAGE_TITLE = "Writing a plugin"
 const PAGE_DESCRIPTION =
   "Build a CLI Manager plugin with a manifest, a JSON-lines server and a sandboxed panel. Includes installation steps and a minimal example."
@@ -50,7 +50,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-03",
+  dateModified: "2026-12-26",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },

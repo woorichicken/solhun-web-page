@@ -876,7 +876,7 @@ export default function AiControlApiPage() {
             <P>
               A bot is an agent with a home: a folder with <Code>SOUL.md</Code> (who it is and what it does) and{" "}
               <Code>MEMORY.md</Code> (what it should remember). It has one session. Wake it with a message and it goes on where
-              it stopped; the sidebar&apos;s Bots section shows it.
+              it stopped; the sidebar&apos;s Bots section shows it. Bots are marked <strong>Preview</strong> in the app: they may still change.
             </P>
             <CodeBlock>{BOT_EXAMPLE}</CodeBlock>
             <Bullets>

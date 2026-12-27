@@ -1,0 +1,202 @@
+{
+  "version": "1.65.0",
+  "previousVersion": "1.64.0",
+  "updatedAt": "2026-12-27",
+  "ogImage": "/changelog/1.65.0/og.jpg",
+  "changes": [
+    {
+      "id": "checklists",
+      "title": "Checklists open in a tab",
+      "description": "Click the progress count in the header to see all your checklists. Pick one to work through its items without losing sight of the others.",
+      "highlight": null,
+      "part": {
+        "left": 9.3,
+        "top": 0,
+        "width": 90.7,
+        "height": 53.5
+      },
+      "before": {
+        "src": "/changelog/1.65.0/checklists-before.webp",
+        "width": 1632,
+        "height": 856,
+        "alt": "A floating checklist with arrows to switch lists",
+        "full": {
+          "src": "/changelog/1.65.0/checklists-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.65.0/checklists-after.webp",
+        "width": 1632,
+        "height": 856,
+        "alt": "The Checklists tab with three lists and the steps for publishing a guide",
+        "full": {
+          "src": "/changelog/1.65.0/checklists-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "notices",
+      "title": "Read a notice beside the list",
+      "description": "Pick a notice on the left. The panel on the right shows the full message and which sessions received it.",
+      "highlight": null,
+      "part": {
+        "left": 30.2,
+        "top": 10.8,
+        "width": 69.8,
+        "height": 62.5
+      },
+      "before": {
+        "src": "/changelog/1.65.0/notices-before.webp",
+        "width": 1256,
+        "height": 1000,
+        "alt": "Two notices stacked in a single column",
+        "full": {
+          "src": "/changelog/1.65.0/notices-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.65.0/notices-after.webp",
+        "width": 1256,
+        "height": 1000,
+        "alt": "Two notices on the left and the checkout review message with delivery details on the right",
+        "full": {
+          "src": "/changelog/1.65.0/notices-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "important-memos",
+      "title": "Show only important memos",
+      "description": "Star the memo pages you want to keep handy. Click Important to hide the rest.",
+      "highlight": null,
+      "part": {
+        "left": 30.2,
+        "top": 10.8,
+        "width": 69.8,
+        "height": 31.9
+      },
+      "before": {
+        "src": "/changelog/1.65.0/important-memos-before.webp",
+        "width": 1256,
+        "height": 510,
+        "alt": "All four session memos in the Memos tab",
+        "full": {
+          "src": "/changelog/1.65.0/important-memos-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.65.0/important-memos-after.webp",
+        "width": 1256,
+        "height": 510,
+        "alt": "The Important filter showing just the two starred pages",
+        "full": {
+          "src": "/changelog/1.65.0/important-memos-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "markdown-comment",
+      "title": "Comment on a Markdown passage",
+      "description": "Select text in a Markdown preview and click Comment. The quote appears above the message box so you can add a question before sending it.",
+      "highlight": null,
+      "part": {
+        "left": 11.3,
+        "top": 29.8,
+        "width": 77.3,
+        "height": 40.5
+      },
+      "before": {
+        "src": "/changelog/1.65.0/markdown-comment-before.webp",
+        "width": 1392,
+        "height": 648,
+        "alt": "A sentence selected in a Markdown preview",
+        "full": {
+          "src": "/changelog/1.65.0/markdown-comment-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.65.0/markdown-comment-after.webp",
+        "width": 1392,
+        "height": 648,
+        "alt": "Comment and Copy buttons below the same selected sentence",
+        "full": {
+          "src": "/changelog/1.65.0/markdown-comment-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "autocron-search",
+      "title": "Find scheduled jobs in Autocron",
+      "description": "Search by name or prompt to narrow the list while keeping the selected job in view.",
+      "highlight": null,
+      "part": {
+        "left": 30.2,
+        "top": 10.8,
+        "width": 69.8,
+        "height": 75.8
+      },
+      "before": {
+        "src": "/changelog/1.65.0/autocron-search-before.webp",
+        "width": 1256,
+        "height": 1212,
+        "alt": "Nine scheduled jobs beside the details for Check docs links",
+        "full": {
+          "src": "/changelog/1.65.0/autocron-search-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.65.0/autocron-search-after.webp",
+        "width": 1256,
+        "height": 1212,
+        "alt": "A search for docs leaves two jobs with the same details still open",
+        "full": {
+          "src": "/changelog/1.65.0/autocron-search-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "hooks",
+      "title": "Add instructions in Settings › Hooks",
+      "description": "Choose the text Claude Code receives when a session starts or after a conversation is compacted.",
+      "highlight": null,
+      "part": {
+        "left": 27.3,
+        "top": 20.8,
+        "width": 66.7,
+        "height": 49
+      },
+      "before": null,
+      "after": {
+        "src": "/changelog/1.65.0/hooks-after.webp",
+        "width": 1200,
+        "height": 784,
+        "alt": "The Hooks form with both triggers checked and a reminder to run tests after each change",
+        "full": {
+          "src": "/changelog/1.65.0/hooks-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    }
+  ]
+}

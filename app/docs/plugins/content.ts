@@ -1,7 +1,7 @@
 // 「Writing a plugin」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx · diagram.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/architecture/plugins.md(계약) · docs/decisions/0016(신뢰 모델) · tests/fixtures/plugins/hello-todos(예제).
-// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 은 앱 1.53.0(2026-12-18), `mentions.trigger` 는 1.55, API 설치·재시작은 1.56 — 1.64.0(2026-12-26)과 대조했다. 정본에 없는 동작은 쓰지 않는다.
+// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 은 앱 1.53.0(2026-12-18), `mentions.trigger` 는 1.55, API 설치·재시작은 1.56 — 1.64.0(2026-12-26)과 대조했고, 폰의 메뉴는 1.66.0(2026-12-28)이다. 정본에 없는 동작은 쓰지 않는다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 import {
   MANIFEST_FULL,
@@ -123,7 +123,7 @@ const en: Content = {
           kind: "bullets",
           items: [
             "CLI Manager **1.40.0 or newer** — the first version with plugins.",
-            "Mac only for now. The phone page does not show plugin groups or panels.",
+            "Panels are on the Mac only. From app 1.66.0, the phone’s message box has the `@` groups and character menus of the Mac it is connected to. What you pick is put in the box and not sent by itself.",
             "**Settings › Plugins is off by default.** With that global switch off there is no plugin process, timer or listener. Turn it on, then turn on each plugin's own switch.",
             "Nothing installs itself and nothing is built for you: no `npm install`, no build, no install script runs. A plugin ships exactly what it runs.",
           ],
@@ -485,7 +485,7 @@ const ko: Content = {
           kind: "bullets",
           items: [
             "CLI Manager **1.40.0 이상** — 플러그인이 처음 들어간 버전입니다.",
-            "지금은 Mac 만 됩니다. 폰 화면은 플러그인 묶음과 패널을 보여 주지 않습니다.",
+            "패널은 Mac 에서만 보입니다. 앱 1.66.0 부터 폰의 메시지 칸에서도 연결된 Mac 의 `@` 묶음과 글자 메뉴를 쓸 수 있습니다. 고른 것은 칸에 들어갈 뿐 저절로 보내지지 않습니다.",
             "**Settings › Plugins 는 기본으로 꺼져 있습니다.** 이 전체 스위치가 꺼져 있으면 플러그인 프로세스·타이머·리스너가 하나도 없습니다. 먼저 켜고, 그다음 플러그인마다 자기 스위치를 켭니다.",
             "스스로 설치되는 것도, 앱이 대신 빌드해 주는 것도 없습니다. `npm install`·빌드·설치 스크립트가 돌지 않으니, 플러그인은 실행할 것을 그대로 담아 냅니다.",
           ],

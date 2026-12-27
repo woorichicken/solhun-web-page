@@ -87,6 +87,11 @@ const sections = [
           The bot uses its open session or resumes its last conversation when possible. Click <strong>Talk</strong> to
           see the reply.
         </p>
+        <p>
+          Open <strong>Work</strong> from the sidebar’s view menu to see every bot, what is running below it
+          and the questions waiting for you. A reply stays under <strong>Your turn</strong> until you
+          press <strong>Done</strong>.
+        </p>
       </>
     ),
   },
@@ -103,6 +108,12 @@ const sections = [
           Under <strong>Memory</strong>, click <strong>Edit</strong>, add a note and press ⌘S. To schedule memory cleanup,
           choose <strong>New tidy-up job</strong> under <strong>Autocron</strong>. After a cleanup,
           {" "}<strong>Undo last tidy-up</strong> is available until the notes change.
+        </p>
+        <p>
+          Other Macs in your <Link href="/docs/your-macs#group" className="underline underline-offset-2">Mac group</Link> keep
+          read-only copies of <strong>Soul</strong> and <strong>Memory</strong>. If the bot’s Mac is offline,
+          select the bot on another Mac and check the <strong>As of</strong> time above each copy.
+          You can edit the original when the bot’s Mac reconnects.
         </p>
       </>
     ),

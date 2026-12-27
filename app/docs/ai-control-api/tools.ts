@@ -70,6 +70,7 @@ export const TOOLS_BY_GROUP: Record<string, McpTool[]> = {
   ],
   "ref-bots": [
     { name: "bot_list", does: "Bots with their sessions and open items" },
+    { name: "bot_copies", does: "Omit both arguments to list local copies. Pass mac and name together to read a bot’s saved notes." },
     { name: "bot_create", does: "Make a bot's home folder" },
     { name: "bot_open", does: "Open its session, saying nothing" },
     { name: "bot_wake", does: "Wake it with a message" },

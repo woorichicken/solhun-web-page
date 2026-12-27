@@ -36,10 +36,10 @@ test("the page does not scroll sideways on a phone", async ({ page }) => {
 })
 
 for (const width of [1280, 390]) {
-  test(`text hooks and Mac removal link to the right reference at ${width}px`, async ({ page }) => {
+  test(`text hooks, bot copies and Mac removal link to the right reference at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto(PAGE)
-    for (const id of ["hooks", "hosts"]) {
+    for (const id of ["hooks", "bots", "hosts"]) {
       const section = page.locator(`section#${id}`)
       const toc = page.getByTestId(width === 390 ? "docs-toc-mobile" : "docs-sidebar")
       if (width === 390) await toc.locator("summary").click()
@@ -61,6 +61,10 @@ for (const width of [1280, 390]) {
         await expect(group.locator("summary")).toContainText("5 tools · 6 routes")
         await expect(group.locator("tr").filter({ hasText: "PATCH" })).toContainText("POST works too")
         await expect(group.getByText("undo_hook", { exact: true })).toBeVisible()
+      } else if (id === "bots") {
+        await expect(group.locator("tr").filter({ hasText: "bot_copies" })).toContainText("mac and name")
+        await expect(group.getByText("/v1/bot-copies", { exact: true })).toBeVisible()
+        await expect(group.getByText("/v1/bot-copies/:mac/:name", { exact: true })).toBeVisible()
       } else {
         await expect(section).toContainText("Removal has no undo")
         await expect(group.locator("tr").filter({ hasText: "group_remove_mac" })).toContainText("dry_run: true")

@@ -203,6 +203,8 @@ publish() {
       if [[ $state == OPEN && $head == "$commit" ]]; then
         [[ $base == main ]] || stop "PR #$pr goes to $base, not to main"
         verdict=0; (cd "$MAIN_SITE" && bash "$LAND" check "$pr") > "$LOGS/land.log" 2>&1 || verdict=$?
+        # Right after a PR is opened GitHub has not worked out yet whether it can merge (1.66.0): that is «wait», not «no».
+        if [[ $verdict == 2 ]] && grep -q '^VERDICT 2 .*=UNKNOWN' "$LOGS/land.log"; then verdict=4; fi
       fi
       [[ $verdict == 4 ]] || break
       sleep "$SECONDS_BETWEEN_TRIES"

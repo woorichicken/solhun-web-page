@@ -174,7 +174,9 @@ export const scenes = [
     async shown({ page }) {
       const rows = await page.getByTestId('phone-star-row').allTextContents();
       return rows.length === MESSAGES.length && MESSAGES.every((text) => rows.some((row) => row.includes(text))) &&
-        await page.getByTestId('phone-star-note').filter({ hasText: NOTE }).isVisible();
+        await page.getByTestId('phone-star-note').filter({ hasText: NOTE }).isVisible() &&
+        // The alert that the session finished lies over the first row and leaves by itself.
+        await page.getByTestId('phone-droplet').count() === 0;
     },
     leave: ({ page }) => page.close(),
   },

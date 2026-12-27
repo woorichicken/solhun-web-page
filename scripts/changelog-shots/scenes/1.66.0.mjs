@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { PLAN } from '../demo.mjs';
+import { DEMO_ROOT } from '../../app-screenshots/lib.mjs';
 
 const HOUR = 3_600_000;
 const MEMORY = 'Check the examples before publishing.';
@@ -51,6 +54,52 @@ async function closeBot({ page, setHeight }) {
   await page.locator('[data-page-tab-close="app:bots"]').click();
   await page.locator('button[title^="Open Sidebar"]').first().click();
   await setHeight();
+}
+
+const QUESTION = 'Which title should the guide use?';
+const ANSWERS = ['Getting started', 'Quick start'];
+const SAID = 'I sorted 12 new issues. Should I close the two duplicates?';
+
+// Bots start the plain «claude»: from here on that is the pretend agent. A bot's turn is short, any other session keeps working.
+function pretendClaude() {
+  const mock = path.join(process.env.CHANGELOG_MOCK_ROOT, 'scripts/mock-cli/chat-mock.cjs');
+  const asks = `${QUESTION}|${ANSWERS[0]}|The name people already know|${ANSWERS[1]}|Shorter and easier to scan`;
+  fs.writeFileSync(path.join(DEMO_ROOT, 'bin/claude'), `#!/bin/sh
+for word in "$@"; do
+  case "$before" in --session-id|--resume) id="$word";; esac
+  before="$word"
+done
+folder="$HOME/.claude/projects/$(pwd -P | sed 's/[^A-Za-z0-9]/-/g')"
+mkdir -p "$folder"
+case "$PWD" in */bots/*) time=2500;; *) time=600000;; esac
+exec '${process.execPath}' '${mock}' --transcript "$folder/$id.jsonl" --work-ms "$time" --says '${SAID}' --question '${asks}' "$@"
+`, { mode: 0o755 });
+  // A shell writes its history as it closes, while the folder is being deleted.
+  fs.appendFileSync(path.join(DEMO_ROOT, 'home/.zshrc'), 'unset HISTFILE\n');
+}
+
+// The same bots, sessions and question in both apps; only the page that shows them differs.
+async function showWork({ page, api, until }) {
+  pretendClaude();
+  const say = async (id, text) => {
+    await until(`the agent for «${text}»`, async () => JSON.stringify(await api('GET', `/v1/sessions/${id}/output`)).includes('(mock)'));
+    await api('POST', `/v1/sessions/${id}/input`, { text });
+  };
+  const { sessionId: asking } = await api('POST', '/v1/bots/release-notes/open');
+  const { sessionId: sorting } = await api('POST', '/v1/bots/triage/open');
+  for (const [workspaceId, name] of [['ws-docs', 'Update the guide'], ['ws-web', 'Check the links']]) {
+    const { session } = await api('POST', '/v1/sessions', { workspaceId, name, command: 'claude' }, { 'X-Caller-Session': asking });
+    await say(session.id, `${name}.`);
+  }
+  await say(asking, 'QUESTION');
+  await page.getByTestId('sidebar-view-menu').first().click();
+  await page.getByTestId('sidebar-view-menu-list').locator('[data-view-tab="board"]').click();
+  await page.locator('button[title^="Close Sidebar"]').click();
+  // The page must be reading the sessions when this turn ends, or nobody saw it end.
+  await page.locator('[data-board-loading]').waitFor({ state: 'detached' });
+  await say(sorting, 'Sort the new issues.');
+  await page.mouse.move(5, 5);
+  return { page };
 }
 
 export const scenes = [
@@ -128,5 +177,28 @@ export const scenes = [
         await page.getByTestId('phone-star-note').filter({ hasText: NOTE }).isVisible();
     },
     leave: ({ page }) => page.close(),
+  },
+  {
+    id: 'work',
+    title: 'See your bots and answer them in Work',
+    description: 'Work replaces Board. Bots come first, a simple question can be answered in the list, and a finished reply stays under Your turn until you press Done.',
+    clip: { x: 88, y: 84, width: 804, height: 596 },
+    alt: { before: 'Board with a column for each bot and one for the other sessions', after: 'Work with a bot’s question and its answers, a finished reply under Your turn, and the two bots' },
+    run: showWork,
+    async shown({ page, side }) {
+      const board = page.locator('[data-board-page][data-active="true"]');
+      if (side === 'before') {
+        return await board.getByText(QUESTION).isVisible() && await board.getByText('0/2 finished').isVisible() &&
+          await board.getByText('1 not seen').isVisible();
+      }
+      const card = board.locator('[data-work-question][data-on-card="true"]');
+      return await card.getByText(QUESTION).isVisible() && await card.getByText(ANSWERS[1]).isVisible() &&
+        await board.locator('[data-work-turn-text]').filter({ hasText: SAID }).isVisible() &&
+        await board.locator('[data-work-turn-done]').isEnabled() && await board.getByText('2 below').isVisible();
+    },
+    async leave({ page }) {
+      await page.locator('[data-page-tab-close="app:board"]').click();
+      await page.locator('button[title^="Open Sidebar"]').first().click();
+    },
   },
 ];

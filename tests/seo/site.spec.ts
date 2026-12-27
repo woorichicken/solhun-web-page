@@ -137,6 +137,15 @@ for (const width of [1280, 390]) {
       }
       await expect(page.locator("h1")).toHaveText(doc.title)
       const article = page.locator("article")
+      if (doc.path === "/docs/bots") {
+        const memory = article.locator("#memory")
+        await expect(memory).toContainText("read-only copies")
+        await expect(memory.getByRole("link", { name: "Mac group" })).toHaveAttribute("href", "/docs/your-macs#group")
+      } else if (doc.path === "/docs/your-macs") {
+        const sessions = article.locator("#sessions")
+        await expect(sessions).toContainText("Quit, Keep 2 Sessions Running")
+        await expect(sessions).toContainText("Keep Running in Background")
+      }
       expect(await article.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
       const height = await article.evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + window.scrollY))
       await page.screenshot({
@@ -152,6 +161,23 @@ for (const width of [1280, 390]) {
       expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")))).toEqual(ids)
       await links.last().click()
       await expect(article.locator("section").last()).toBeInViewport()
+    }
+  })
+
+  test(`read the phone instructions in both languages at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto("/docs/remote-hosts?lang=en")
+    const limits = page.locator("#limits")
+    for (const [language, label, text] of [["en", "EN", "only on the Mac"], ["ko", "한국어", "Mac에서만"]]) {
+      await page.getByRole("button", { name: label, exact: true }).click()
+      const stars = limits.getByRole("listitem").filter({ hasText: "Starred" })
+      await expect(stars).toContainText(text)
+      expect(await limits.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+      const clip = await limits.evaluate((el) => {
+        const { top, height } = el.getBoundingClientRect()
+        return { x: 0, y: Math.floor(top + window.scrollY) - 16, width: window.innerWidth, height: Math.ceil(height) + 32 }
+      })
+      await page.screenshot({ path: `seo-results/screens/docs--remote-hosts-limits-${language}-${width}.png`, fullPage: true, clip })
     }
   })
 }

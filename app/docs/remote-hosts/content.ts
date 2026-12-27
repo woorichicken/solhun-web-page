@@ -1,7 +1,7 @@
 // 「Remote hosts」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, **굵게**, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/decisions/0021 · 0018 · docs/architecture/control-api.md 「Remote hosts」 · README 「Remote Hosts」.
-// 기준: 앱 1.65.0(2026-12-27 — My Macs · 다른 맥의 API · 원격 Chat 확장). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
+// 기준: 앱 1.66.0(2026-12-28 — 폰의 별표는 docs/decisions/0032). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 
 export type Lang = "en" | "ko"
@@ -125,7 +125,7 @@ const en: Content = {
             "Use a Linux box (for example one with a GPU) for work your own machine cannot do.",
           ],
         },
-        { kind: "p", text: "The session shows up in the sidebar, tabs, Board and Map like any other, with a small mark for the host. Status dots, the Control API's read/wait/input, and Chat all work on it." },
+        { kind: "p", text: "The session shows up in the sidebar, tabs, Work and Map like any other, with a small mark for the host. Status dots, the Control API's read/wait/input, and Chat all work on it." },
         { kind: "p", text: "Remote sessions arrived in **1.43**, the host list, **Check** and Claude accounts in **1.45**, sessions that run in another Mac's CLI Manager in **1.49**, and **My Macs** in **1.62**. Group changes through the API arrived in **1.65**." },
       ],
     },
@@ -283,11 +283,13 @@ const en: Content = {
           kind: "bullets",
           items: [
             "**Chat** reads and sends for Claude Code, Codex, Antigravity and OpenCode on the host. All but Claude Code need Python 3.6 or newer there.",
+            "An agent session on a host opens in the view chosen in **Settings › Chat** (**Open new sessions in**) once its conversation is there. The view you choose afterwards is kept.",
             "In a remote Chat, a file you attach is copied to the host, and a file link opens a copy fetched from the host.",
             "**Reply in thread**, `@` file mentions, opening a path in Finder or an editor, and file links on the phone are off — each would act on this Mac, not on the host.",
             "The `/` menu lists the **host's own** skills and commands (read over ssh, kept 10 minutes), not this Mac's. Project skills in the host folder and plugins are not read yet.",
                         "In a tmux session, output that tmux redraws instead of scrolling reaches the app's scrollback only as the final screen; tmux keeps the full history on the host.",
             "The phone page lists and shows remote sessions but cannot create them or edit hosts.",
+            "On your phone, tap **More (⋯) › Starred** above the session list to read starred messages and notes. This includes remote sessions in the list. You can change stars and notes only on the Mac.",
           ],
         },
       ],
@@ -400,7 +402,7 @@ const ko: Content = {
             "내 기계로는 안 되는 일을 리눅스 기계(예: GPU 가 있는 서버)에서 합니다.",
           ],
         },
-        { kind: "p", text: "세션은 사이드바·탭·Board·Map 에 다른 세션과 똑같이 나오고 호스트 표시만 작게 붙습니다. 상태 점, Control API 의 읽기·기다리기·입력, Chat 이 그대로 됩니다." },
+        { kind: "p", text: "세션은 사이드바·탭·Work·Map 에 다른 세션과 똑같이 나오고 호스트 표시만 작게 붙습니다. 상태 점, Control API 의 읽기·기다리기·입력, Chat 이 그대로 됩니다." },
         { kind: "p", text: "원격 세션은 **1.43**, 호스트 목록·**Check**·Claude 계정은 **1.45**, 다른 맥의 CLI Manager 안에서 도는 세션은 **1.49**, **My Macs** 는 **1.62** 에 들어왔습니다. **1.65** 부터 API로 그룹을 변경할 수 있습니다." },
       ],
     },
@@ -558,11 +560,13 @@ const ko: Content = {
           kind: "bullets",
           items: [
             "**Chat** 은 호스트의 Claude Code·Codex·Antigravity·OpenCode 를 읽고 보냅니다. Claude Code 말고는 호스트에 Python 3.6 이상이 필요합니다.",
+            "호스트의 에이전트 세션은 대화가 생기면 **Settings › Chat** 의 **Open new sessions in** 에서 고른 화면으로 열립니다. 그 뒤에 직접 고른 화면은 그대로 유지됩니다.",
             "원격 Chat 에 첨부한 파일은 호스트로 복사되고, 파일 링크는 호스트에서 가져온 사본을 엽니다.",
             "**Reply in thread**·`@` 파일·Finder 나 에디터로 경로 열기·폰의 파일 링크는 꺼져 있습니다. 호스트가 아니라 이 Mac 에서 동작하게 되기 때문입니다.",
             "`/` 메뉴는 이 Mac 이 아니라 **호스트의** 스킬·명령을 보여 줍니다(ssh 로 읽어 10분 보관). 호스트 폴더의 프로젝트 스킬과 플러그인은 아직 읽지 않습니다.",
                         "tmux 세션에서는 tmux 가 스크롤 대신 다시 그리는 출력은 앱의 스크롤백에 마지막 화면으로만 남습니다. 전체 기록은 호스트의 tmux 에 있습니다.",
             "폰 페이지는 원격 세션을 목록과 화면으로 보여 주지만 만들거나 호스트를 고칠 수는 없습니다.",
+            "폰의 세션 목록 위에서 **More (⋯) › Starred**를 누르면 별표를 단 메시지와 메모를 읽을 수 있습니다. 목록에 보이는 원격 세션의 메시지도 포함됩니다. 별표와 메모는 Mac에서만 바꿀 수 있습니다.",
           ],
         },
       ],

@@ -125,6 +125,13 @@ const sections = [
           Keep CLI Manager open on the other Mac. You’ll find the session there under
           {" "}<strong>From other Macs</strong>, even when the Mac you started from is off.
         </p>
+        <p>
+          To keep local sessions running too, turn on <strong>Keep Sessions Across Restarts</strong> in
+          {" "}<strong>Settings › Terminal</strong> and click <strong>Save</strong> before opening them.
+          Press ⌘Q and check the count on the quit button. For example, <strong>Quit, Keep 2 Sessions Running</strong>
+          {" "}leaves two sessions running on this Mac. If you need phone access, Autocron or the AI Control API
+          while you’re away, choose <strong>Keep Running in Background</strong>.
+        </p>
       </>
     ),
   },

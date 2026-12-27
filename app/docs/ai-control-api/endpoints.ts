@@ -184,6 +184,16 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     summary: "Agents with a home folder, and what may wake them",
     endpoints: [
       { method: "GET", path: "/v1/bots", detail: "{ bots[] } — name, home, its open session, its open checklist items" },
+      {
+        method: "GET",
+        path: "/v1/bot-copies",
+        detail: "{ copies[] } lists each bot’s name, owner.id, owner.name, asOf and goesAt (expiry). Times are in milliseconds. Each file (soul or memory) is null or has cut and changedAt.",
+      },
+      {
+        method: "GET",
+        path: "/v1/bot-copies/:mac/:name",
+        detail: "Returns one copy with masked text for each file (up to 32,000 characters per file). Use the owner’s id or unique name. IDs take precedence. 404 bot_copy_not_found or 409 ambiguous_mac.",
+      },
       { method: "POST", path: "/v1/bots", detail: "name, soul?, command? — makes the home folder" },
       { method: "GET", path: "/v1/bots/:name", detail: "One bot with its files, each with a revision" },
       { method: "POST", path: "/v1/bots/:name/open", detail: "Opens its session and types nothing → status live | resumed | opened" },

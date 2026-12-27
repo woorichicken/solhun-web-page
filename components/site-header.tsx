@@ -249,10 +249,10 @@ export function SiteHeader() {
       {/* 사이드바 - 왼쪽에서 슬라이드 (1024px 미만) */}
       <div
         id="mobile-nav"
-        className={`lg:hidden fixed left-0 top-0 bottom-0 w-[280px] bg-[#F7F5F3] z-[101] shadow-2xl transition-transform duration-300 ease-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`lg:hidden fixed left-0 top-0 bottom-0 w-[280px] flex flex-col bg-[#F7F5F3] z-[101] shadow-2xl transition-transform duration-300 ease-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         {/* 사이드바 헤더 */}
-        <div className="flex items-center justify-between p-4 border-b border-[rgba(55,50,47,0.12)]">
+        <div className="shrink-0 flex items-center justify-between p-4 border-b border-[rgba(55,50,47,0.12)]">
           <Link href="/" onClick={() => setIsSidebarOpen(false)} className="flex items-center gap-2">
             <div className="w-7 h-7 relative rounded-md overflow-hidden shadow-sm border border-[rgba(55,50,47,0.08)]">
               <img src="/solhun-icon.png" alt="Solhun Logo" className="object-cover w-full h-full" />
@@ -272,7 +272,7 @@ export function SiteHeader() {
         </div>
 
         {/* 사이드바 메뉴 */}
-        <div className="p-4 flex flex-col gap-2 overflow-y-auto h-[calc(100%-140px)]">
+        <div className="flex-1 min-h-0 p-4 flex flex-col gap-2 overflow-y-auto">
           {(Object.keys(NAV_MENUS) as MenuKey[]).map((menuKey) => (
             <div key={menuKey}>
               <button
@@ -330,7 +330,7 @@ export function SiteHeader() {
         </div>
 
         {/* 사이드바 하단 - Download */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-[rgba(55,50,47,0.12)] bg-[#F7F5F3]">
+        <div className="shrink-0 p-4 border-t border-[rgba(55,50,47,0.12)] bg-[#F7F5F3]">
           <p className="px-4 text-xs font-semibold text-[rgba(49,45,43,0.50)] uppercase tracking-wider mb-2">Download{DOWNLOAD_VERSION && <span className="normal-case"> · v{DOWNLOAD_VERSION}</span>}</p>
           <a
             href={DOWNLOAD_URLS.arm64}

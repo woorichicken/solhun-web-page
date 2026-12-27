@@ -1,7 +1,7 @@
 // 「Remote hosts」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, **굵게**, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/decisions/0021 · 0018 · docs/architecture/control-api.md 「Remote hosts」 · README 「Remote Hosts」.
-// 기준: 앱 1.64.0(2026-12-26 — My Macs · 다른 맥의 API · 원격 Chat 확장). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
+// 기준: 앱 1.65.0(2026-12-27 — My Macs · 다른 맥의 API · 원격 Chat 확장). 정본에 없는 동작은 쓰지 않는다. 예시의 호스트 이름·사용자·토큰 이름은 일부러 일반적인 값이다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 
 export type Lang = "en" | "ko"
@@ -126,7 +126,7 @@ const en: Content = {
           ],
         },
         { kind: "p", text: "The session shows up in the sidebar, tabs, Board and Map like any other, with a small mark for the host. Status dots, the Control API's read/wait/input, and Chat all work on it." },
-        { kind: "p", text: "Remote sessions arrived in **1.43**, the host list, **Check** and Claude accounts in **1.45**, sessions that run in another Mac's CLI Manager in **1.49**, and **My Macs** in **1.62**. This page describes 1.64." },
+        { kind: "p", text: "Remote sessions arrived in **1.43**, the host list, **Check** and Claude accounts in **1.45**, sessions that run in another Mac's CLI Manager in **1.49**, and **My Macs** in **1.62**. Group changes through the API arrived in **1.65**." },
       ],
     },
     {
@@ -296,7 +296,7 @@ const en: Content = {
       id: "api",
       title: "Control API",
       blocks: [
-        { kind: "p", text: "With the [AI Control API](href:/docs/ai-control-api#hosts) on, an agent can read the host list, run Check, open a session on a host, and add, edit or delete an entry. Your group of Macs is the exception: an agent can read it, only you change it." },
+        { kind: "p", text: "With the [AI Control API](href:/docs/ai-control-api#hosts) on, an agent can read the host list, run Check, open a session on a host, and add, edit or delete an entry. An agent can also add registered Macs that already connect to each other or remove a member. Removal deletes host entries on both sides. See [Your Macs](href:/docs/your-macs#remove)." },
         { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, add_host, update_host, remove_host, open_session with host / remote_cwd)" },
         {
           kind: "bullets",
@@ -401,7 +401,7 @@ const ko: Content = {
           ],
         },
         { kind: "p", text: "세션은 사이드바·탭·Board·Map 에 다른 세션과 똑같이 나오고 호스트 표시만 작게 붙습니다. 상태 점, Control API 의 읽기·기다리기·입력, Chat 이 그대로 됩니다." },
-        { kind: "p", text: "원격 세션은 **1.43**, 호스트 목록·**Check**·Claude 계정은 **1.45**, 다른 맥의 CLI Manager 안에서 도는 세션은 **1.49**, **My Macs** 는 **1.62** 에 들어왔습니다. 이 글은 1.64 기준입니다." },
+        { kind: "p", text: "원격 세션은 **1.43**, 호스트 목록·**Check**·Claude 계정은 **1.45**, 다른 맥의 CLI Manager 안에서 도는 세션은 **1.49**, **My Macs** 는 **1.62** 에 들어왔습니다. **1.65** 부터 API로 그룹을 변경할 수 있습니다." },
       ],
     },
     {
@@ -571,7 +571,7 @@ const ko: Content = {
       id: "api",
       title: "Control API",
       blocks: [
-        { kind: "p", text: "[AI Control API](href:/docs/ai-control-api#hosts) 가 켜져 있으면 에이전트가 호스트 목록을 읽고, Check 를 돌리고, 호스트에서 세션을 열고, 항목을 더하거나 고치거나 지울 수 있습니다. 내 맥 그룹만 예외입니다 — 에이전트는 읽기만 하고, 바꾸는 것은 사람만 합니다." },
+        { kind: "p", text: "[AI Control API](href:/docs/ai-control-api#hosts) 가 켜져 있으면 에이전트가 호스트 목록을 읽고, Check 를 돌리고, 호스트에서 세션을 열고, 항목을 더하거나 고치거나 지울 수 있습니다. 이미 서로 연결할 수 있는 맥을 그룹에 추가하거나 멤버를 뺄 수도 있습니다. 맥을 빼면 양쪽의 호스트 항목이 지워집니다. [Your Macs](href:/docs/your-macs#remove)에서 확인하세요." },
         { kind: "code", code: API_EXAMPLE, caption: "REST (MCP: list_hosts, check_host, add_host, update_host, remove_host, host / remote_cwd 를 준 open_session)" },
         {
           kind: "bullets",

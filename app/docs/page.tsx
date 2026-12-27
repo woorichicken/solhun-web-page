@@ -28,7 +28,7 @@ const collectionPageJsonLd = {
   url: DOCS_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": DOCS_URL },
   inLanguage: "en",
-  dateModified: "2026-12-17",
+  dateModified: "2026-12-27",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -49,6 +49,18 @@ const GUIDES = [
     description:
       "Let Claude Code, Codex or a script open sessions, send prompts and read the screen — in terminals you can watch. Also inbox, checklists, bots, the Browser tab and settings. Setup, MCP, REST and safety rules.",
     badge: "MCP and REST",
+  },
+  {
+    href: "/docs/bots",
+    title: "Bots",
+    description: "Create a bot, edit its memory and wake it with a message, a schedule or a webhook.",
+    badge: "Automation",
+  },
+  {
+    href: "/docs/your-macs",
+    title: "Your Macs",
+    description: "Connect another Mac, share work with a group and run a session on the other Mac.",
+    badge: "Remote sessions",
   },
   {
     href: "/docs/how-it-runs",

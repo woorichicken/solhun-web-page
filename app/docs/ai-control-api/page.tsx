@@ -12,7 +12,7 @@ import { OpenAllGroupsButton, OpenLinkedGroup } from "./reference-groups"
 import { TOOLS_BY_GROUP } from "./tools"
 
 // What this page must match: CLImanger src/main (ControlApiServer.ts, controlApiMcp.ts, ControlApiService.ts) and
-// docs/architecture/control-api.md. Last read against v1.64.0 (2026-12-26).
+// docs/architecture/control-api.md. Last read against v1.65.0 (2026-12-27).
 // Routes and tool names are compared by scripts/check-control-api.mjs --ref <version>; the sentences are not.
 
 const PAGE_TITLE = "AI Control API"
@@ -60,7 +60,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-26",
+  dateModified: "2026-12-27",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -200,6 +200,7 @@ const NAV_GROUPS: DocsNavGroup[] = [
       { id: "related", label: "Related sessions" },
       { id: "inbox", label: "Inbox" },
       { id: "notices", label: "Notices" },
+      { id: "hooks", label: "Text hooks" },
       { id: "checklists", label: "Checklists" },
       { id: "bots", label: "Bots" },
       { id: "autocron", label: "Autocron" },
@@ -287,9 +288,20 @@ curl -s "\${H[@]}" "$URL/v1/browser/tabs/$TAB/snapshot"                         
 curl -s "\${H[@]}" -d '{"ref":"@e1"}' "$URL/v1/browser/tabs/$TAB/click"
 curl -s "\${H[@]}" -X DELETE "$URL/v1/browser/tabs/$TAB/claim"                    # let go of the tab`
 
-const HOST_EXAMPLE = `curl -s "\${H[@]}" "$URL/v1/hosts"                                              # which machines are listed
-curl -s "\${H[@]}" -d '{"host":"Build Mac","path":"'"$PWD"'","command":"claude"}' "$URL/v1/sessions"
-curl -s "\${H[@]}" "$URL/v1/hosts/Build%20Mac/api/v1/sessions?scope=all"          # that Mac's own sessions`
+const HOST_EXAMPLE = `curl -s "\${H[@]}" "$URL/v1/hosts"
+# Set HOST_ID to a listed id.
+curl -s "\${H[@]}" \\
+  "$URL/v1/sessions" \\
+  -d '{
+    "host": "'"$HOST_ID"'",
+    "path": "'"$PWD"'",
+    "command": "claude"
+  }'
+
+# List sessions on that Mac.
+API="$URL/v1/hosts/$HOST_ID/api"
+curl -s "\${H[@]}" \\
+  "$API/v1/sessions?scope=all"`
 
 const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`
 
@@ -336,6 +348,7 @@ export default function AiControlApiPage() {
                 ["Hand work to other sessions and keep the plan in view", <span key="l"><To id="checklists">Checklists</To> · <To id="related">Related sessions</To></span>],
                 ["Ask you for a sign-in, a look or a decision", <span key="l"><To id="inbox">Inbox</To> · <To id="checklists">Checklists</To></span>],
                 ["Tell every session one thing for a while", <To key="l" id="notices">Notices</To>],
+                ["Keep instructions in Claude Code after compaction", <To key="l" id="hooks">Text hooks</To>],
                 ["Keep a helper that remembers, or run work on a schedule", <span key="l"><To id="bots">Bots</To> · <To id="autocron">Autocron</To> · <To id="loops">Loops</To></span>],
                 ["Try a web page and look at it", <To key="l" id="browser">Browser tab</To>],
                 ["Work on another machine or another Mac", <To key="l" id="hosts">Remote hosts and other Macs</To>],
@@ -835,6 +848,30 @@ export default function AiControlApiPage() {
             </Bullets>
           </Section>
 
+          <Section id="hooks" title="Text hooks">
+            <P>
+              A text hook adds instructions to a Claude Code conversation when the session starts or just after
+              Claude Code compacts the conversation. For example, send this to <Code>POST /v1/hooks</Code> to
+              remind work sessions to run tests after compaction.
+            </P>
+            <CodeBlock>{`{
+  "name": "Test reminder",
+  "text": "Run affected tests.",
+  "for": { "roles": ["work"] },
+  "when": ["compact"]
+}`}</CodeBlock>
+            <P>
+              Omit <Code>when</Code> for both <Code>start</Code> and <Code>compact</Code>. A file named
+              in the text with <Code>@/path/to/rules.md</Code> is read each time. The text and files together
+              can contain up to 8,000 characters.
+            </P>
+            <P>
+              Any agent with API access can change a hook. In <strong>Settings → Hooks</strong>, see who
+              changed it last and use <strong>Undo</strong> to reverse that change. See the{" "}
+              <To id="ref-hooks">hook routes and tools</To> for targets and undo limits.
+            </P>
+          </Section>
+
           <Section id="checklists" title="Checklists">
             <P>
               Titled lists with an optional deadline, usually for one project, shown as a chip in the main header (⌘⇧J). A
@@ -878,7 +915,8 @@ export default function AiControlApiPage() {
             <P>
               A bot is an agent with a home: a folder with <Code>SOUL.md</Code> (who it is and what it does) and{" "}
               <Code>MEMORY.md</Code> (what it should remember). It has one session. Wake it with a message and it goes on where
-              it stopped; the sidebar&apos;s Bots section shows it. Bots are marked <strong>Preview</strong> in the app: they may still change.
+              it stopped. Look for <strong>Bots</strong> (Preview) in the sidebar. See the{" "}
+              <Link href="/docs/bots" className="underline underline-offset-2">Bots guide</Link> for setup.
             </P>
             <CodeBlock>{BOT_EXAMPLE}</CodeBlock>
             <Bullets>
@@ -1028,17 +1066,41 @@ export default function AiControlApiPage() {
               <Link href="/docs/remote-hosts" className="underline underline-offset-2">Remote hosts</Link> for the setup.
             </P>
             <CodeBlock>{HOST_EXAMPLE}</CodeBlock>
+            <P>
+              Macs in a group can open terminals on each other and share notices, Autocron jobs, checklists,
+              loops and the inbox. See <Link href="/docs/your-macs" className="underline underline-offset-2">Your Macs</Link> for setup.
+            </P>
             <Approval
-              runs="adding, editing, checking and removing an entry in Settings → Remote hosts, opening sessions on one that is on, and calls passed on to another Mac."
-              asks="your group of Macs. An agent can read it (get_group) but not add or take out a Mac, and an entry that belongs to the group cannot be switched off, pointed elsewhere or removed (409 in_group)."
+              runs="host changes, remote sessions and group changes. An agent should add or remove Macs only when you ask."
+              asks="approve new SSH logins in Settings → Remote hosts → My Macs. The API can group Macs that already connect to each other."
             />
             <Bullets>
+              <li>
+                <Code>get_group</Code> lists members and candidates. Pass candidate ids or names to{" "}
+                <Code>group_add_macs</Code>. When you form the first group, registered Macs in <Code>leftOut</Code>{" "}
+                stop sharing with the group. The API rejects forwarded membership changes with <Code>403 forwarded_call</Code>.
+              </li>
+              <li>
+                <strong>Preview removal first.</strong> Call <Code>group_remove_mac</Code> with <Code>dry_run: true</Code>{" "}
+                or use the <To id="ref-hosts">GET removal route</To>. Read <Code>plan.effects</Code>. A member’s host entry
+                cannot be disabled, redirected or deleted directly (<Code>409 in_group</Code>).
+              </li>
+              <li>
+                <strong>Removal has no undo.</strong> The departing Mac and every other member lose their Remote hosts entries
+                for each other, including entries you added, default folder paths and Claude account choices. CLI Manager removes the
+                SSH logins it created and closes those connections. Your own SSH logins stay. To rejoin, register the Mac
+                again on both sides.
+              </li>
+              <li>
+                Removal takes effect here immediately and on the other Macs when they respond. Sessions disappear from
+                the other Macs’ lists but keep running on the removed Mac. A plain SSH session without tmux may end.
+              </li>
               <li>
                 An entry that is off is refused (<Code>409 host_disabled</Code>). Removing an entry leaves the sessions open there
                 running.
               </li>
               <li>
-                <Code>/v1/hosts/:host/api/&lt;path&gt;</Code> (MCP <Code>host_api</Code>) takes any <Code>/v1/…</Code> route of
+                <Code>/v1/hosts/:host/api/&lt;path&gt;</Code> (MCP <Code>host_api</Code>) forwards a <Code>/v1/…</Code> request to
                 that Mac. Its API must be on: <Code>409 remote_api_off</Code>. One call may take 30 seconds.
               </li>
               <li>
@@ -1057,7 +1119,7 @@ export default function AiControlApiPage() {
             </P>
             <Approval
               runs="every open key — saved and applied at once, all or nothing — and quick replies, keyboard shortcuts and the Claude account name."
-              asks="the locked keys: the API's own switch and port, the phone server, agent hooks, showing documents in the chat, and the Chat settings other than quick replies (403 setting_locked)."
+              asks="the locked keys: the API's own switch and port, the phone server, agent monitoring hooks, showing documents in the chat, and the Chat settings other than quick replies (403 setting_locked)."
             />
             <Bullets>
               <li>
@@ -1115,7 +1177,8 @@ export default function AiControlApiPage() {
                 ["Unregister a workspace it registered, once it has no sessions", "Unregister, move or re-flag a workspace you added"],
                 ["Use the Browser tab, one session per tab", "Read its cookies, or copy logins from your browser"],
                 ["Ask for a plugin install, and restart plugins", "Install, update or remove a plugin without you"],
-                ["Change the open settings and the list of remote hosts", "Change the locked settings, or which Macs are in your group"],
+                ["Change open settings, text hooks and remote hosts", "Change locked settings"],
+                ["Add registered Macs to a group or remove members", "Create SSH logins or change membership through a forwarded call"],
               ]}
             />
             <P>
@@ -1156,6 +1219,7 @@ export default function AiControlApiPage() {
             <div className="flex flex-col gap-3">
               {ENDPOINT_GROUPS.map((group) => {
                 const tools = TOOLS_BY_GROUP[group.id] ?? []
+                const routes = group.endpoints.reduce((sum, endpoint) => sum + (endpoint.alsoPost ? 2 : 1), 0)
                 return (
                   <details
                     key={group.id}
@@ -1176,7 +1240,7 @@ export default function AiControlApiPage() {
                       </span>
                       <span data-copy-ignore="" className="shrink-0 text-right text-xs text-[#605A57] font-sans">
                         {tools.length > 0 ? `${countOf(tools.length, "tool")} · ` : ""}
-                        {countOf(group.endpoints.length, "route")}
+                        {countOf(routes, "route")}
                       </span>
                     </summary>
                     <div className="flex flex-col gap-3 px-4 pb-4">
@@ -1249,6 +1313,7 @@ export default function AiControlApiPage() {
                 ["v1.62", "The group of your Macs"],
                 ["v1.63", "Resources. The orchestrator field is gone"],
                 ["v1.64", "409 screen_behind"],
+                ["v1.65", "Text hooks, adding Macs to a group and previewing or removing a member"],
               ]}
             />
             <P>

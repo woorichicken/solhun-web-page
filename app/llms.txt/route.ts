@@ -37,7 +37,9 @@ ${recent}
 ## Documentation
 
 - [Getting Started](${SITE_URL}/docs): Installation guide and initial setup instructions
-- [AI Control API guide](${SITE_URL}/docs/ai-control-api): Setup, everyday calls, sending input, related sessions, inbox, notices, checklists, bots, Autocron, loops, the Browser tab, plugins, remote hosts, settings, safety rules and a full MCP and REST reference
+- [AI Control API guide](${SITE_URL}/docs/ai-control-api): Setup, everyday calls, sending input, related sessions, inbox, notices, text hooks, checklists, bots, Autocron, loops, the Browser tab, plugins, remote hosts, settings, safety rules and a full MCP and REST reference
+- [Bots](${SITE_URL}/docs/bots): Create a bot, edit its memory and wake it by message, schedule or webhook
+- [Your Macs](${SITE_URL}/docs/your-macs): Connect Macs, share work in a group and start remote sessions
 - [How a team of agents runs](${SITE_URL}/docs/how-it-runs): Example setup with a chief session, a lead per domain and their work sessions
 - [Writing a plugin](${SITE_URL}/docs/plugins): Add a panel or an @ menu group with a folder — manifest, server JSON lines, sandboxed panel, installing (also by an agent, with your approval)
 - [Remote hosts](${SITE_URL}/docs/remote-hosts): Run sessions on a server or on another Mac of yours over ssh, with a Claude account per host

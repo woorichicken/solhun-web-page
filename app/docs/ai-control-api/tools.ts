@@ -48,6 +48,13 @@ export const TOOLS_BY_GROUP: Record<string, McpTool[]> = {
     { name: "release_notice", does: "End it now" },
     { name: "remove_notice", does: "Delete it and its record" },
   ],
+  "ref-hooks": [
+    { name: "list_hooks", does: "List current and recently removed text hooks" },
+    { name: "add_hook", does: "Give name, text and either all: true or lists of bots, tags, roles or session_ids. Optional when and enabled." },
+    { name: "update_hook", does: "Give hook_id and changed fields. Any new targets replace the whole list." },
+    { name: "remove_hook", does: "Remove a hook by hook_id" },
+    { name: "undo_hook", does: "Undo the last change to hook_id" },
+  ],
   "ref-checklists": [
     { name: "checklist_list", does: "Open checklists, nearest deadline first" },
     { name: "checklist_create", does: "Make one, or add to the open one with that title" },
@@ -115,7 +122,9 @@ export const TOOLS_BY_GROUP: Record<string, McpTool[]> = {
     { name: "remove_host", does: "Remove one" },
     { name: "check_host", does: "Does it connect, and what is installed there" },
     { name: "host_api", does: "Call CLI Manager's API on another Mac" },
-    { name: "get_group", does: "Your Macs as one group, read only" },
+    { name: "get_group", does: "List members, candidates and Macs leaving the group" },
+    { name: "group_add_macs", does: "Form or expand the group. Pass macs as a list of candidate ids or names." },
+    { name: "group_remove_mac", does: "Pass mac by id or name with dry_run: true to preview. Omitting dry_run removes the Mac from the group." },
     { name: "sessions_from_other_macs", does: "May other Macs run sessions here" },
   ],
   "ref-settings": [

@@ -133,6 +133,27 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     ],
   },
   {
+    id: "ref-hooks",
+    title: "Text hooks",
+    summary: "Add text when Claude Code starts a session or compacts a conversation",
+    endpoints: [
+      { method: "GET", path: "/v1/hooks", detail: "{ hooks[], removed[], problem? }. Check change, added and canUndo on each hook." },
+      {
+        method: "POST",
+        path: "/v1/hooks",
+        detail: "name, text, for, when?, enabled? → 201 { hook, problem? }. Use { all: true } or lists of bots, tags, roles or sessionIds in for. Up to 50 hooks.",
+      },
+      {
+        method: "PATCH",
+        path: "/v1/hooks/:hook",
+        detail: "Send only changed fields. Supplying for replaces all targets. Returns { hook, problem? }. 404 unknown_hook.",
+        alsoPost: true,
+      },
+      { method: "DELETE", path: "/v1/hooks/:hook", detail: "Remove by id → { hook, problem? }. The last 20 removals are kept for up to 7 days." },
+      { method: "POST", path: "/v1/hooks/:hook/undo", detail: "Undo the last change by id → { hook, problem? }. This can restore a removed hook or remove a new one." },
+    ],
+  },
+  {
     id: "ref-checklists",
     title: "Checklists",
     summary: "Plans, assigned items, questions and answers",
@@ -268,7 +289,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "ref-hosts",
     title: "Remote hosts and other Macs",
-    summary: "Machines a session can run on, and their own API",
+    summary: "Remote sessions, API calls and Mac group membership",
     endpoints: [
       { method: "GET", path: "/v1/hosts", detail: "Settings → Remote hosts: name, target, default folder, on or off, Claude account name" },
       { method: "POST", path: "/v1/hosts", detail: "name, target, defaultCwd?, enabled?, claudeAccount?, runsCliManager?, agent? → 201 { host }" },
@@ -280,7 +301,22 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         path: "/v1/hosts/:host/api/<path>",
         detail: "Passes the call to CLI Manager on that Mac and returns its answer. 409 host_disabled, 409 remote_api_off, 504 remote_timeout",
       },
-      { method: "GET", path: "/v1/group", detail: "{ mac, group, reaches } — your Macs as one group. Read only" },
+      { method: "GET", path: "/v1/group", detail: "{ mac, group, reaches, members, candidates, leaving }. group is null until you form a group." },
+      {
+        method: "POST",
+        path: "/v1/group/macs",
+        detail: "{ macs: [id or name] } → 201 { added, already, leftOut, group }. Use candidates that can already connect to each other. 409 needs_logins or needs_update.",
+      },
+      {
+        method: "GET",
+        path: "/v1/group/macs/:mac/removal",
+        detail: "Preview by member id or name → { plan }. Read plan.effects and plan.entries before removing a Mac. Nothing changes.",
+      },
+      {
+        method: "DELETE",
+        path: "/v1/group/macs/:mac",
+        detail: "No body or query. Returns { removed: true, plan }. Deletes Remote hosts entries on both sides and closes connections that use app-created logins. 409 this_mac.",
+      },
       { method: "GET", path: "/v1/sessions-from-other-macs", detail: "{ enabled }" },
       { method: "POST", path: "/v1/sessions-from-other-macs", detail: "enabled — may your other Macs run sessions here" },
     ],

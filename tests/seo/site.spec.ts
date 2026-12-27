@@ -5,6 +5,10 @@ import { onlySaved } from "../../lib/release-version"
 import savedReleases from "./fixtures/changelogs.json"
 
 const origin = "https://climanager.solhun.com"
+const userDocs = [
+  { path: "/docs/bots", title: "Bots" },
+  { path: "/docs/your-macs", title: "Your Macs" },
+]
 const releasesWithPictures = readdirSync("content/changelog").filter((name) => name.endsWith(".json")).map((name) => ({ version: name.replace(/\.json$/, "") }))
 // The pictures of a new release come before the fixtures know it.
 const releasesInSitemap = onlySaved(releasesWithPictures, savedReleases.map((release) => release.version)).map((release) => release.version)
@@ -20,7 +24,8 @@ test("all sitemap pages render distinct metadata and valid structured data witho
   const sitemap = await request.get("/sitemap.xml")
   expect(sitemap.status()).toBe(200)
   const urls = extract(await sitemap.text(), /<loc>([^<]+)<\/loc>/g)
-  expect(urls).toHaveLength(20 + releasesInSitemap.length)
+  expect(urls).toHaveLength(20 + userDocs.length + releasesInSitemap.length)
+  for (const doc of userDocs) expect(urls).toContain(origin + doc.path)
   for (const version of releasesInSitemap) expect(urls).toContain(`${origin}/changelog/${version}`)
   expect(new Set(urls).size).toBe(urls.length)
   const titles = new Set<string>()
@@ -51,6 +56,13 @@ test("all sitemap pages render distinct metadata and valid structured data witho
     expect(extract(html, /<h1\b[^>]*>([\s\S]*?)<\/h1>/g), route).toHaveLength(1)
     expect(html, route).not.toContain('href="https://fonts.googleapis.com/')
     const jsonld = extract(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).flatMap((raw) => JSON.parse(raw))
+    const doc = userDocs.find((entry) => entry.path === route)
+    if (doc) {
+      expect(meta(html, "og:title")).toBe(`${doc.title} | CLI Manager`)
+      expect(meta(html, "twitter:title")).toBe(meta(html, "og:title"))
+      expect(jsonld).toContainEqual(expect.objectContaining({ "@type": "TechArticle", headline: doc.title, url }))
+      expect(jsonld.find((entry) => entry["@type"] === "BreadcrumbList")?.itemListElement.at(-1).item).toBe(url)
+    }
     if (route.startsWith("/changelog/")) {
       expect(meta(html, "og:image"), route).toBe(`${origin}${route}/og.jpg`)
       expect((await request.get(`${route}/og.jpg`)).status(), route).toBe(200)
@@ -70,6 +82,7 @@ test("all sitemap pages render distinct metadata and valid structured data witho
   const llms = await (await request.get("/llms.txt")).text()
   expect(Buffer.byteLength(llms)).toBeLessThan(10_240)
   for (const guide of guides) expect(llms).toContain(`${origin}/guides/${guide.slug}`)
+  for (const doc of userDocs) expect(llms).toContain(origin + doc.path)
   expect(llms).not.toContain("no external data transmission")
   for (const path of ["/admin/feedback", "/admin/roadmap", "/admin/changelog"]) {
     const html = await (await request.get(path)).text()
@@ -103,6 +116,45 @@ test("changed pages are usable at desktop and mobile widths", async ({ page }) =
   await page.goto("/")
   expect(await page.evaluate(() => typeof window.gtag)).toBe("undefined")
 })
+
+for (const width of [1280, 390]) {
+  test(`read the user guides and follow their contents at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto("/docs")
+    for (const doc of userDocs) {
+      await expect(page.locator(`section[aria-labelledby="guides-heading"] a[href="${doc.path}"]`)).toBeVisible()
+    }
+    for (const doc of userDocs) {
+      if (width === 390) {
+        await page.getByRole("button", { name: "Open menu" }).click()
+        const menu = page.locator("#mobile-nav")
+        await menu.getByRole("button", { name: "Resources" }).click()
+        await expect(menu.getByRole("link", { name: "Changelog" })).toBeInViewport({ ratio: 1 })
+        await menu.getByRole("link", { name: doc.title, exact: true }).click()
+      } else {
+        const nav = doc.path === "/docs/bots" ? page.locator('section[aria-labelledby="guides-heading"]') : page.getByTestId("docs-sidebar")
+        await nav.locator(`a[href="${doc.path}"]`).click()
+      }
+      await expect(page.locator("h1")).toHaveText(doc.title)
+      const article = page.locator("article")
+      expect(await article.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+      const height = await article.evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + window.scrollY))
+      await page.screenshot({
+        path: `seo-results/screens/${doc.path.slice(1).replace("/", "--")}-${width}.png`,
+        fullPage: true,
+        clip: { x: 0, y: 0, width, height: height + 32 },
+      })
+      const toc = page.getByTestId(width === 390 ? "docs-toc-mobile" : "docs-sidebar")
+      if (width === 390) await toc.locator("summary").click()
+      const links = toc.locator('a[href^="#"]')
+      const ids = await article.locator("section").evaluateAll((sections) => sections.map((section) => "#" + section.id))
+      expect(ids.length).toBeGreaterThan(0)
+      expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")))).toEqual(ids)
+      await links.last().click()
+      await expect(article.locator("section").last()).toBeInViewport()
+    }
+  })
+}
 
 test("production analytics queues one initial page view, one navigation and a real download click", async ({ page, context }) => {
   await context.route(`${origin}/**`, async (route) => {

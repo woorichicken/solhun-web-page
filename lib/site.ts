@@ -14,3 +14,14 @@ export const SITE_HOST = new URL(SITE_URL).hostname
 
 // GA 는 "실제 프로덕션 도메인"에서만 추적한다(localhost·vercel.app 프리뷰 제외).
 export const PROD_HOSTS = Array.from(new Set([SITE_HOST, "climanager.solhun.com"]))
+
+export const API_DOCS_HREF = "/docs/ai-control-api"
+
+export const DOCS_LINKS = [
+  { href: API_DOCS_HREF, label: "AI Control API" },
+  { href: "/docs/bots", label: "Bots" },
+  { href: "/docs/your-macs", label: "Your Macs" },
+  { href: "/docs/how-it-runs", label: "How agents run" },
+  { href: "/docs/plugins", label: "Plugins" },
+  { href: "/docs/remote-hosts", label: "Remote hosts" },
+]

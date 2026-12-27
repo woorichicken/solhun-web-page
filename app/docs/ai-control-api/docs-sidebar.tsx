@@ -1,8 +1,11 @@
 "use client"
 
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { DOCS_LINKS } from "@/lib/site"
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 
-// AI Control API 가이드의 목차 — 넓은 화면은 왼쪽 사이드바, 좁은 화면은 접히는 「On this page」(제보 b2bbf880 · fa37d162).
+// 문서 목차 — 넓은 화면은 왼쪽 사이드바, 좁은 화면은 접히는 「On this page」(제보 b2bbf880 · fa37d162).
 // 큰 기능 묶음(group) 아래에 세부 절(item)이 오는 2단 구조다.
 
 export type DocsNavItem = { id: string; label: string }
@@ -96,6 +99,7 @@ function useSectionIds(groups: DocsNavGroup[]) {
 }
 
 export function DocsSidebar({ groups }: { groups: DocsNavGroup[] }) {
+  const pathname = usePathname()
   const ids = useSectionIds(groups)
   const activeId = useActiveSection(ids)
   const asideRef = useRef<HTMLElement>(null)
@@ -151,7 +155,7 @@ export function DocsSidebar({ groups }: { groups: DocsNavGroup[] }) {
         : {}
 
   return (
-    <aside ref={asideRef} aria-label="AI Control API sections" className="hidden lg:block relative" data-testid="docs-sidebar">
+    <aside ref={asideRef} aria-label="Documentation" className="hidden lg:block relative" data-testid="docs-sidebar">
       <div
         ref={navRef}
         style={navStyle}
@@ -160,6 +164,14 @@ export function DocsSidebar({ groups }: { groups: DocsNavGroup[] }) {
       >
         <nav aria-label="On this page">
           <NavList groups={groups} activeId={activeId} />
+        </nav>
+        <nav aria-label="Other guides" className="mt-6 flex flex-col gap-1 border-t border-[rgba(55,50,47,0.12)] pt-4">
+          <span className="text-[rgba(73,66,61,0.55)] text-[11px] font-semibold uppercase tracking-wider font-sans">Other guides</span>
+          {DOCS_LINKS.filter(({ href }) => href !== pathname).map(({ href, label }) => (
+            <Link key={href} href={href} className="text-[13px] leading-5 font-sans text-[#605A57] hover:text-[#37322F]">
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
     </aside>

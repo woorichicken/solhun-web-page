@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { API_DOCS_HREF, DOCS_LINKS } from "@/lib/site"
 
 // R2 다운로드 URL
 const DOWNLOAD_URLS = {
@@ -15,9 +16,6 @@ const DOWNLOAD_VERSION = /cli-manager-(\d+\.\d+\.\d+)-/.exec(DOWNLOAD_URLS.arm64
 
 const GITHUB_URL = "https://github.com/woorichicken/CLI_manager"
 
-// 에이전트가 앱을 조종하는 API 가이드 — 헤더 맨 위(넓은 화면)와 Resources 메뉴(좁은 화면·모바일) 두 곳에서 연다(제보 3ee2d0ba)
-const API_DOCS_HREF = "/docs/ai-control-api"
-
 // 네비게이션 메뉴 데이터
 const NAV_MENUS = {
   resources: {
@@ -25,10 +23,7 @@ const NAV_MENUS = {
     items: [
       { href: "/docs", label: "Docs" },
       { href: "/guides", label: "Workflow guides" },
-      { href: API_DOCS_HREF, label: "AI Control API" },
-      { href: "/docs/how-it-runs", label: "How agents run" },
-      { href: "/docs/plugins", label: "Plugins" },
-      { href: "/docs/remote-hosts", label: "Remote hosts" },
+      ...DOCS_LINKS,
       { href: "/gallery", label: "Gallery" },
       { href: "/changelog", label: "Changelog" },
     ],
@@ -300,21 +295,22 @@ export function SiteHeader() {
                 </svg>
               </button>
 
-              {/* 확장된 하위 메뉴 — 항목 6개(Resources: 한 줄 40px + 간격 4px + 위아래 4px = 268px)가 다 보이도록 max-h-72(288px). max-h-60 은 6개에서 잘리고, max-h-40 이면 네 번째가 잘린다 */}
               <div
-                className={`overflow-hidden transition-all duration-200 ${mobileExpandedMenu === menuKey ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'}`}
+                className={`grid transition-all duration-200 ${mobileExpandedMenu === menuKey ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] invisible opacity-0'}`}
               >
-                <div className="pl-4 py-1 flex flex-col gap-1">
-                  {NAV_MENUS[menuKey].items.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setIsSidebarOpen(false)}
-                      className="px-4 py-2.5 rounded-lg text-[rgba(49,45,43,0.80)] text-sm hover:bg-[rgba(55,50,47,0.05)] hover:text-[#2F3037] transition-all duration-200"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
+                <div className="overflow-hidden">
+                  <div className="pl-4 py-1 flex flex-col gap-1">
+                    {NAV_MENUS[menuKey].items.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="px-4 py-2.5 rounded-lg text-[rgba(49,45,43,0.80)] text-sm hover:bg-[rgba(55,50,47,0.05)] hover:text-[#2F3037] transition-all duration-200"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

@@ -12,7 +12,7 @@ import { OpenAllGroupsButton, OpenLinkedGroup } from "./reference-groups"
 import { TOOLS_BY_GROUP } from "./tools"
 
 // What this page must match: CLImanger src/main (ControlApiServer.ts, controlApiMcp.ts, ControlApiService.ts) and
-// docs/architecture/control-api.md. Last read against v1.66.0 (2026-12-28).
+// docs/architecture/control-api.md. Last read against v1.67.0 (2026-12-29).
 // Routes and tool names are compared by scripts/check-control-api.mjs --ref <version>; the sentences are not.
 
 const PAGE_TITLE = "AI Control API"
@@ -60,7 +60,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-27",
+  dateModified: "2026-12-29",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -866,6 +866,11 @@ export default function AiControlApiPage() {
               can contain up to 8,000 characters.
             </P>
             <P>
+              Since v1.67 a hook can be shared with the Macs in your group: add <Code>&quot;macs&quot;: &quot;group&quot;</Code> or
+              a list of Mac ids from <Code>GET /v1/hooks</Code>. Each Mac reads its own copy of a file named with{" "}
+              <Code>@~/path</Code>; a shared hook does not take other absolute paths.
+            </P>
+            <P>
               Any agent with API access can change a hook. In <strong>Settings → Hooks</strong>, see who
               changed it last and use <strong>Undo</strong> to reverse that change. See the{" "}
               <To id="ref-hooks">hook routes and tools</To> for targets and undo limits.
@@ -1322,6 +1327,7 @@ export default function AiControlApiPage() {
                 ["v1.64", "409 screen_behind"],
                 ["v1.65", "Text hooks, adding Macs to a group and previewing or removing a member"],
                 ["v1.66", "Read-only copies of bot notes from other Macs in a group"],
+                ["v1.67", "Hooks shared with a group of Macs, which messages Chat shows, checklist tags, notices that ask for a reply, pins"],
               ]}
             />
             <P>

@@ -36,7 +36,7 @@ const PAGES: SitemapPage[] = [
     changeFrequency: "monthly",
     priority: 0.7,
   })),
-  { path: "/docs/ai-control-api", updatedAt: "2026-12-27", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/docs/ai-control-api", updatedAt: "2026-12-29", changeFrequency: "monthly", priority: 0.7 },
   { path: "/docs/bots", updatedAt: "2026-12-27", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/your-macs", updatedAt: "2026-12-27", changeFrequency: "monthly", priority: 0.6 },
   { path: "/docs/how-it-runs", updatedAt: "2026-12-26", changeFrequency: "monthly", priority: 0.6 },

@@ -43,7 +43,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "POST",
         path: "/v1/sessions",
         detail:
-          "path or workspaceId; template or command; name, prompt, refuseDraft, force, focus; folder, ephemeral, sessionFolder; role, tags; host, remoteCwd → { session, workspace, createdWorkspace, terminalStarted, promptSent, promptPending?, promptRefused?, note? }",
+          "path or workspaceId; template or command; name, prompt, deferNotices, refuseDraft, force, focus; folder, ephemeral, sessionFolder; role, tags; host, remoteCwd → { session, workspace, createdWorkspace, terminalStarted, promptSent, promptPending?, promptRefused?, note? }",
       },
       { method: "GET", path: "/v1/sessions/:id", detail: "The session" },
       { method: "GET", path: "/v1/sessions/:id/output", detail: "?mode=screen|tail &lines= &controlledOnly=1 → { session, mode, cols, rows, lines[] }" },
@@ -51,7 +51,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "GET",
         path: "/v1/sessions/:id/turns",
         detail:
-          "?limit= (default 20, max 200) &controlledOnly=1 → { session, agent, conversationId, total, truncated, working, turns[] } — oldest first, read from the agent's transcript. Not masked. 404 no_conversation",
+          "?limit= (default 20, max 200) &before=<turn number> &controlledOnly=1 → { session, agent, conversationId, total, truncated, working, turns[] } — oldest first, read from the agent's transcript. before reads the page that ends just before that turn (from 0) and adds start. Not masked. 404 no_conversation",
       },
       {
         method: "POST",
@@ -67,6 +67,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         path: "/v1/sessions/:id/labels",
         detail: "role (lead | work | talk | watch, or null to clear), tags[] (replaces the list, [] clears) — a label change: no AI mark, no relation",
       },
+      { method: "POST", path: "/v1/sessions/:id/pin", detail: "pinned (true | false) — on this Mac only, also for a session that runs on another Mac" },
       { method: "POST", path: "/v1/sessions/:id/release", detail: "Hands the session to you and clears the AI mark" },
       {
         method: "POST",
@@ -76,7 +77,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       {
         method: "DELETE",
         path: "/v1/sessions/:id",
-        detail: "Ends the terminal — any session. ?refuseDraft=1 refuses over an unsent draft (409 input_busy); ?handTo=<id> copies its Related pairs first",
+        detail: "Ends the terminal — any session. ?refuseDraft=1 refuses over an unsent draft (409 input_busy); ?handTo=<id> copies its Related pairs first. A session another Mac opened only leaves this Mac's list (detached: true) and keeps running there",
       },
     ],
   },
@@ -125,9 +126,9 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     summary: "Tell many sessions one thing for a while",
     endpoints: [
       { method: "GET", path: "/v1/notices", detail: "Every notice with each target session's state. ?mine=1 or ?session=<id>: only the ones in effect for that session" },
-      { method: "POST", path: "/v1/notices", detail: "text, to ({ all } or sessions, folders, tags, roles), one of until | days | untilReleased, macs? → 201 { notice }" },
+      { method: "POST", path: "/v1/notices", detail: "text, to ({ all } or sessions, folders, tags, roles), one of until | days | untilReleased, requestReply? (default false), macs? → 201 { notice }" },
       { method: "GET", path: "/v1/notices/:notice", detail: "{ notice }" },
-      { method: "PATCH", path: "/v1/notices/:notice", detail: "Any of text, to, until | days | untilReleased. 409 released", alsoPost: true },
+      { method: "PATCH", path: "/v1/notices/:notice", detail: "Any of text, to, requestReply, until | days | untilReleased. 409 released", alsoPost: true },
       { method: "POST", path: "/v1/notices/:notice/release", detail: "Ends it. sessions?, text? — only the sessions you name get a release line" },
       { method: "DELETE", path: "/v1/notices/:notice", detail: "Deletes the notice and its record; lines already typed stay" },
     ],
@@ -135,22 +136,30 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "ref-hooks",
     title: "Text hooks",
-    summary: "Add text when Claude Code starts a session or compacts a conversation",
+    summary: "Add text when Claude Code starts a session or compacts a conversation, on this Mac or on the Macs in your group",
     endpoints: [
-      { method: "GET", path: "/v1/hooks", detail: "{ hooks[], removed[], problem? }. Check change, added and canUndo on each hook." },
+      { method: "GET", path: "/v1/hooks", detail: "{ hooks[], removed[], receiving, group?, recovery?, problem? }. Each hook has id, ownerId, macs, muted, change, added and canUndo; a shared one has rev. Mac ids are in group.macs[]." },
       {
         method: "POST",
         path: "/v1/hooks",
-        detail: "name, text, for, when?, enabled? → 201 { hook, problem? }. Use { all: true } or lists of bots, tags, roles or sessionIds in for. Up to 50 hooks.",
+        detail: "name, text, for, when?, enabled?, macs? → 201 { hook, problem? }. Use { all: true } or lists of bots, tags, roles or sessionIds in for. macs: \"local\" (default), \"group\" or a list of Mac ids; only local hooks take sessionIds. Up to 50 hooks.",
       },
       {
         method: "PATCH",
         path: "/v1/hooks/:hook",
-        detail: "Send only changed fields. Supplying for replaces all targets. Returns { hook, problem? }. 404 unknown_hook.",
+        detail: "Send only changed fields. Supplying for replaces all targets. A shared hook needs ?ownerId=&rev= from the list; 409 changed_since when it changed. Returns { hook, problem? }. 404 unknown_hook.",
         alsoPost: true,
       },
-      { method: "DELETE", path: "/v1/hooks/:hook", detail: "Remove by id → { hook, problem? }. The last 20 removals are kept for up to 7 days." },
-      { method: "POST", path: "/v1/hooks/:hook/undo", detail: "Undo the last change by id → { hook, problem? }. This can restore a removed hook or remove a new one." },
+      { method: "DELETE", path: "/v1/hooks/:hook", detail: "Remove by id, on every Mac it was shared with → { hook, problem? }. A shared hook needs ?ownerId=&rev=. The last 20 removals are kept for up to 7 days." },
+      { method: "POST", path: "/v1/hooks/:hook/undo", detail: "Undo the last change by id → { hook, problem? }. This can restore a removed hook or remove a new one. A shared hook needs ?ownerId=&rev=." },
+      { method: "POST", path: "/v1/hooks/:hook/mute", detail: "muted (true | false) — pauses a shared hook on this Mac only, even while the Mac that owns it is off" },
+      { method: "POST", path: "/v1/hooks/receive", detail: "receiving (true | false) — false removes the hooks other Macs shared with this one → { receiving, problem? }" },
+      {
+        method: "POST",
+        path: "/v1/hooks/recover",
+        detail:
+          "token from recovery.token → { recovered: true, problem? }. Replaces this Mac's shared hooks on the other Macs with its current list; what is missing here is removed there. Read the list first. 409 changed_since",
+      },
     ],
   },
   {
@@ -158,10 +167,10 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "Checklists",
     summary: "Plans, assigned items, questions and answers",
     endpoints: [
-      { method: "GET", path: "/v1/checklists", detail: "?status=open|done|all (default open) &project=" },
-      { method: "POST", path: "/v1/checklists", detail: "title, items?, due?, project? — an open checklist of that title is reused" },
+      { method: "GET", path: "/v1/checklists", detail: "?status=open|done|all (default open) &project= &tag=" },
+      { method: "POST", path: "/v1/checklists", detail: "title, items?, due?, project?, tags? — an open checklist of that title is reused" },
       { method: "GET", path: "/v1/checklists/:checklist", detail: "By id or title → { checklist, rev, headRev, itemRevs }" },
-      { method: "POST", path: "/v1/checklists/:checklist", detail: "title, due, project (null clears)" },
+      { method: "POST", path: "/v1/checklists/:checklist", detail: "title, tags (replaces the list, [] clears), due, project (null clears)" },
       { method: "DELETE", path: "/v1/checklists/:checklist", detail: "Removes the checklist" },
       { method: "POST", path: "/v1/checklists/:checklist/items", detail: "items (one or a list, each a string or { text, assignee?, doneMeans? }) or text — known text is skipped" },
       {
@@ -334,7 +343,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
   {
     id: "ref-settings",
     title: "Settings",
-    summary: "Settings, quick replies, shortcuts and the Claude account",
+    summary: "Settings, which messages Chat shows, quick replies, shortcuts and the Claude account",
     endpoints: [
       { method: "GET", path: "/v1/settings", detail: "{ settings, keys, elsewhere } — every value, and whether the API may change it" },
       {
@@ -343,6 +352,20 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         detail: "{ <key>: value } — all or nothing, null goes back to the default. 403 setting_locked, 400 unknown_setting",
         alsoPost: true,
       },
+      { method: "GET", path: "/v1/chat-visibility", detail: "How Chat shows each kind of message: { messageVisibility } with notice, autocron, finished, other, hook and taskResult" },
+      { method: "GET", path: "/v1/chat-visibility/:kind", detail: "{ kind, action }" },
+      { method: "PATCH", path: "/v1/chat-visibility/:kind", detail: "action: show | dim | hide — on this Mac and its phones. The agent still gets every message" },
+      { method: "POST", path: "/v1/chat-visibility/preview", detail: "text, kind? → { action, rule?, kind? } — tries a message; nothing is sent or saved" },
+      { method: "GET", path: "/v1/hide-rules", detail: "{ rules } in order, each with id, name, text, match, action, enabled, index and rev. The longest matching text wins, over the kind" },
+      { method: "GET", path: "/v1/hide-rules/:id", detail: "{ rule }. 404 hide_rule_not_found" },
+      {
+        method: "POST",
+        path: "/v1/hide-rules",
+        detail:
+          "name, text, id?, match? (startsWith | contains), action? (hide | dim), enabled?, index? → { rule, rules, created }. The same rule again is kept once. Up to 100",
+      },
+      { method: "PATCH", path: "/v1/hide-rules/:id", detail: "?rev= from the list, and only what changes; index moves it. 409 hide_rule_changed when it changed" },
+      { method: "DELETE", path: "/v1/hide-rules/:id", detail: "?rev= from the list → { rules }. 409 hide_rule_changed" },
       { method: "GET", path: "/v1/quick-replies", detail: "The one-tap replies over an empty Chat box, in order" },
       { method: "POST", path: "/v1/quick-replies", detail: "text, color?, index? — at most 8" },
       { method: "PATCH", path: "/v1/quick-replies/:reply", detail: "text?, color?, index? — by id or text", alsoPost: true },

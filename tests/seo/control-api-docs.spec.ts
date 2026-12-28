@@ -58,7 +58,7 @@ for (const width of [1280, 390]) {
       await expect(group).toHaveAttribute("open", "")
       await expect(group.locator("summary")).toBeInViewport()
       if (id === "hooks") {
-        await expect(group.locator("summary")).toContainText("5 tools · 6 routes")
+        await expect(group.locator("summary")).toContainText("8 tools · 9 routes")
         await expect(group.locator("tr").filter({ hasText: "PATCH" })).toContainText("POST works too")
         await expect(group.getByText("undo_hook", { exact: true })).toBeVisible()
       } else if (id === "bots") {

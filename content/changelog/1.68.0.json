@@ -1,0 +1,121 @@
+{
+  "version": "1.68.0",
+  "previousVersion": "1.67.0",
+  "updatedAt": "2026-12-30",
+  "ogImage": "/changelog/1.68.0/og.jpg",
+  "changes": [
+    {
+      "id": "inbox-tab",
+      "title": "Answer requests in the Inbox tab",
+      "description": "Click the bell to open the Inbox tab. Pick a request on the left, and its session opens beside it, so you can answer there without leaving the list.",
+      "highlight": null,
+      "part": null,
+      "before": {
+        "src": "/changelog/1.68.0/inbox-tab-before.webp",
+        "width": 1800,
+        "height": 1600,
+        "alt": "A small list of requests under the bell",
+        "full": null
+      },
+      "after": {
+        "src": "/changelog/1.68.0/inbox-tab-after.webp",
+        "width": 1800,
+        "height": 1600,
+        "alt": "Requests on the left, and the picked one with its session and message box on the right",
+        "full": null
+      }
+    },
+    {
+      "id": "sidebar-leads",
+      "title": "Switch between bots and leads",
+      "description": "Choose Leads above the bots in the sidebar to list your lead sessions. The number shows how many sessions work under each one.",
+      "highlight": null,
+      "part": {
+        "left": 0,
+        "top": 68.5,
+        "width": 29.7,
+        "height": 31.5
+      },
+      "before": {
+        "src": "/changelog/1.68.0/sidebar-leads-before.webp",
+        "width": 534,
+        "height": 504,
+        "alt": "The Bots section of the sidebar, with bots only",
+        "full": {
+          "src": "/changelog/1.68.0/sidebar-leads-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.68.0/sidebar-leads-after.webp",
+        "width": 534,
+        "height": 504,
+        "alt": "The same section switched to Leads, with two lead sessions",
+        "full": {
+          "src": "/changelog/1.68.0/sidebar-leads-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "checklist-star",
+      "title": "Star a checklist to keep it first",
+      "description": "Click the star beside a checklist in the Checklists tab. Starred lists stay above the others.",
+      "highlight": null,
+      "part": {
+        "left": 29.7,
+        "top": 10.5,
+        "width": 70.3,
+        "height": 37.5
+      },
+      "before": {
+        "src": "/changelog/1.68.0/checklist-star-before.webp",
+        "width": 1266,
+        "height": 600,
+        "alt": "Three checklists, with Publish the guide at the bottom",
+        "full": {
+          "src": "/changelog/1.68.0/checklist-star-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.68.0/checklist-star-after.webp",
+        "width": 1266,
+        "height": 600,
+        "alt": "Publish the guide with a yellow star, first of the three checklists",
+        "full": {
+          "src": "/changelog/1.68.0/checklist-star-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "checklist-copy",
+      "title": "Copy the checklists you pick",
+      "description": "Point at a checklist and tick its box. Tick more if you like, then choose Copy for plain text or Copy for agent to hand them to an agent.",
+      "highlight": null,
+      "part": {
+        "left": 29.7,
+        "top": 16.2,
+        "width": 70.3,
+        "height": 83.8
+      },
+      "before": null,
+      "after": {
+        "src": "/changelog/1.68.0/checklist-copy-after.webp",
+        "width": 1266,
+        "height": 872,
+        "alt": "Two ticked checklists, with Copy and Copy for agent below the list",
+        "full": {
+          "src": "/changelog/1.68.0/checklist-copy-after-full.webp",
+          "width": 1800,
+          "height": 1040
+        }
+      }
+    }
+  ]
+}

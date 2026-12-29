@@ -70,8 +70,11 @@ function prepareFiles({ home, climHome, bin, transcript }, workMs, asks) {
   }));
 }
 
-/** `workMs`: how long the pretend agent works on a message. `asks`: changes its script, for a question in the words of the scene. */
-export async function openDemo({ settings = {}, config = {}, workMs = 300, asks } = {}) {
+/**
+ * `workMs`: how long the pretend agent works on a message. `asks`: changes its script, for a question in the words of the scene.
+ * `env` and `prepare`: what the scenes need besides, set and made before the app starts.
+ */
+export async function openDemo({ settings = {}, config = {}, workMs = 300, asks, env = {}, prepare } = {}) {
   const agentSession = (id, name, folder, conversation) => ({ id, name, cliSessionId: conversation, cliToolName: 'claude', cliCommand: path.join(DEMO_ROOT, 'bin', folder, 'claude') });
   const demo = await launchDemo({
     sessions: {
@@ -83,9 +86,12 @@ export async function openDemo({ settings = {}, config = {}, workMs = 300, asks 
     config: { onboarding: { whatsNewSeen: seenTips() }, ...config },
     env: {
       CLIMANAGER_PHONE_TAILSCALE_STATUS: path.join(DEMO_ROOT, 'tailscale.json'), CLIMANAGER_TEST_MAC_NAME: 'MacBook', CLAUDE_CONFIG_DIR: path.join(DEMO_ROOT, 'home/.claude'),
-      CLIMANAGER_DICTATION_HELPER: MICROPHONE, FAKE_DICTATION_MODE: 'ok', FAKE_DICTATION_WORDS: DICTATED,
+      CLIMANAGER_DICTATION_HELPER: MICROPHONE, FAKE_DICTATION_MODE: 'ok', FAKE_DICTATION_WORDS: DICTATED, ...env,
     },
-    prepare: (places) => prepareFiles(places, workMs, asks),
+    prepare: (places) => {
+      prepareFiles(places, workMs, asks);
+      prepare?.(places);
+    },
   });
   const { app, page, api } = demo;
   page.setDefaultTimeout(15_000);
@@ -168,8 +174,9 @@ export async function takePicture(page, file, clip) {
   fs.writeFileSync(file, png);
 }
 
-/** Kinds of private words on the page (private.mjs). A terminal's words are drawn, not written: those are read from the finished picture. */
-export async function privateWordsIn(page) {
+/** Kinds of private words on the page (private.mjs). A terminal's words are drawn, not written: those are read from the finished picture.
+ * `appWords`: the app's own words on this screen that are also the name of something on this Mac. The finished picture is read without this list. */
+export async function privateWordsIn(page, appWords = []) {
   const words = await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('input, textarea, select')].map((field) => field.value)].join('\n'));
-  return privateKindsIn(words);
+  return privateKindsIn(appWords.reduce((text, own) => text.replaceAll(own, ''), words));
 }

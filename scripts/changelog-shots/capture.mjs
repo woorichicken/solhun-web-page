@@ -55,7 +55,7 @@ async function shootSide(side) {
       const isShown = () => scene.shown({ ...demo, side, page });
       await demo.until(`${scene.id} (${side}): what the picture is about`, isShown);
       await demo.wait(500);
-      const found = await privateWordsIn(page);
+      const found = await privateWordsIn(page, scene.appWords);
       if (found.length > 0) throw new Error(`${scene.id} (${side}) shows ${found.join(', ')}; the picture was not taken`);
       if (scene.clip) await takePicture(page, draftOf(scene, side, 'part'), scene.clip);
       await takePicture(page, draftOf(scene, side, 'full'));

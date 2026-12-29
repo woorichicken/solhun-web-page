@@ -21,6 +21,8 @@ Before it, with the release notes: write what looks different and get it onto `m
 - The same steps run in both apps. Use `side` only for a control that one of them does not have.
 - `clip` cuts the same part out of both; the whole window is kept for Enlarge. Without `clip` the whole window is the picture; mark the changed part with `highlight` (percent).
 - `isNew: true` when there was nothing before. It gets one picture, marked New.
+- `demoOptions()` may give `env` and `prepare()`: variables for the app, and files made before it starts (a pretend `ssh`, a Git repository).
+- `appWords`: words the app itself has on that screen which are also a name on this Mac. Only the page is read without them, the finished picture is not.
 - `shown()` says what must be on the screen, on each side. The picture waits for it and is thrown away when it is no longer true afterwards.
   Wait with `until()` in `run()` too, not for a time.
 

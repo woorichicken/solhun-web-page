@@ -18,6 +18,8 @@ const SHORTEST_NAME = 5;
 // A name that is one plain English word tells nothing either. The system's word list is from 1934.
 const WORD_LIST = '/usr/share/dict/words';
 const NEWER_WORDS = ['inbox', 'website', 'plugin', 'changelog', 'backend', 'frontend'];
+// A folder that the app itself makes on every Mac with sessions of another one. Its settings say «Sessions from other Macs».
+const NAMES_BY_THE_APP = ['From other Macs'];
 const SMALLEST_OCR_WIDTH = 1500;
 const READERS = 4;
 const PICTURE_NAME = /^[a-z0-9-]+\.(webp|jpg)$/;
@@ -61,7 +63,7 @@ export function realNames() {
   const user = os.userInfo().username;
   const always = [os.hostname().replace(/\.local$/, ''), user, gitValue('user.name'), gitValue('user.email')];
   const madeUp = MADE_UP_SOURCES.map((file) => fs.readFileSync(file, 'utf8')).join('\n');
-  const plainWords = new Set([...(fs.existsSync(WORD_LIST) ? fs.readFileSync(WORD_LIST, 'utf8').split('\n') : []), ...NEWER_WORDS]);
+  const plainWords = new Set([...(fs.existsSync(WORD_LIST) ? fs.readFileSync(WORD_LIST, 'utf8').split('\n') : []), ...NEWER_WORDS, ...NAMES_BY_THE_APP]);
   const fromApp = [...namesInTheApp(), ...namesOfBots()].filter((name) => typeof name === 'string' && name.trim().length >= SHORTEST_NAME)
     .filter((name) => !plainWords.has(name.trim()) && !holds(madeUp, name.trim()) && !squeezed(madeUp).includes(squeezed(name)));
   return [...new Set([...always, ...fromApp].map((name) => name?.trim()).filter(Boolean))];

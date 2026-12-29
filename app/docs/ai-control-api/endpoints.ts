@@ -370,6 +370,8 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       { method: "POST", path: "/v1/quick-replies", detail: "text, color?, index? — at most 8" },
       { method: "PATCH", path: "/v1/quick-replies/:reply", detail: "text?, color?, index? — by id or text", alsoPost: true },
       { method: "DELETE", path: "/v1/quick-replies/:reply", detail: "Removes it; the others stay" },
+      { method: "GET", path: "/v1/quick-reply-source", detail: "Whose list this Mac uses, and the Macs you can pick → { from, macs, list, problem }" },
+      { method: "PATCH", path: "/v1/quick-reply-source", detail: "from: a Mac's id or name, or null for this Mac's own list" },
       { method: "GET", path: "/v1/keyboard-shortcuts", detail: "Every action with its keys, its default and whether it was changed" },
       { method: "GET", path: "/v1/keyboard-shortcuts/:action", detail: "One action" },
       { method: "PATCH", path: "/v1/keyboard-shortcuts/:action", detail: "modifiers, code. 409 shortcut_in_use", alsoPost: true },

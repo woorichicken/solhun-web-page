@@ -147,6 +147,7 @@ export const TOOLS_BY_GROUP: Record<string, McpTool[]> = {
     { name: "add_quick_reply", does: "Add one" },
     { name: "update_quick_reply", does: "Change one" },
     { name: "remove_quick_reply", does: "Remove one" },
+    { name: "quick_reply_source", does: "See or pick the Mac whose quick replies this one uses" },
     { name: "list_keyboard_shortcuts", does: "Every action and its keys" },
     { name: "set_keyboard_shortcut", does: "Give an action other keys" },
     { name: "reset_keyboard_shortcut", does: "Back to its default" },

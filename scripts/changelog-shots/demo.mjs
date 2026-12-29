@@ -44,14 +44,16 @@ async function until(what, isTrue) {
 }
 const projectDir = (home, cwd) => path.join(home, '.claude/projects', cwd.replace(/[^A-Za-z0-9]/g, '-'));
 
-function prepareFiles({ home, climHome, bin, transcript }, workMs) {
+function prepareFiles({ home, climHome, bin, transcript }, workMs, asks) {
+  const mock = asks ? path.join(bin, 'asking-agent.cjs') : MOCK;
+  if (asks) fs.writeFileSync(mock, asks(fs.readFileSync(MOCK, 'utf8')).replace(/require\('\.\.?\/[^']+'\)/g, (call) => `require('${path.resolve(path.dirname(MOCK), call.slice(9, -2))}')`));
   const agent = (name, cwd, conversation, lines) => {
     const file = path.join(projectDir(home, cwd), `${conversation}.jsonl`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, lines);
     const command = path.join(bin, name, 'claude');
     fs.mkdirSync(path.dirname(command), { recursive: true });
-    fs.writeFileSync(command, `#!/bin/sh\nexec '${process.execPath}' '${MOCK}' --transcript '${file}' --continue --work-ms ${workMs} "$@"\n`, { mode: 0o755 });
+    fs.writeFileSync(command, `#!/bin/sh\nexec '${process.execPath}' '${mock}' --transcript '${file}' --continue --work-ms ${workMs} "$@"\n`, { mode: 0o755 });
   };
   agent('chat', WT_PATH, CHAT_CONVERSATION_ID, transcript);
   agent('plan', DOCS_PATH, PLAN_CONVERSATION_ID, '');
@@ -68,8 +70,8 @@ function prepareFiles({ home, climHome, bin, transcript }, workMs) {
   }));
 }
 
-/** `workMs`: how long the pretend agent works on a message. */
-export async function openDemo({ settings = {}, config = {}, workMs = 300 } = {}) {
+/** `workMs`: how long the pretend agent works on a message. `asks`: changes its script, for a question in the words of the scene. */
+export async function openDemo({ settings = {}, config = {}, workMs = 300, asks } = {}) {
   const agentSession = (id, name, folder, conversation) => ({ id, name, cliSessionId: conversation, cliToolName: 'claude', cliCommand: path.join(DEMO_ROOT, 'bin', folder, 'claude') });
   const demo = await launchDemo({
     sessions: {
@@ -83,7 +85,7 @@ export async function openDemo({ settings = {}, config = {}, workMs = 300 } = {}
       CLIMANAGER_PHONE_TAILSCALE_STATUS: path.join(DEMO_ROOT, 'tailscale.json'), CLIMANAGER_TEST_MAC_NAME: 'MacBook', CLAUDE_CONFIG_DIR: path.join(DEMO_ROOT, 'home/.claude'),
       CLIMANAGER_DICTATION_HELPER: MICROPHONE, FAKE_DICTATION_MODE: 'ok', FAKE_DICTATION_WORDS: DICTATED,
     },
-    prepare: (places) => prepareFiles(places, workMs),
+    prepare: (places) => prepareFiles(places, workMs, asks),
   });
   const { app, page, api } = demo;
   page.setDefaultTimeout(15_000);

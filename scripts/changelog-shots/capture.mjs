@@ -119,7 +119,7 @@ async function takeAll() {
   });
   if (picked.includes(scenes[0])) {
     const cover = draftOf(scenes[0], 'after', scenes[0].clip ? 'part' : 'full');
-    execFileSync('magick', [cover, '-resize', '1200x630^', '-gravity', 'south', '-extent', '1200x630', '-strip', '-quality', '84', path.join(SITE, 'public/changelog', version, 'og.jpg')]);
+    execFileSync('magick', [cover, '-resize', '1200x630^', '-gravity', 'north', '-extent', '1200x630', '-strip', '-quality', '84', path.join(SITE, 'public/changelog', version, 'og.jpg')]);
   }
   const updatedAt = new Date().toLocaleDateString('sv-SE');
   fs.writeFileSync(contentFile, `${JSON.stringify({ version, previousVersion, updatedAt, ogImage: `/changelog/${version}/og.jpg`, changes }, null, 2)}\n`);

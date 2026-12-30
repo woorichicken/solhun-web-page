@@ -45,7 +45,7 @@ const articleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-17",
+  dateModified: "2026-12-30",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },

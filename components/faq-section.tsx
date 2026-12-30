@@ -36,7 +36,7 @@ export default function FAQSection() {
           <div className="w-full text-[#605A57] text-base font-normal leading-7 font-sans">
             Everything you need to know about{" "}
             <br className="hidden md:block" />
-            managing your CLI agents with Solhun.
+            managing your CLI agents with CLI Manager.
           </div>
         </div>
 

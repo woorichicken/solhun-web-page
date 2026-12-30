@@ -5,8 +5,8 @@ import { useState } from "react"
 
 // 공유용 에이전트 스킬 — 설치 명령은 저장소 README 의 것을 그대로 쓴다(README 가 바뀌면 같이 바꾼다).
 const API_GUIDE_PATH = "/docs/ai-control-api"
-const SKILL_REPO_URL = "https://github.com/woorichicken/climanager-session"
-const SKILL_INSTALL_COMMAND = "npx skills add woorichicken/climanager-session@climanager-session"
+const SKILL_REPO_URL = "https://github.com/woorichicken/skills/tree/main/skills/climanager-session"
+const SKILL_INSTALL_COMMAND = "npx skills add woorichicken/skills@climanager-session"
 // 「복사됨」 표시를 되돌리기까지의 시간
 const COPIED_RESET_MS = 1500
 
@@ -64,8 +64,8 @@ export function AgentSkillCard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-sans text-[#605A57]">
-          {/* 기능별 최소 버전은 공개 스킬 SKILL.md 기능표(inbox 1.18 · 폴더 1.21 · 체크리스트 1.24 · fork 1.31 · Autocron 1.34) — fb-1122 oss-skill 보고 */}
-          <span>Needs CLI Manager v1.10+ with Settings › Agents › AI Control API on (v1.34+ for inbox, checklists, folders, fork and schedules).</span>
+          {/* AI Control API 는 새 설치에서 기본으로 켜져 있다(v1.52.0부터). 기능별 최소 버전은 공개 스킬 SKILL.md 기능표에 있다 */}
+          <span>Works with the current app as is. You can also install it in Settings › Agents › Agent Skill.</span>
           {/* 가이드는 사이트 안에 있다 — GitHub README 만 가리키면 「API 가이드가 필요하다」는 제보가 나온다(127fd659) */}
           <Link
             href={API_GUIDE_PATH}

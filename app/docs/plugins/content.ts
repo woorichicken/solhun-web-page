@@ -1,7 +1,7 @@
 // 「Writing a plugin」 본문 — 영어 · 한국어 두 벌. 화면 코드(view.tsx · diagram.tsx)는 글을 갖지 않는다.
 // 글 안의 `코드` 는 코드 모양으로, [글](href:/경로) 는 사이트 안 링크로 그린다(view.tsx 의 Rich).
 // 정본은 CLI Manager 저장소의 docs/architecture/plugins.md(계약) · docs/decisions/0016(신뢰 모델) · tests/fixtures/plugins/hello-todos(예제).
-// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 은 앱 1.53.0(2026-12-18), `mentions.trigger` 는 1.55, API 설치·재시작은 1.56 — 1.64.0(2026-12-26)과 대조했고, 폰의 메뉴는 1.66.0(2026-12-28)이다. 정본에 없는 동작은 쓰지 않는다.
+// 기준: 앱 1.40.0(2026-11-30), 「Panel feedback」 은 앱 1.48.0, `usage` 는 1.65.0, `mentions.trigger` 는 1.55, API 설치·재시작은 1.56 — 폰의 메뉴는 1.66.0이고, 1.68.0(2026-12-30)과 대조했다. 정본에 없는 동작은 쓰지 않는다.
 import type { DocsNavGroup } from "../ai-control-api/docs-sidebar"
 import {
   MANIFEST_FULL,
@@ -13,6 +13,8 @@ import {
   MINI_TREE,
   PANEL_CALL,
   PROTOCOL_LINES,
+  USAGE_ANSWER,
+  USAGE_MANIFEST,
 } from "./code"
 
 export type Lang = "en" | "ko"
@@ -54,6 +56,7 @@ export type Content = {
     server: [string, string]
     panel: [string, string]
     mentions: [string, string]
+    usage: [string, string]
     app: [string, string]
     switches: [string, string]
     points: Point[]
@@ -74,7 +77,7 @@ const en: Content = {
   },
   title: "Writing a plugin",
   lead:
-    "A plugin is a folder that adds a panel, an @ menu group, or both to CLI Manager. A small server process answers it; you ship plain JavaScript and HTML — no build step runs on the app's side.",
+    "A plugin is a folder that adds a panel, an @ menu group or usage numbers to CLI Manager. A small server process answers it; you ship plain JavaScript and HTML — no build step runs on the app's side.",
   nav: [
     { label: "Start", items: [
       { id: "what", label: "What a plugin is" },
@@ -85,6 +88,7 @@ const en: Content = {
       { id: "server", label: "Server protocol" },
       { id: "panel", label: "Panel" },
       { id: "mentions", label: "@ mentions" },
+      { id: "usage", label: "Usage numbers" },
       { id: "feedback", label: "Panel feedback" },
     ] },
     { label: "Ship it", items: [
@@ -99,7 +103,7 @@ const en: Content = {
       id: "what",
       title: "What a plugin is",
       blocks: [
-        { kind: "p", text: "A plugin is a folder with a `climanager-plugin.json` file. It can have three parts, and each one is optional:" },
+        { kind: "p", text: "A plugin is a folder with a `climanager-plugin.json` file. It can have four parts, and each one is optional:" },
         { kind: "diagram" },
         {
           kind: "table",
@@ -109,10 +113,11 @@ const en: Content = {
               ["`server`", "Answers method calls — from the `@` menu and from the panel.", "A process beside the app: the app's own executable running as Node 22, with your account's rights."],
               ["`panel`", "A page shown as a tab in the main tab row, or beside a session in split view.", "A sandboxed frame on `climanager-plugin://` — opaque origin, no `window.api`."],
               ["`mentions`", "A group in the Chat `@` menu. Picking a row puts its `text` in the message box.", "Answered by the server's `mentions.search`."],
+              ["`usage`", "Usage numbers for the Mac status bar and for the usage list on the Mac and the phone (1.65+).", "Answered by the server's `usage.read`; the app draws them."],
             ],
           },
         },
-        { kind: "p", text: "The plugin decides which parts it has: leave out `mentions` and it has no `@` group, leave out `panel` and there is no panel. `mentions` needs a `server`." },
+        { kind: "p", text: "The plugin decides which parts it has: leave out `mentions` and it has no `@` group, leave out `panel` and there is no panel. `mentions` and `usage` need a `server`." },
       ],
     },
     {
@@ -124,8 +129,9 @@ const en: Content = {
           items: [
             "CLI Manager **1.40.0 or newer** — the first version with plugins.",
             "Panels are on the Mac only. From app 1.66.0, the phone’s message box has the `@` groups and character menus of the Mac it is connected to. What you pick is put in the box and not sent by itself.",
-            "**Settings › Plugins is off by default.** With that global switch off there is no plugin process, timer or listener. Turn it on, then turn on each plugin's own switch.",
+            "**Settings › Plugins is off by default.** With that global switch off there is no plugin process, timer or listener. Turn it on. A plugin you install is already on; its own switch is there to turn it off.",
             "Nothing installs itself and nothing is built for you: no `npm install`, no build, no install script runs. A plugin ships exactly what it runs.",
+            "Building it with an agent? `npx skills add woorichicken/skills@climanager-plugin -g` installs a skill that makes the folder and checks it.",
           ],
         },
       ],
@@ -134,7 +140,7 @@ const en: Content = {
       id: "manifest",
       title: "Manifest",
       blocks: [
-        { kind: "p", text: "`climanager-plugin.json` sits at the top of the plugin folder. This one uses every field:" },
+        { kind: "p", text: "`climanager-plugin.json` sits at the top of the plugin folder. It must be a plain file, not a symbolic link, of at most 256 KB. A typical one:" },
         { kind: "code", code: MANIFEST_FULL, caption: "climanager-plugin.json" },
         {
           kind: "table",
@@ -143,11 +149,12 @@ const en: Content = {
             rows: [
               ["`id`", "2–40 characters of `a-z 0-9 -`, starting with a letter or digit. Unique among installed plugins — a second install of the same id is refused."],
               ["`requires.climanager`", "`>=x.y.z`, `^x.y.z` or `x.y.z`. If the app does not meet it, the plugin stays off and Settings says why."],
-              ["`server`", "A `.js` `.mjs` `.cjs` file (or a type-strippable `.ts`) inside the folder, not in a dot folder. No `npm install` or build runs — ship bundled output."],
+              ["`server`", "A `.js` `.mjs` `.cjs` file (or a type-strippable `.ts` `.mts` `.cts`) inside the folder, not in a dot folder. No `npm install` or build runs — ship bundled output."],
               ["`panel.entry`", "An `.html` file inside the folder. `panel.title` is the panel's name."],
               ["`mentions`", "Needs a `server`. `mentions.title` names the group in the `@` menu."],
               ["`mentions.trigger`", "One character that opens this plugin's own menu in place of `@`: `&` `%` `+` `=` `^` `;` or `|` (1.55+). Left out: the `@` menu. Any other character is refused, because an agent already uses it."],
-              ["`network`", "Where the plugin's data goes: `host` (meaning https), `https://host[:port]`, or `http://localhost` / `http://127.0.0.1[:port]`. Shown before install, and used as the panel's `connect-src`."],
+              ["`usage`", "Needs a `server`. `usage.title` is required, up to 40 characters. Set `requires.climanager` to `>=1.65.0`."],
+              ["`network`", "Where the plugin's data goes: `host` (meaning https), `https://host[:port]`, or `http://localhost` / `http://127.0.0.1[:port]`. Up to 16. Shown before install, and used as the panel's `connect-src`."],
               ["`feedback`", "`true` or `false` (anything else is refused). Left out: on for a plugin installed from a folder, off for one pinned from GitHub — see «Panel feedback» below."],
             ],
           },
@@ -167,6 +174,7 @@ const en: Content = {
             head: ["Method the app calls", "Params", "Answer"],
             rows: [
               ["`mentions.search`", "`{ query, session: { id, name, cwd } | null }`", "`[{ id?, label, detail?, text? }]` — at most 8 used, one line each, `text` defaults to `label` (300 characters)."],
+              ["`usage.read`", "`{}`", "`{ readAt, services }` — see «Usage numbers» below."],
               ["anything else", "What the panel sent", "What the panel gets back."],
             ],
           },
@@ -175,7 +183,7 @@ const en: Content = {
           kind: "bullets",
           items: [
             "`mentions.search` gets **1.5 seconds**. A late, failing or misshapen answer leaves your group out for that keystroke.",
-            "A panel call gets **15 seconds**.",
+            "A panel call and `usage.read` get **15 seconds**.",
             "Environment: `CLIMANAGER_PLUGIN_ID`, `CLIMANAGER_PLUGIN_DIR` (its folder), `CLIMANAGER_PLUGIN_DATA` (a folder for what it keeps), `CLIMANAGER_APP_VERSION`. The working directory is the plugin's folder.",
             "If the server exits, it is restarted after 0.5 seconds, up to three times within a minute. The fourth exit turns the plugin off, and Settings shows the reason and the log.",
             "**End when stdin closes.** Turning a plugin off sends SIGTERM (SIGKILL 2 seconds later); quitting the app sends SIGKILL at once. If the app itself is killed, a closed stdin is the only sign — a `readline` loop on stdin ends by itself, but a server with timers must exit on its own.",
@@ -196,6 +204,7 @@ const en: Content = {
             "The bridge calls **this plugin's** server only. The frame is bound to its plugin; a message cannot name another.",
             "A panel opens as a tab in the main tab row — from the plugin's own header button, the header 🧩 menu, or the split pane's tab button — or beside a session in split view. The tab covers the session area; the terminals keep their size underneath. It is not saved across a restart, and it closes when the plugin goes off.",
             "The frame is sandboxed: opaque origin, `parent.api` throws, no terminal input, no session list. `localStorage` and `sessionStorage` live in the page.",
+            "App shortcuts for sessions, tabs, views, the sidebar and Settings still work while the panel has the keyboard. The page does not get those keys.",
             "Links do not navigate the frame. Its sources are the plugin's own folder, and `connect-src` is your `network` list.",
             "A web API that answers the `null` origin works straight from the page. A call that needs a key belongs in the server.",
           ],
@@ -220,10 +229,30 @@ const en: Content = {
       ],
     },
     {
+      id: "usage",
+      title: "Usage numbers",
+      blocks: [
+        { kind: "p", text: "With a `usage` entry, the app asks your server `usage.read` and draws the answer in the Mac status bar and in the usage list on the Mac and the phone (1.65+). It needs a `server`, not a panel:" },
+        { kind: "code", code: USAGE_MANIFEST, caption: "climanager-plugin.json" },
+        { kind: "p", text: "Answer with this as the `result`:" },
+        { kind: "code", code: USAGE_ANSWER },
+        {
+          kind: "bullets",
+          items: [
+            "The app uses one plugin: the first one installed that is on and has `usage`.",
+            "The Mac bar asks when the app starts and every five minutes while the window is visible. Opening the list can ask too, so keep a recent reading instead of asking your provider each time.",
+            "Times are ISO 8601 with a time zone. `resetsAt` is `null` when you do not know it. `\"services\": []` means there is nothing to show.",
+            "If a read fails, the list shows your last good reading with its time and names your plugin as unavailable.",
+            "Usage alerts and `/v1/usage` in the [AI Control API](href:/docs/ai-control-api) keep using the app's own numbers.",
+          ],
+        },
+      ],
+    },
+    {
       id: "feedback",
       title: "Panel feedback",
       blocks: [
-        { kind: "p", text: "Every panel gets a way for the person to point at a spot and say what is wrong with it, for whoever is fixing the plugin. You write nothing, or one line. (CLI Manager 1.53+.)" },
+        { kind: "p", text: "Every panel gets a way for the person to point at a spot and say what is wrong with it, for whoever is fixing the plugin. You write nothing, or one line. (CLI Manager 1.48+.)" },
         {
           kind: "bullets",
           items: [
@@ -258,9 +287,9 @@ const en: Content = {
           items: [
             "In **Settings › Plugins**, turn the global switch on, then choose **From a folder…** and pick your plugin folder.",
             "**An agent can ask for the install** (1.56+): `plugin_install` or `POST /v1/plugins/install` with `folder` or `repo` opens the same dialog on your screen and says an agent asked. Nothing is kept until you press Install. It can also restart a plugin and turn its switch on or off — see [AI Control API](href:/docs/ai-control-api#plugins).",
-            "Before anything is kept, an approval dialog shows the warnings (the server's rights, `network`, where the plugin lives) and the file list. Cancel keeps nothing.",
+            "Before anything is kept, an approval dialog shows the warnings (the server's rights, `network`, where the plugin lives) and the file list. Cancel keeps nothing. A plugin can have up to 5,000 files and 200 MB.",
             "A folder plugin is used where it is. Edits apply on **Restart**. Removing it leaves your folder alone.",
-            "Turn on the plugin's own switch. Open the panel from its header button or the 🧩 menu, and type `@` in a Chat to see the group.",
+            "Open the panel from its header button or the 🧩 menu, and type `@` in a Chat to see the group.",
             "If something is wrong, the plugin's row in Settings shows the reason it is off and the log — the last 200 lines of stderr and stray stdout.",
           ],
         },
@@ -351,7 +380,7 @@ const en: Content = {
         {
           kind: "bullets",
           items: [
-            "**4. Install.** Settings › Plugins → turn the global switch on → From a folder… → pick `hello-todos` → read the approval dialog → Install → turn the plugin on.",
+            "**4. Install.** Settings › Plugins → turn the global switch on → From a folder… → pick `hello-todos` → read the approval dialog → Install.",
             "**5. Try the `@` menu.** In a Chat, type `@` and a letter from a todo (for example `rev`). The Todos group appears; pick a row and its `text` lands in the message box.",
             "**6. Try the panel.** Open it from the plugin's header button or the 🧩 menu. The three todos are listed.",
             "**7. Edit and Restart.** Change a label in `server.js`, then press Restart in Settings › Plugins. If the group is missing, read the log on the plugin's row.",
@@ -362,11 +391,12 @@ const en: Content = {
   ],
   diagram: {
     title: "How a plugin's parts fit",
-    caption: "A plugin folder has up to three parts. Every call goes through the app.",
+    caption: "A plugin folder has up to four parts. Every call goes through the app.",
     folder: ["A plugin folder", "climanager-plugin.json"],
     server: ["server", "own process"],
-    panel: ["panel", "sandboxed frame"],
-    mentions: ["mentions", "@ menu group"],
+    panel: ["panel", "sandboxed"],
+    mentions: ["mentions", "@ menu"],
+    usage: ["usage", "status bar"],
     app: ["CLI Manager", "relays every call"],
     switches: ["Two switches", "Settings › Plugins + the plugin's own"],
     points: [
@@ -403,11 +433,19 @@ const en: Content = {
         ],
       },
       {
+        id: "usage",
+        label: "usage — numbers for the status bar",
+        body: [
+          "The app asks the server `usage.read` and draws the answer in the Mac status bar and in the usage list on the Mac and the phone (1.65+).",
+          "The server has 15 seconds to answer.",
+        ],
+      },
+      {
         id: "relay",
         label: "The app relays every call",
         body: [
           "The server and the panel never talk to each other directly. The panel's call goes to the app, which hands it to that plugin's server and returns the answer.",
-          "A panel call gets 15 seconds; `mentions.search` gets 1.5.",
+          "A panel call and `usage.read` get 15 seconds; `mentions.search` gets 1.5.",
         ],
       },
       {
@@ -436,7 +474,7 @@ const ko: Content = {
   },
   title: "플러그인 만들기",
   lead:
-    "플러그인은 CLI Manager 에 패널이나 @ 메뉴 묶음(또는 둘 다)을 더하는 폴더입니다. 작은 서버 프로세스가 답하고, 만드는 쪽은 평범한 JavaScript 와 HTML 만 내면 됩니다. 앱 쪽에서 빌드는 돌지 않습니다.",
+    "플러그인은 CLI Manager 에 패널, @ 메뉴 묶음, 사용량 숫자를 더하는 폴더입니다. 작은 서버 프로세스가 답하고, 만드는 쪽은 평범한 JavaScript 와 HTML 만 내면 됩니다. 앱 쪽에서 빌드는 돌지 않습니다.",
   nav: [
     { label: "시작", items: [
       { id: "what", label: "플러그인이란" },
@@ -447,6 +485,7 @@ const ko: Content = {
       { id: "server", label: "서버 규약" },
       { id: "panel", label: "패널" },
       { id: "mentions", label: "@ 멘션" },
+      { id: "usage", label: "사용량 숫자" },
       { id: "feedback", label: "패널 피드백" },
     ] },
     { label: "내보내기", items: [
@@ -461,7 +500,7 @@ const ko: Content = {
       id: "what",
       title: "플러그인이란",
       blocks: [
-        { kind: "p", text: "플러그인은 `climanager-plugin.json` 파일이 든 폴더입니다. 구성 요소는 세 가지이고 모두 선택입니다." },
+        { kind: "p", text: "플러그인은 `climanager-plugin.json` 파일이 든 폴더입니다. 구성 요소는 네 가지이고 모두 선택입니다." },
         { kind: "diagram" },
         {
           kind: "table",
@@ -471,10 +510,11 @@ const ko: Content = {
               ["`server`", "`@` 메뉴와 패널이 보내는 메서드 호출에 답합니다.", "앱 옆의 별도 프로세스 — 앱 실행 파일을 Node 22 로 돌리며, 내 계정 권한 그대로입니다."],
               ["`panel`", "메인 탭 줄의 탭, 또는 분할 보기에서 세션 옆에 뜨는 페이지입니다.", "`climanager-plugin://` 위의 격리된 프레임 — 불투명 출처, `window.api` 없음."],
               ["`mentions`", "Chat `@` 메뉴의 묶음입니다. 줄을 고르면 그 `text` 가 입력칸에 들어갑니다.", "서버의 `mentions.search` 가 답합니다."],
+              ["`usage`", "맥 상태 막대, 그리고 맥과 폰의 사용량 목록에 넣을 숫자입니다(1.65+).", "서버의 `usage.read` 가 답하고, 그리는 것은 앱입니다."],
             ],
           },
         },
-        { kind: "p", text: "어떤 구성 요소를 둘지는 플러그인이 정합니다. `mentions` 를 빼면 `@` 묶음이 없고, `panel` 을 빼면 패널이 없습니다. `mentions` 는 `server` 가 있어야 합니다." },
+        { kind: "p", text: "어떤 구성 요소를 둘지는 플러그인이 정합니다. `mentions` 를 빼면 `@` 묶음이 없고, `panel` 을 빼면 패널이 없습니다. `mentions` 와 `usage` 는 `server` 가 있어야 합니다." },
       ],
     },
     {
@@ -486,8 +526,9 @@ const ko: Content = {
           items: [
             "CLI Manager **1.40.0 이상** — 플러그인이 처음 들어간 버전입니다.",
             "패널은 Mac 에서만 보입니다. 앱 1.66.0 부터 폰의 메시지 칸에서도 연결된 Mac 의 `@` 묶음과 글자 메뉴를 쓸 수 있습니다. 고른 것은 칸에 들어갈 뿐 저절로 보내지지 않습니다.",
-            "**Settings › Plugins 는 기본으로 꺼져 있습니다.** 이 전체 스위치가 꺼져 있으면 플러그인 프로세스·타이머·리스너가 하나도 없습니다. 먼저 켜고, 그다음 플러그인마다 자기 스위치를 켭니다.",
+            "**Settings › Plugins 는 기본으로 꺼져 있습니다.** 이 전체 스위치가 꺼져 있으면 플러그인 프로세스·타이머·리스너가 하나도 없습니다. 이 스위치를 켜세요. 설치한 플러그인은 이미 켜져 있고, 자기 스위치는 끌 때 씁니다.",
             "스스로 설치되는 것도, 앱이 대신 빌드해 주는 것도 없습니다. `npm install`·빌드·설치 스크립트가 돌지 않으니, 플러그인은 실행할 것을 그대로 담아 냅니다.",
+            "에이전트로 만든다면 `npx skills add woorichicken/skills@climanager-plugin -g` 로 폴더를 만들고 검사하는 스킬을 설치할 수 있습니다.",
           ],
         },
       ],
@@ -496,7 +537,7 @@ const ko: Content = {
       id: "manifest",
       title: "매니페스트",
       blocks: [
-        { kind: "p", text: "`climanager-plugin.json` 은 플러그인 폴더 맨 위에 둡니다. 아래 예는 모든 필드를 씁니다." },
+        { kind: "p", text: "`climanager-plugin.json` 은 플러그인 폴더 맨 위에 둡니다. 심볼릭 링크가 아닌 일반 파일이어야 하고 256 KB 까지입니다. 보통은 이렇게 씁니다." },
         { kind: "code", code: MANIFEST_FULL, caption: "climanager-plugin.json" },
         {
           kind: "table",
@@ -505,11 +546,12 @@ const ko: Content = {
             rows: [
               ["`id`", "`a-z 0-9 -` 로 2~40자, 글자나 숫자로 시작. 설치된 플러그인 사이에서 유일해야 하며, 같은 id 를 또 설치하면 거절됩니다."],
               ["`requires.climanager`", "`>=x.y.z`, `^x.y.z`, `x.y.z`. 앱이 맞지 않으면 플러그인은 꺼진 채로 있고 Settings 가 이유를 보여 줍니다."],
-              ["`server`", "폴더 안의 `.js` `.mjs` `.cjs`(또는 타입을 떼어 낼 수 있는 `.ts`) 파일. 점으로 시작하는 폴더 안은 안 됩니다. `npm install` 이나 빌드는 돌지 않으니 묶은 결과물을 내세요."],
+              ["`server`", "폴더 안의 `.js` `.mjs` `.cjs`(또는 타입을 떼어 낼 수 있는 `.ts` `.mts` `.cts`) 파일. 점으로 시작하는 폴더 안은 안 됩니다. `npm install` 이나 빌드는 돌지 않으니 묶은 결과물을 내세요."],
               ["`panel.entry`", "폴더 안의 `.html` 파일. `panel.title` 이 패널 이름입니다."],
               ["`mentions`", "`server` 가 있어야 합니다. `mentions.title` 이 `@` 메뉴의 묶음 이름입니다."],
               ["`mentions.trigger`", "`@` 대신 이 플러그인만의 메뉴를 여는 글자 하나: `&` `%` `+` `=` `^` `;` `|`(1.55+). 빠지면 `@` 메뉴입니다. 다른 글자는 에이전트가 이미 쓰고 있어서 거절합니다."],
-              ["`network`", "플러그인의 데이터가 가는 곳: `host`(https 를 뜻함), `https://host[:port]`, 또는 `http://localhost` / `http://127.0.0.1[:port]`. 설치 전에 보여 주고, 패널의 `connect-src` 가 됩니다."],
+              ["`usage`", "`server` 가 있어야 합니다. `usage.title` 은 꼭 적어야 하고 40자까지입니다. `requires.climanager` 는 `>=1.65.0` 으로 적으세요."],
+              ["`network`", "플러그인의 데이터가 가는 곳: `host`(https 를 뜻함), `https://host[:port]`, 또는 `http://localhost` / `http://127.0.0.1[:port]`. 16개까지입니다. 설치 전에 보여 주고, 패널의 `connect-src` 가 됩니다."],
               ["`feedback`", "`true` 또는 `false`(그 밖의 값은 거절). 빠지면 폴더로 설치한 플러그인은 켜짐, GitHub 에서 고정한 것은 꺼짐 — 아래 「패널 피드백」 참고."],
             ],
           },
@@ -529,6 +571,7 @@ const ko: Content = {
             head: ["앱이 부르는 메서드", "인자", "답"],
             rows: [
               ["`mentions.search`", "`{ query, session: { id, name, cwd } | null }`", "`[{ id?, label, detail?, text? }]` — 최대 8개만 쓰고, 한 줄씩이며, `text` 를 빼면 `label`(300자)을 씁니다."],
+              ["`usage.read`", "`{}`", "`{ readAt, services }` — 아래 「사용량 숫자」 참고."],
               ["그 밖의 모든 것", "패널이 보낸 값", "패널이 받는 값"],
             ],
           },
@@ -537,7 +580,7 @@ const ko: Content = {
           kind: "bullets",
           items: [
             "`mentions.search` 는 **1.5초**를 줍니다. 늦거나, 실패하거나, 모양이 틀린 답이면 그 키 입력에서는 내 묶음이 빠집니다.",
-            "패널 호출은 **15초**를 줍니다.",
+            "패널 호출과 `usage.read` 는 **15초**를 줍니다.",
             "환경 변수: `CLIMANAGER_PLUGIN_ID`, `CLIMANAGER_PLUGIN_DIR`(플러그인 폴더), `CLIMANAGER_PLUGIN_DATA`(플러그인이 남길 것을 두는 폴더), `CLIMANAGER_APP_VERSION`. 작업 폴더는 플러그인 폴더입니다.",
             "서버가 끝나면 0.5초 뒤 다시 띄우며, 1분 안에 세 번까지입니다. 네 번째로 끝나면 플러그인을 끄고 Settings 가 이유와 로그를 보여 줍니다.",
             "**stdin 이 닫히면 끝내세요.** 플러그인을 끄면 SIGTERM(2초 뒤 SIGKILL)이 가고, 앱을 끄면 바로 SIGKILL 이 갑니다. 앱 자체가 죽으면 stdin 이 닫히는 것이 유일한 신호입니다 — stdin 의 `readline` 루프는 스스로 끝나지만, 타이머가 있는 서버는 직접 종료해야 합니다.",
@@ -558,6 +601,7 @@ const ko: Content = {
             "다리는 **이 플러그인의** 서버만 부릅니다. 프레임이 자기 플러그인에 묶여 있어 메시지로 다른 플러그인을 지목할 수 없습니다.",
             "패널은 메인 탭 줄의 탭으로 열립니다 — 플러그인 자기 헤더 버튼, 헤더 🧩 메뉴, 분할 칸의 탭 버튼 중 어느 쪽이든 — 또는 분할 보기에서 세션 옆에 열립니다. 탭은 세션 영역을 덮고 터미널은 그 밑에서 크기를 지킵니다. 재시작하면 저장되지 않고, 플러그인이 꺼지면 닫힙니다.",
             "프레임은 격리돼 있습니다: 불투명 출처, `parent.api` 는 오류, 터미널 입력·세션 목록 없음. `localStorage` · `sessionStorage` 는 페이지 안에 있습니다.",
+            "패널에 커서가 있어도 세션·탭·보기·사이드바·Settings 단축키는 앱이 받습니다. 그 키는 페이지에 가지 않습니다.",
             "링크를 눌러도 프레임이 이동하지 않습니다. 소스는 플러그인 자기 폴더이고, `connect-src` 는 `network` 목록입니다.",
             "`null` 출처에 답하는 웹 API 는 페이지에서 바로 부를 수 있습니다. 키가 필요한 호출은 서버에 두세요.",
           ],
@@ -582,10 +626,30 @@ const ko: Content = {
       ],
     },
     {
+      id: "usage",
+      title: "사용량 숫자",
+      blocks: [
+        { kind: "p", text: "매니페스트에 `usage` 가 있으면 앱이 서버에 `usage.read` 를 묻고, 그 답을 맥 상태 막대와 맥·폰의 사용량 목록에 그립니다(1.65+). `server` 는 있어야 하고 패널은 없어도 됩니다." },
+        { kind: "code", code: USAGE_MANIFEST, caption: "climanager-plugin.json" },
+        { kind: "p", text: "`result` 로 이렇게 답합니다." },
+        { kind: "code", code: USAGE_ANSWER },
+        {
+          kind: "bullets",
+          items: [
+            "앱은 플러그인 하나만 씁니다. 켜져 있고 `usage` 가 있는 것 가운데 먼저 설치한 것입니다.",
+            "맥의 막대는 앱을 켤 때와 창이 보이는 동안 5분마다 묻습니다. 목록을 열 때도 물을 수 있으니, 그때마다 제공처에 묻지 말고 최근에 읽은 값을 두고 쓰세요.",
+            "시각은 시간대가 든 ISO 8601 입니다. `resetsAt` 을 모르면 `null` 을 넣습니다. `\"services\": []` 는 보여 줄 것이 없다는 뜻입니다.",
+            "읽기에 실패하면 목록은 마지막으로 읽은 값을 그 시각과 함께 보여 주고, 내 플러그인을 쓸 수 없다고 적습니다.",
+            "사용량 알림과 [AI Control API](href:/docs/ai-control-api) 의 `/v1/usage` 는 계속 앱이 직접 잰 숫자를 씁니다.",
+          ],
+        },
+      ],
+    },
+    {
       id: "feedback",
       title: "패널 피드백",
       blocks: [
-        { kind: "p", text: "모든 패널에는 사람이 화면의 한 곳을 짚고 무엇이 잘못됐는지 남기는 길이 있습니다 — 플러그인을 고치는 쪽이 읽습니다. 만드는 사람은 아무것도 안 쓰거나 한 줄만 씁니다. (CLI Manager 1.53+)" },
+        { kind: "p", text: "모든 패널에는 사람이 화면의 한 곳을 짚고 무엇이 잘못됐는지 남기는 길이 있습니다 — 플러그인을 고치는 쪽이 읽습니다. 만드는 사람은 아무것도 안 쓰거나 한 줄만 씁니다. (CLI Manager 1.48+)" },
         {
           kind: "bullets",
           items: [
@@ -620,9 +684,9 @@ const ko: Content = {
           items: [
             "**Settings › Plugins** 에서 전체 스위치를 켜고, **From a folder…** 로 플러그인 폴더를 고릅니다.",
             "**에이전트가 설치를 부탁할 수도 있습니다**(1.56+). `plugin_install` 이나 `POST /v1/plugins/install` 에 `folder` 또는 `repo` 를 주면 같은 창이 내 화면에 뜨고 에이전트가 부탁했다고 적힙니다. Install 을 누르기 전에는 아무것도 남지 않습니다. 플러그인을 다시 시작하고 켜고 끄는 것도 할 수 있습니다 — [AI Control API](href:/docs/ai-control-api#plugins).",
-            "무엇이든 남기기 전에 승인 창이 경고(서버 권한, `network`, 플러그인이 있는 곳)와 파일 목록을 보여 줍니다. Cancel 하면 아무것도 남지 않습니다.",
+            "무엇이든 남기기 전에 승인 창이 경고(서버 권한, `network`, 플러그인이 있는 곳)와 파일 목록을 보여 줍니다. Cancel 하면 아무것도 남지 않습니다. 파일 5,000개, 200 MB 까지 설치할 수 있습니다.",
             "폴더 플러그인은 그 자리에서 씁니다. 고친 내용은 **Restart** 하면 적용됩니다. 제거해도 내 폴더는 그대로 둡니다.",
-            "플러그인 자기 스위치를 켭니다. 헤더 버튼이나 🧩 메뉴에서 패널을 열고, Chat 에서 `@` 를 쳐서 묶음을 확인합니다.",
+            "헤더 버튼이나 🧩 메뉴에서 패널을 열고, Chat 에서 `@` 를 쳐서 묶음을 확인합니다.",
             "잘 안 되면 Settings 의 그 플러그인 줄이 꺼진 이유와 로그(stderr 와 엉뚱하게 나온 stdout 의 마지막 200줄)를 보여 줍니다.",
           ],
         },
@@ -713,7 +777,7 @@ const ko: Content = {
         {
           kind: "bullets",
           items: [
-            "**4. 설치.** Settings › Plugins → 전체 스위치 켜기 → From a folder… → `hello-todos` 고르기 → 승인 창 읽기 → Install → 플러그인 켜기.",
+            "**4. 설치.** Settings › Plugins → 전체 스위치 켜기 → From a folder… → `hello-todos` 고르기 → 승인 창 읽기 → Install.",
             "**5. `@` 메뉴 시험.** Chat 에서 `@` 와 할 일의 글자(예: `rev`)를 칩니다. Todos 묶음이 뜨고, 줄을 고르면 그 `text` 가 입력칸에 들어갑니다.",
             "**6. 패널 시험.** 플러그인 헤더 버튼이나 🧩 메뉴로 엽니다. 할 일 셋이 나열됩니다.",
             "**7. 고치고 Restart.** `server.js` 의 label 을 고친 뒤 Settings › Plugins 에서 Restart 를 누릅니다. 묶음이 안 보이면 그 플러그인 줄의 로그를 읽으세요.",
@@ -724,11 +788,12 @@ const ko: Content = {
   ],
   diagram: {
     title: "플러그인 구성 요소가 맞물리는 모양",
-    caption: "플러그인 폴더에는 구성 요소가 최대 셋 있고, 모든 호출은 앱을 거칩니다.",
+    caption: "플러그인 폴더에는 구성 요소가 최대 넷 있고, 모든 호출은 앱을 거칩니다.",
     folder: ["플러그인 폴더", "climanager-plugin.json"],
-    server: ["server", "별도 프로세스"],
-    panel: ["panel", "격리된 프레임"],
-    mentions: ["mentions", "@ 메뉴 묶음"],
+    server: ["server", "프로세스"],
+    panel: ["panel", "격리 화면"],
+    mentions: ["mentions", "@ 메뉴"],
+    usage: ["usage", "상태 막대"],
     app: ["CLI Manager", "모든 호출을 중계"],
     switches: ["스위치 둘", "Settings › Plugins + 플러그인 자기 것"],
     points: [
@@ -765,11 +830,19 @@ const ko: Content = {
         ],
       },
       {
+        id: "usage",
+        label: "usage — 상태 막대의 숫자",
+        body: [
+          "앱이 서버에 `usage.read` 를 묻고, 그 답을 맥 상태 막대와 맥·폰의 사용량 목록에 그립니다(1.65+).",
+          "서버는 15초 안에 답해야 합니다.",
+        ],
+      },
+      {
         id: "relay",
         label: "앱이 모든 호출을 중계",
         body: [
           "서버와 패널은 서로 직접 말하지 않습니다. 패널의 호출은 앱으로 가고, 앱이 그 플러그인의 서버에 넘겨 답을 돌려줍니다.",
-          "패널 호출은 15초, `mentions.search` 는 1.5초를 받습니다.",
+          "패널 호출과 `usage.read` 는 15초, `mentions.search` 는 1.5초를 받습니다.",
         ],
       },
       {

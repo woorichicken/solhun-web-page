@@ -63,7 +63,7 @@ try {
     text: 'Webhook retries are in and tests pass — please review the diff' }));
   await sleep(1000);
   await page.locator('[data-testid="inbox-button"][data-inbox-placement="sidebar"]').first().click();
-  await page.getByTestId('inbox-popover').waitFor({ timeout: 10_000 });
+  await page.locator('[data-inbox-page][data-active] [data-inbox-request]').first().waitFor({ timeout: 10_000 }); // a tab since v1.68
   await shot('inbox');
   await dismiss();
 
@@ -75,7 +75,7 @@ try {
   ok('check 2', await api('POST', '/v1/checklists/v2.4%20release/items/2', { done: true }));
   await select('git log');
   await page.getByTestId('checklist-chip').first().click();
-  await page.getByTestId('checklist-panel').waitFor({ timeout: 10_000 });
+  await page.getByTestId('checklist-title').first().waitFor({ timeout: 10_000 }); // a tab since v1.65
   await shot('checklists');
   await dismiss();
 

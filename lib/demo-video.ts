@@ -22,6 +22,6 @@ export const HERO_DEMO_VIDEO: DemoVideo = {
   poster: "/videos/climanager-ai-orchestrator-poster.webp",
   width: 1280,
   height: 720,
-  alt: "CLI Manager v1.10 demo: a Claude Code orchestrator uses the AI Control API and the climanager-session skill to open one Claude session per repository, the new sessions appear in green in the sidebar, work in parallel and report back in a table, then one is taken back with Disconnect AI",
-  caption: "CLI Manager v1.10 — let an AI open and drive sessions you can watch, through the new AI Control API.",
+  alt: "CLI Manager demo recorded with v1.10. A Claude Code session uses the climanager-session skill to open one Claude session per repository. The new sessions appear in green in the sidebar, work in parallel and report back in a table. The last scenes show a session menu and settings from that older version.",
+  caption: "An agent opens one session per repository, and you watch each one work. Recorded with v1.10, so the menus and settings in it are older than today’s app.",
 }

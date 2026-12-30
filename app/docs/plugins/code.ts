@@ -25,6 +25,28 @@ export const MENTION_ROWS = `[
   { "id": "t1", "label": "Write the release notes", "detail": "due today", "text": "[todo t1] Write the release notes" }
 ]`
 
+export const USAGE_MANIFEST = `{
+  "id": "team-usage",
+  "name": "Team usage",
+  "version": "0.1.0",
+  "requires": { "climanager": ">=1.65.0" },
+  "server": "server.js",
+  "usage": { "title": "Team usage" }
+}`
+
+export const USAGE_ANSWER = `{
+  "readAt": "2026-12-30T01:00:00Z",
+  "services": [{
+    "name": "Claude Code",
+    "agent": "claude",
+    "rows": [{
+      "label": "team",
+      "active": true,
+      "windows": [{ "label": "7d", "usedPercent": 62, "resetsAt": "2027-01-02T03:00:00Z" }]
+    }]
+  }]
+}`
+
 export const MINI_TREE = `hello-todos/
 ├── climanager-plugin.json
 ├── server.js

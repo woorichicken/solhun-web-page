@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { PageWrapper } from "@/components/page-wrapper"
-import { guides, GUIDES_UPDATED_AT } from "@/lib/guides"
+import { guides, GUIDES_UPDATED_AT, GUIDES_UPDATED_LABEL } from "@/lib/guides"
 import { SITE_URL } from "@/lib/site"
 
 const TITLE = "CLI Manager guides for AI coding workflows"
@@ -60,7 +60,7 @@ export default function GuidesPage() {
             <p className="text-sm font-medium uppercase tracking-wide text-[#605A57] mb-3">Practical workflows</p>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">CLI Manager guides</h1>
             <p className="mt-5 text-lg leading-8 text-[#605A57]">Set up your first session, give parallel agents clear boundaries, and review their work before integrating it. Start with the task you need to finish.</p>
-            <p className="mt-4 text-sm text-[#605A57]">Maintained by CLI Manager · Updated <time dateTime={GUIDES_UPDATED_AT}>December 17, 2026</time></p>
+            <p className="mt-4 text-sm text-[#605A57]">Maintained by CLI Manager · Updated <time dateTime={GUIDES_UPDATED_AT}>{GUIDES_UPDATED_LABEL}</time></p>
           </header>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {guides.map((guide) => (
@@ -75,7 +75,7 @@ export default function GuidesPage() {
           </ul>
           <aside className="mt-10 rounded-xl border border-[rgba(55,50,47,0.15)] p-6">
             <h2 className="text-xl font-semibold">Looking for a reference?</h2>
-            <p className="mt-3 leading-7 text-[#605A57]">The <Link href="/docs" className="underline underline-offset-4">documentation hub</Link> covers the AI Control API, plugins and remote hosts. For product screens, see the <Link href="/gallery" className="underline underline-offset-4">gallery</Link>.</p>
+            <p className="mt-3 leading-7 text-[#605A57]">The <Link href="/docs" className="underline underline-offset-4">documentation hub</Link> covers bots, your Macs, the AI Control API, plugins and remote hosts. For product screens, see the <Link href="/gallery" className="underline underline-offset-4">gallery</Link>.</p>
           </aside>
         </main>
       </PageWrapper>

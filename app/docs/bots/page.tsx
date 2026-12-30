@@ -49,7 +49,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-27",
+  dateModified: "2026-12-30",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -62,13 +62,23 @@ const sections = [
     body: (
       <>
         <p>
-          In the sidebar, click <strong>New bot</strong> under <strong>Bots</strong>. Use lowercase letters,
+          In the sidebar section headed <strong>Bots</strong> and <strong>Leads</strong>, choose
+          {" "}<strong>Bots</strong> and click <strong>New bot</strong>. Use lowercase letters,
           digits and dashes for the name, such as <strong>release-notes</strong>. Describe the bot’s role
           if you like, then click <strong>Create</strong>.
         </p>
         <p>
           If the section is hidden, open <strong>Settings › Sidebar</strong>, turn on <strong>Show Bots</strong> and
           click <strong>Save</strong>.
+        </p>
+        <p>
+          To change the bot’s picture, right-click the bot, choose <strong>Bot settings…</strong> and click
+          the picture.
+        </p>
+        <p>
+          Choose <strong>Leads</strong> to see the sessions with the <strong>Lead</strong> role and how many
+          sessions are below each one. To give a session that role, right-click it and choose
+          {" "}<strong>Role › Lead</strong>.
         </p>
       </>
     ),
@@ -89,7 +99,11 @@ const sections = [
         </p>
         <p>
           Open <strong>Work</strong> from the sidebar’s view menu to see every bot, what is running below it
-          and the questions waiting for you. A reply stays under <strong>Your turn</strong> until you
+          and the questions waiting for you. Work opens as a <strong>Tree</strong>. Use the buttons at the top to
+          switch to <strong>List</strong> or <strong>Teams</strong>.
+        </p>
+        <p>
+          An answer you haven’t handled is marked <strong>Your turn</strong>. The mark goes away when you reply or
           press <strong>Done</strong>.
         </p>
       </>
@@ -113,7 +127,13 @@ const sections = [
           Other Macs in your <Link href="/docs/your-macs#group" className="underline underline-offset-2">Mac group</Link> keep
           read-only copies of <strong>Soul</strong> and <strong>Memory</strong>. If the bot’s Mac is offline,
           select the bot on another Mac and check the <strong>As of</strong> time above each copy.
-          You can edit the original when the bot’s Mac reconnects.
+          You can edit the original when the bot’s Mac reconnects. A copy holds the first 32,000 characters of
+          each file. It is deleted if the bot’s Mac does not answer for 30 days.
+        </p>
+        <p>
+          To add the same text whenever a Claude Code conversation starts or is compacted, open
+          {" "}<strong>Settings › Hooks</strong> (Preview), click <strong>New hook</strong> and choose the bot
+          under <strong>For</strong>. The bot’s page lists its hooks under <strong>Hooks</strong>.
         </p>
       </>
     ),
@@ -131,6 +151,10 @@ const sections = [
         <p>
           Click <strong>Save</strong> to schedule the job. To try the job immediately, choose
           {" "}<strong>Save &amp; run now</strong>. Expand the job to see its next run and last result.
+        </p>
+        <p>
+          A job that runs something else can appear on the bot’s page too. In the job’s form, choose the bot
+          under <strong>Belongs to</strong>. The job does not wake the bot.
         </p>
       </>
     ),

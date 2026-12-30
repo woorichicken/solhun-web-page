@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site"
 
 const PAGE_TITLE = "CLI Manager vs Plain CLI Agents in Terminal Windows"
 const PAGE_DESCRIPTION =
-  "Compare CLI Manager with separate terminal windows for Claude Code and Codex: project navigation, agent status, diff review, worktrees and the AI Control API."
+  "Compare CLI Manager with separate terminal windows for Claude Code, Codex and OpenCode: agent status, answering questions, diff review, worktrees and phone access."
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
@@ -45,7 +45,7 @@ const articleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-07",
+  dateModified: "2026-12-30",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },

@@ -14,12 +14,20 @@ const TMP = path.join(DEMO_ROOT, 'png');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
-const { app, page, pid, api } = await launchDemo();
+const { app, page, pid, api } = await launchDemo({ settings: { showHomeWorkspace: false } });
 console.log('demo pid', pid);
 fs.mkdirSync(TMP, { recursive: true });
 await sizeWindow(app, 1280, 800);
 
+// What's new 팁 · 「터미널에 쓰던 글」 알림이 글을 가린다
+async function closeTips() {
+  for (const close of ['[data-whats-new-tip-close]', 'button[aria-label="Dismiss"]']) {
+    for (const button of await page.locator(close).all()) await button.click({ timeout: 2000 }).catch(() => {});
+  }
+}
+
 async function shot(name) {
+  await closeTips();
   await page.mouse.move(900, 780); // 호버 흔적 제거 (호버가 요점인 컷은 호출 전에 다시 움직인다)
   await sleep(700);
   const png = path.join(TMP, name + '.png');
@@ -73,7 +81,8 @@ for (const t of ['git status --short', 'git diff --stat && git log --oneline -3'
 }
 await page.getByText('AI: review webhook retry').first().click(); await sleep(2500);
 await shot('ai-control-session');
-// 7 playground: New Playground 호버
+// 7 playground: New Playground 호버 — 새로 쓰는 사람에게는 꺼져 있다(v1.52~)
+await api('PATCH', '/v1/settings', { showPlayground: true }); await sleep(1000);
 await page.getByText('New Playground', { exact: true }).first().hover(); await sleep(700); // shot() 은 마우스를 치우므로 호버 컷은 직접 캡처
 {
   const png = path.join(TMP, 'playground.png'); await capture(app, png);

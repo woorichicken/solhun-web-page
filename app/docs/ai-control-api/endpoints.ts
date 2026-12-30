@@ -43,7 +43,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "POST",
         path: "/v1/sessions",
         detail:
-          "path or workspaceId; template or command; name, prompt, deferNotices, refuseDraft, force, focus; folder, ephemeral, sessionFolder; role, tags; host, remoteCwd → { session, workspace, createdWorkspace, terminalStarted, promptSent, promptPending?, promptRefused?, note? }",
+          "path or workspaceId; template or command; name, prompt, deferNotices, refuseDraft, force, focus; folder, ephemeral, sessionFolder; role, tags; host, remoteCwd, sendCode (the project's committed files go to a new folder on the ssh host; not with remoteCwd) → { session, workspace, createdWorkspace, terminalStarted, promptSent, promptPending?, promptRefused?, note? }",
       },
       { method: "GET", path: "/v1/sessions/:id", detail: "The session" },
       { method: "GET", path: "/v1/sessions/:id/output", detail: "?mode=screen|tail &lines= &controlledOnly=1 → { session, mode, cols, rows, lines[] }" },
@@ -168,15 +168,15 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     summary: "Plans, assigned items, questions and answers",
     endpoints: [
       { method: "GET", path: "/v1/checklists", detail: "?status=open|done|all (default open) &project= &tag=" },
-      { method: "POST", path: "/v1/checklists", detail: "title, items?, due?, project?, tags? — an open checklist of that title is reused" },
+      { method: "POST", path: "/v1/checklists", detail: "title, items?, due? (YYYY-MM-DD), project?, tags? — an open checklist of that title is reused" },
       { method: "GET", path: "/v1/checklists/:checklist", detail: "By id or title → { checklist, rev, headRev, itemRevs }" },
       { method: "POST", path: "/v1/checklists/:checklist", detail: "title, tags (replaces the list, [] clears), due, project (null clears)" },
       { method: "DELETE", path: "/v1/checklists/:checklist", detail: "Removes the checklist" },
-      { method: "POST", path: "/v1/checklists/:checklist/items", detail: "items (one or a list, each a string or { text, assignee?, doneMeans? }) or text — known text is skipped" },
+      { method: "POST", path: "/v1/checklists/:checklist/items", detail: "items (one or a list, each a string or { text, assignee?, doneMeans?, due? }) or text — known text is skipped. due: YYYY-MM-DD or YYYY-MM-DD HH:MM, local time" },
       {
         method: "POST",
         path: "/v1/checklists/:checklist/items/:item",
-        detail: "done, text, assignee, status, doneMeans, wait, ask { text, replies } — item by number from 1 or id",
+        detail: "done, text, assignee, status, doneMeans, wait, due (null clears), ask { text, replies } → { checklist, itemRev } — item by number from 1 or id",
       },
       {
         method: "POST",

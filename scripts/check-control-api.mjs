@@ -30,6 +30,7 @@ export const LEFT_OUT = {
   "POST /v1/inbox/read": "another Mac reports what was read there; one request is POST /v1/inbox/:id/read",
   "POST /v1/crons/:cron/open": "another Mac shows the session of a run",
   "POST /v1/hook-copies": "between Macs only: the hooks one Mac shares with another",
+  "POST /v1/plugin-installs": "between Macs only: a plugin approved on one Mac is installed on the others",
   "POST /v1/sessions/:id/api-inputs": "between Macs only: another Mac tells the one running the session what the API typed",
   "GET /v1/sessions/:id/api-inputs": "another Mac tells the API's messages from the person's",
 }

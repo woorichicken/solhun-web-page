@@ -1,0 +1,144 @@
+{
+  "version": "1.69.0",
+  "previousVersion": "1.68.0",
+  "updatedAt": "2026-12-31",
+  "ogImage": "/changelog/1.69.0/og.jpg",
+  "changes": [
+    {
+      "id": "plugin-other-macs",
+      "title": "Install a plugin on your other Macs",
+      "description": "When you install a plugin from GitHub, choose which other Macs in your group get it too. They get the same commit.",
+      "highlight": null,
+      "part": {
+        "left": 13.6,
+        "top": 18.5,
+        "width": 72.9,
+        "height": 63
+      },
+      "before": {
+        "src": "/changelog/1.69.0/plugin-other-macs-before.webp",
+        "width": 1312,
+        "height": 1008,
+        "alt": "The install window of a plugin, for this Mac only",
+        "full": {
+          "src": "/changelog/1.69.0/plugin-other-macs-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.69.0/plugin-other-macs-after.webp",
+        "width": 1312,
+        "height": 1008,
+        "alt": "The install window with Choose Macs picked, Studio ticked, and an Install on 2 Macs button",
+        "full": {
+          "src": "/changelog/1.69.0/plugin-other-macs-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "linux-host-check",
+      "title": "See how a Linux host is doing",
+      "description": "Check in Settings › Remote hosts now shows a Linux host's distribution, cores, memory and free disk. When git, tmux, Claude Code or Codex is missing, there is an install command to copy.",
+      "highlight": null,
+      "part": {
+        "left": 28.6,
+        "top": 30,
+        "width": 63.8,
+        "height": 44
+      },
+      "before": {
+        "src": "/changelog/1.69.0/linux-host-check-before.webp",
+        "width": 1148,
+        "height": 704,
+        "alt": "The result of a check: connected, and which tools are missing",
+        "full": {
+          "src": "/changelog/1.69.0/linux-host-check-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.69.0/linux-host-check-after.webp",
+        "width": 1148,
+        "height": 704,
+        "alt": "The same host with its system, free disk and git, and an install command under each missing tool",
+        "full": {
+          "src": "/changelog/1.69.0/linux-host-check-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "approval-yes-no",
+      "title": "Yes and No beside a permission request",
+      "description": "When an agent asks to run a command, Yes and No now show beside the question even when its other choices are long. Yes allows it this one time.",
+      "highlight": null,
+      "part": {
+        "left": 32.1,
+        "top": 44.5,
+        "width": 65.1,
+        "height": 41.3
+      },
+      "before": {
+        "src": "/changelog/1.69.0/approval-yes-no-before.webp",
+        "width": 1172,
+        "height": 660,
+        "alt": "A permission request with four choices listed below it",
+        "full": {
+          "src": "/changelog/1.69.0/approval-yes-no-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.69.0/approval-yes-no-after.webp",
+        "width": 1172,
+        "height": 660,
+        "alt": "The same request with Yes and No buttons beside the question",
+        "full": {
+          "src": "/changelog/1.69.0/approval-yes-no-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "checklists-done-folded",
+      "title": "Finished checklists stay folded",
+      "description": "In the Checklists tab, finished lists are folded under Done. Click Done to open them; the app remembers your choice.",
+      "highlight": null,
+      "part": {
+        "left": 29.7,
+        "top": 10.5,
+        "width": 70.3,
+        "height": 50
+      },
+      "before": {
+        "src": "/changelog/1.69.0/checklists-done-folded-before.webp",
+        "width": 1266,
+        "height": 800,
+        "alt": "Two open checklists with three finished ones listed below them",
+        "full": {
+          "src": "/changelog/1.69.0/checklists-done-folded-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.69.0/checklists-done-folded-after.webp",
+        "width": 1266,
+        "height": 800,
+        "alt": "Two open checklists, with the three finished ones folded under Done 3",
+        "full": {
+          "src": "/changelog/1.69.0/checklists-done-folded-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    }
+  ]
+}

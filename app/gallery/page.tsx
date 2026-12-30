@@ -258,9 +258,7 @@ export default function GalleryPage() {
               See CLI Manager
             </h1>
             <div className="self-stretch text-center text-[#605A57] text-sm sm:text-base font-normal leading-6 sm:leading-7 font-sans">
-              Explore our innovative tools and interfaces designed
-              <br />
-              to enhance your AI-powered workflows.
+              Real screens from the app, one feature at a time.
             </div>
           </div>
         </div>

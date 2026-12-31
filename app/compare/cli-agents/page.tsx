@@ -140,7 +140,10 @@ export default function CliAgentsComparison() {
             <div className="grid sm:grid-cols-2 p-4 sm:p-6 gap-6 sm:gap-8">
               <div>
                 <h3 className="text-base font-bold mb-3 flex items-center gap-2">
-                  <span className="px-2 py-0.5 bg-gray-100 rounded text-sm">OpenCode</span>
+                  <div className="w-5 h-5 rounded-md overflow-hidden border border-[rgba(55,50,47,0.08)] flex items-center justify-center p-0.5">
+                    <img src="/opencode-logo-light.png" alt="" className="w-full h-full object-contain" />
+                  </div>
+                  OpenCode
                 </h3>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2 text-sm">

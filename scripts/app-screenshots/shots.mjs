@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { launchDemo, sizeWindow, capture, linkChat, CHAT_SESSION_ID, DEMO_ROOT } from './lib.mjs';
+import { launchDemo, sizeSharpWindow, capture, linkChat, CHAT_SESSION_ID, DEMO_ROOT } from './lib.mjs';
 
 // 기본은 이 저장소의 public/screenshots 를 덮는다. 먼저 다른 곳에 받아 보려면 SHOTS_OUT=<폴더>.
 const OUT = process.env.SHOTS_OUT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'screenshots');
@@ -17,7 +17,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const { app, page, pid, api } = await launchDemo({ settings: { showHomeWorkspace: false } });
 console.log('demo pid', pid);
 fs.mkdirSync(TMP, { recursive: true });
-await sizeWindow(app, 1280, 800);
+await sizeSharpWindow(app, 1280, 800);
 
 // What's new 팁 · 「터미널에 쓰던 글」 알림이 글을 가린다
 async function closeTips() {

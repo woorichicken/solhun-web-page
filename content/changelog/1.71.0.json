@@ -1,0 +1,32 @@
+{
+  "version": "1.71.0",
+  "previousVersion": "1.70.0",
+  "updatedAt": "2026-12-31",
+  "ogImage": "/changelog/1.71.0/og.jpg",
+  "changes": [
+    {
+      "id": "drag-tab-to-split",
+      "title": "Drag a session tab to split view",
+      "description": "Drag another session’s tab onto the session area to open it beside what’s on screen. An outline marks the half or quarter the pane will take, up to four panes.",
+      "highlight": null,
+      "part": {
+        "left": 29.8,
+        "top": 0,
+        "width": 70.2,
+        "height": 100
+      },
+      "before": null,
+      "after": {
+        "src": "/changelog/1.71.0/drag-tab-to-split-after.webp",
+        "width": 1264,
+        "height": 1008,
+        "alt": "Dragging the git log tab over the right half of the session area, with a dashed outline marked Create split view",
+        "full": {
+          "src": "/changelog/1.71.0/drag-tab-to-split-after-full.webp",
+          "width": 1800,
+          "height": 1008
+        }
+      }
+    }
+  ]
+}

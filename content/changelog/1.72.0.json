@@ -1,0 +1,131 @@
+{
+  "version": "1.72.0",
+  "previousVersion": "1.71.0",
+  "updatedAt": "2027-01-01",
+  "ogImage": "/changelog/1.72.0/og.jpg",
+  "changes": [
+    {
+      "id": "checklist-title-row",
+      "title": "Hide done and Delete sit by the title",
+      "description": "In a checklist, Hide done and Delete are now beside its name, and Add an item… is the last line.",
+      "highlight": null,
+      "part": {
+        "left": 7.7,
+        "top": 14.3,
+        "width": 92.3,
+        "height": 85.7
+      },
+      "before": {
+        "src": "/changelog/1.72.0/checklist-title-row-before.webp",
+        "width": 1920,
+        "height": 1008,
+        "alt": "A checklist with Hide done and Delete under the box that adds an item",
+        "full": {
+          "src": "/changelog/1.72.0/checklist-title-row-before-full.webp",
+          "width": 2080,
+          "height": 1176
+        }
+      },
+      "after": {
+        "src": "/changelog/1.72.0/checklist-title-row-after.webp",
+        "width": 1920,
+        "height": 1008,
+        "alt": "The same checklist with Hide done and Delete by its title and Add an item as the last line",
+        "full": {
+          "src": "/changelog/1.72.0/checklist-title-row-after-full.webp",
+          "width": 2080,
+          "height": 1176
+        }
+      }
+    },
+    {
+      "id": "phone-drawer-blur",
+      "title": "The session list blurs what is behind it",
+      "description": "On your phone, the session behind the open session list is now blurred, so its cut-off words no longer compete with the list.",
+      "highlight": null,
+      "part": null,
+      "before": {
+        "src": "/changelog/1.72.0/phone-drawer-blur-before.webp",
+        "width": 780,
+        "height": 1688,
+        "alt": "The session list open on a phone, with readable words of a chat beside it",
+        "full": null
+      },
+      "after": {
+        "src": "/changelog/1.72.0/phone-drawer-blur-after.webp",
+        "width": 780,
+        "height": 1688,
+        "alt": "The same list, with the chat beside it blurred",
+        "full": null
+      }
+    },
+    {
+      "id": "phone-asleep-bots",
+      "title": "Sleeping bots leave the phone's list",
+      "description": "List on your phone no longer shows bots that are asleep, unless something waits for you there. Turn on Show bots that are asleep in the phone's settings to see them.",
+      "highlight": null,
+      "part": {
+        "left": 0,
+        "top": 0,
+        "width": 100,
+        "height": 45
+      },
+      "before": {
+        "src": "/changelog/1.72.0/phone-asleep-bots-before.webp",
+        "width": 780,
+        "height": 760,
+        "alt": "The phone's List with two sleeping bots above the sessions",
+        "full": {
+          "src": "/changelog/1.72.0/phone-asleep-bots-before-full.webp",
+          "width": 780,
+          "height": 1688
+        }
+      },
+      "after": {
+        "src": "/changelog/1.72.0/phone-asleep-bots-after.webp",
+        "width": 780,
+        "height": 760,
+        "alt": "The phone's List with one line saying all bots are asleep above the sessions",
+        "full": {
+          "src": "/changelog/1.72.0/phone-asleep-bots-after-full.webp",
+          "width": 780,
+          "height": 1688
+        }
+      }
+    },
+    {
+      "id": "sidebar-bots-leads",
+      "title": "Bots and Leads buttons are the same width",
+      "description": "The two buttons above the bots in the sidebar now have equal widths, also when one of them shows a count.",
+      "highlight": null,
+      "part": {
+        "left": 0,
+        "top": 72.8,
+        "width": 29.7,
+        "height": 15.3
+      },
+      "before": {
+        "src": "/changelog/1.72.0/sidebar-bots-leads-before.webp",
+        "width": 534,
+        "height": 244,
+        "alt": "A narrow Bots button beside a wider Leads button with a count",
+        "full": {
+          "src": "/changelog/1.72.0/sidebar-bots-leads-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.72.0/sidebar-bots-leads-after.webp",
+        "width": 534,
+        "height": 244,
+        "alt": "Bots and Leads buttons of equal width, with a count on Leads",
+        "full": {
+          "src": "/changelog/1.72.0/sidebar-bots-leads-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    }
+  ]
+}

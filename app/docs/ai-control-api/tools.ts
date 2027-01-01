@@ -68,6 +68,7 @@ export const TOOLS_BY_GROUP: Record<string, McpTool[]> = {
     { name: "checklist_set_item", does: "Assignee, status, what done means" },
     { name: "checklist_ask", does: "Put a question to you on an item" },
     { name: "checklist_answer", does: "Answer it; the assignee is told" },
+    { name: "checklist_mark_read", does: "Mark a waiting question as looked at, or unread again" },
     { name: "checklist_items", does: "Items across every checklist" },
     { name: "checklist_remove_item", does: "Delete an item" },
     { name: "checklist_remove", does: "Delete a checklist" },

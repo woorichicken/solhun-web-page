@@ -1,0 +1,178 @@
+{
+  "version": "1.70.0",
+  "previousVersion": "1.69.0",
+  "updatedAt": "2026-12-31",
+  "ogImage": "/changelog/1.70.0/og.jpg",
+  "changes": [
+    {
+      "id": "item-deadlines",
+      "title": "Sort checklist items by deadline",
+      "description": "Give each item a date and an optional time. Choose By deadline to see what’s due first.",
+      "highlight": null,
+      "part": {
+        "left": 30,
+        "top": 12.9,
+        "width": 69.1,
+        "height": 40.8
+      },
+      "before": {
+        "src": "/changelog/1.70.0/item-deadlines-before.webp",
+        "width": 1244,
+        "height": 652,
+        "alt": "Launch day in list order, with Publish the guide first",
+        "full": {
+          "src": "/changelog/1.70.0/item-deadlines-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.70.0/item-deadlines-after.webp",
+        "width": 1244,
+        "height": 652,
+        "alt": "By deadline puts the overdue checkout test first, followed by today’s link check",
+        "full": {
+          "src": "/changelog/1.70.0/item-deadlines-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "find-checklists",
+      "title": "Find a checklist by an item",
+      "description": "With nine or more checklists, search by name or item. A matching item appears under the list name.",
+      "highlight": null,
+      "part": {
+        "left": 31,
+        "top": 12.3,
+        "width": 28.3,
+        "height": 35.3
+      },
+      "before": {
+        "src": "/changelog/1.70.0/find-checklists-before.webp",
+        "width": 510,
+        "height": 564,
+        "alt": "The list shows project names below checklist titles",
+        "full": {
+          "src": "/changelog/1.70.0/find-checklists-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.70.0/find-checklists-after.webp",
+        "width": 510,
+        "height": 564,
+        "alt": "A search for email shows three lists and the matching item in each",
+        "full": {
+          "src": "/changelog/1.70.0/find-checklists-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "send-code",
+      "title": "Send a commit to an SSH host",
+      "description": "In New session, choose an SSH host and turn on Send this project’s code. The session opens in a copy of the current commit.",
+      "highlight": null,
+      "part": {
+        "left": 25,
+        "top": 15,
+        "width": 50,
+        "height": 70
+      },
+      "before": {
+        "src": "/changelog/1.70.0/send-code-before.webp",
+        "width": 900,
+        "height": 1120,
+        "alt": "New session on Build server with a folder to choose",
+        "full": {
+          "src": "/changelog/1.70.0/send-code-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.70.0/send-code-after.webp",
+        "width": 900,
+        "height": 1120,
+        "alt": "Send this project’s code is on, with the commit and its destination folder shown",
+        "full": {
+          "src": "/changelog/1.70.0/send-code-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "answer-in-terminal",
+      "title": "See when to answer in Terminal",
+      "description": "When Chat can’t show the full delete command, the reason and Answer in Terminal appear above the command.",
+      "highlight": null,
+      "part": {
+        "left": 32.1,
+        "top": 17.3,
+        "width": 65.1,
+        "height": 31.5
+      },
+      "before": {
+        "src": "/changelog/1.70.0/answer-in-terminal-before.webp",
+        "width": 1172,
+        "height": 504,
+        "alt": "The approval card starts with a long list of preview files",
+        "full": {
+          "src": "/changelog/1.70.0/answer-in-terminal-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.70.0/answer-in-terminal-after.webp",
+        "width": 1172,
+        "height": 504,
+        "alt": "A warning that the full delete command is missing, with Answer in Terminal at the top",
+        "full": {
+          "src": "/changelog/1.70.0/answer-in-terminal-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "remote-pictures",
+      "title": "See pictures from another Mac in Chat",
+      "description": "Pictures pasted into a chat on another Mac appear in the conversation. Click a picture to enlarge it.",
+      "highlight": null,
+      "part": {
+        "left": 32.1,
+        "top": 17.3,
+        "width": 65.1,
+        "height": 29.1
+      },
+      "before": {
+        "src": "/changelog/1.70.0/remote-pictures-before.webp",
+        "width": 1172,
+        "height": 466,
+        "alt": "The message includes a file path above the question about retries",
+        "full": {
+          "src": "/changelog/1.70.0/remote-pictures-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.70.0/remote-pictures-after.webp",
+        "width": 1172,
+        "height": 466,
+        "alt": "A chart of webhook retries appears in the message, with Friday highest at 42",
+        "full": {
+          "src": "/changelog/1.70.0/remote-pictures-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    }
+  ]
+}

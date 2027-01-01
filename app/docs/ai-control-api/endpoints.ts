@@ -16,7 +16,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     title: "Basics",
     summary: "Is the API up, and which templates are saved",
     endpoints: [
-      { method: "GET", path: "/v1/health", detail: "{ ok, app, version, features[] }" },
+      { method: "GET", path: "/v1/health", detail: "{ ok, app, version, terminalHostLogin, features[] } — terminalHostLogin: ended when sessions still run under a login of this Mac that is over; ok or unknown otherwise" },
       { method: "GET", path: "/v1/templates", detail: "Saved templates: { id, name, command, description }[]" },
     ],
   },
@@ -182,6 +182,11 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "POST",
         path: "/v1/checklists/:checklist/items/:item/answer",
         detail: "text, askId?, itemId? → { checklist, wake } — the item goes back to working and its assignee is told. 409 not_needs_you",
+      },
+      {
+        method: "POST",
+        path: "/v1/checklists/:checklist/items/:item/read",
+        detail: "read? (default true), askId?, itemId? → { checklist } — marks the question as looked at, or unread again; it still waits for an answer and nobody is told. 409 not_needs_you",
       },
       { method: "DELETE", path: "/v1/checklists/:checklist/items/:item", detail: "Removes the item" },
       { method: "GET", path: "/v1/checklist-items", detail: "?assignee=bot:<name>|session:<id> &status= &open=1 — items across every checklist" },

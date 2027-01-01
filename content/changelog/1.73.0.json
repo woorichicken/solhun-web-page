@@ -1,0 +1,97 @@
+{
+  "version": "1.73.0",
+  "previousVersion": "1.72.0",
+  "updatedAt": "2027-01-02",
+  "ogImage": "/changelog/1.73.0/og.jpg",
+  "changes": [
+    {
+      "id": "sidebar-asleep-bots",
+      "title": "Sleeping bots leave the sidebar",
+      "description": "The sidebar no longer lists bots that are asleep, unless one needs you. Turn on Show bots that are asleep in Settings, Sidebar to see them all.",
+      "highlight": null,
+      "part": {
+        "left": 0,
+        "top": 70,
+        "width": 29.7,
+        "height": 30
+      },
+      "before": {
+        "src": "/changelog/1.73.0/sidebar-asleep-bots-before.webp",
+        "width": 534,
+        "height": 480,
+        "alt": "The bottom of the sidebar with two sleeping bots",
+        "full": {
+          "src": "/changelog/1.73.0/sidebar-asleep-bots-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.73.0/sidebar-asleep-bots-after.webp",
+        "width": 534,
+        "height": 480,
+        "alt": "The same place with one line saying that all bots are asleep and where to show them",
+        "full": {
+          "src": "/changelog/1.73.0/sidebar-asleep-bots-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "inbox-whole-request",
+      "title": "Press a request again to read all of it",
+      "description": "The Inbox list shows two lines of a request. Press the chosen one again and the rest opens in place. One more press folds it.",
+      "highlight": null,
+      "part": {
+        "left": 30.2,
+        "top": 11.3,
+        "width": 27.3,
+        "height": 53.8
+      },
+      "before": {
+        "src": "/changelog/1.73.0/inbox-whole-request-before.webp",
+        "width": 492,
+        "height": 860,
+        "alt": "The Inbox with the chosen request cut off after two lines",
+        "full": {
+          "src": "/changelog/1.73.0/inbox-whole-request-before-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      },
+      "after": {
+        "src": "/changelog/1.73.0/inbox-whole-request-after.webp",
+        "width": 492,
+        "height": 860,
+        "alt": "The same request with all of its words",
+        "full": {
+          "src": "/changelog/1.73.0/inbox-whole-request-after-full.webp",
+          "width": 1800,
+          "height": 1600
+        }
+      }
+    },
+    {
+      "id": "bot-question-read",
+      "title": "Mark a bot's question as read",
+      "description": "When you have seen a question and cannot answer it yet, press the check on its card. It leaves the yellow count, and the question stays there to be answered.",
+      "highlight": null,
+      "part": null,
+      "before": {
+        "src": "/changelog/1.73.0/bot-question-read-before.webp",
+        "width": 1800,
+        "height": 1600,
+        "alt": "A question of a bot in a checklist, with no way to mark it as read",
+        "full": null
+      },
+      "after": {
+        "src": "/changelog/1.73.0/bot-question-read-after.webp",
+        "width": 1800,
+        "height": 1600,
+        "alt": "The same question with a check beside it, and a grey count",
+        "full": null
+      }
+    }
+  ]
+}

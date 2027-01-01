@@ -17,7 +17,7 @@ import { HERO_DEMO_VIDEO } from "../lib/demo-video"
 import { ImageGallery } from "../components/image-gallery"
 import { Maximize2 } from "lucide-react"
 
-// 홈 기능 섹션. 스크린샷은 데모 인스턴스(가짜 프로젝트·별도 프로필)에서 v1.38.0 으로 찍었다 — 개인 경로·계정이 없다.
+// 홈 기능 섹션. /screenshots/ 는 데모 인스턴스(가짜 프로젝트·별도 프로필)에서, /changelog/<버전>/ 은 그 릴리스의 전후 그림에서 온다. 둘 다 개인 경로·계정이 없다.
 // 새로 찍을 때도 같은 방식으로: scripts/app-screenshots/shots.mjs (사용자 앱에서 찍지 않는다).
 interface HomeFeature {
   title: string
@@ -25,47 +25,83 @@ interface HomeFeature {
   image: string
   alt: string
   link?: { href: string; label: string }
-  /** 제목 위 작은 배지 — 아직 다듬는 중인 기능 표시(예: "Beta") */
+  /** 제목 위 작은 배지. 앱에서 PREVIEW 표시가 붙은 기능 */
   badge?: string
+  /** 칸은 16:10 이다. 기본은 왼쪽 위부터 채우고, 세로로 긴 폰 화면은 통째로 보인다 */
+  imageClass?: string
 }
+
+const DEFAULT_IMAGE_CLASS = "object-cover object-left-top"
 
 const FEATURES: HomeFeature[] = [
   {
     title: "All CLI Agents, One Dashboard",
     description:
-      "Claude Code, Codex, Antigravity and plain shells live side by side in one sidebar. Group projects into folders, name each session by its role, and switch with a shortcut — every session keeps running while you look elsewhere.",
+      "Claude Code, Codex, Antigravity, OpenCode and plain shells live side by side in one sidebar. Group projects into folders, name each session by its role, and switch with a shortcut. Every session keeps running while you look elsewhere. Antigravity and OpenCode support is in Preview.",
     image: "/screenshots/app-dashboard.webp",
     alt: "CLI Manager sidebar with folders and sessions, open session tabs, and a Claude Code conversation in Chat view",
     link: { href: "/docs", label: "Learn more →" },
   },
   {
-    title: "Let an AI Drive a Terminal You Can Watch",
+    title: "Read and Answer in Chat",
     description:
-      "With the AI Control API, Claude Code, Codex or a script can open sessions in CLI Manager, send prompts and read the screen. They are ordinary terminals — green in the sidebar, marked “AI connected” — and you can type into them or take them back at any time.",
-    image: "/screenshots/ai-control-session.webp",
-    alt: "A session opened through the AI Control API, shown in green with an AI connected badge",
-    link: { href: "/docs/ai-control-api", label: "Read the AI Control API guide →" },
+      "New Claude Code and Codex sessions open as a conversation. Read the answer, see which files changed, and reply to one part of it. Press ⌘⇧M to switch to the agent's own terminal and back.",
+    image: "/changelog/1.63.0/chat-reply-after.webp",
+    alt: "The end of a Claude answer in Chat, with a reply being written under a quote of it",
+    imageClass: "object-cover object-bottom",
   },
   {
-    title: "Review Agent Changes In-App",
+    title: "See What Waits for You",
     description:
-      "Open the diff for any workspace, select lines, and send a comment — with file and line numbers — straight back to the agent's terminal. Worktrees compare against the branch they forked from, including new files.",
-    image: "/screenshots/diff-review.webp",
-    alt: "Diff review window with added and removed lines and a comment box that sends to a terminal",
+      "Work puts questions from your agents at the top. Pick an answer or write one without leaving the list. Below, see each bot and lead with the sessions they started. Press ⌘4 to open it.",
+    image: "/changelog/1.67.0/work-tree-after-full.webp",
+    alt: "The Work tab with one question to answer and, below it, a bot with the sessions it started",
+    badge: "Preview",
   },
   {
     title: "Know When an Agent Needs You",
     description:
-      "Session status comes from official Claude Code and Codex hooks, so a permission prompt is never mistaken for a finished task. Usage alerts warn you before the 5-hour or weekly limit cuts your agent off.",
-    image: "/screenshots/settings-agents-lower.webp",
-    alt: "Agents settings with official hook integration and usage alert thresholds for Claude Code and Codex",
+      "A dot shows whether each agent is working, waiting for you, or finished while you were away. There is nothing to set up. When an agent needs you to sign in, review or decide, it can leave a request in the Inbox, next to its conversation.",
+    image: "/changelog/1.68.0/inbox-tab-after.webp",
+    alt: "The Inbox tab with three requests from agents and the conversation of the selected one",
     link: { href: "/changelog", label: "See what's new →" },
-    badge: "Beta",
+  },
+  {
+    title: "Let an AI Drive a Terminal You Can Watch",
+    description:
+      "With the AI Control API, Claude Code, Codex or a script can open sessions in CLI Manager, send prompts and read the screen. They are ordinary terminals, shown in green in the sidebar, and you can type into them at any time.",
+    image: "/screenshots/ai-control-session.webp",
+    alt: "A session opened through the AI Control API, shown in green in the sidebar",
+    link: { href: "/docs/ai-control-api", label: "Read the AI Control API guide →" },
+  },
+  {
+    title: "Bots That Remember",
+    description:
+      "A bot is an agent with its own folder, notes and list of work. It wakes when you write to it, when a schedule says so, or when a webhook calls it, and it keeps what it learned for next time.",
+    image: "/changelog/1.63.0/bot-jobs-after-full.webp",
+    alt: "The Bots tab with the release-notes bot, a box to give it work, and a job that runs on weekdays",
+    link: { href: "/docs/bots", label: "Read the bots guide →" },
+    badge: "Preview",
+  },
+  {
+    title: "Answer from Your Phone",
+    description:
+      "Read and answer your agents, clear the Inbox, and run or pause scheduled jobs from your phone. It reaches your Mac over Tailscale and nothing is opened to the internet. It is off until you turn it on in Settings › Phone.",
+    image: "/changelog/1.63.0/phone-inbox-after.webp",
+    alt: "The Inbox on a phone with three requests from agents",
+    imageClass: "object-contain",
+  },
+  {
+    title: "Review Agent Changes In-App",
+    description:
+      "Open the diff for any workspace, select lines and write a comment. Send goes straight to the agent, with the file and line numbers. Worktrees compare against the branch they forked from, including new files.",
+    image: "/screenshots/diff-review.webp",
+    alt: "Diff review window with added and removed lines and a comment box that sends to a terminal",
   },
   {
     title: "Worktrees and Git, Built In",
     description:
-      "Create a Git worktree and it becomes its own workspace with its own sessions. Stage, commit, push and browse history from the Source Control panel — no commands to remember.",
+      "Create a Git worktree and it becomes its own workspace with its own sessions. Stage, commit, push and browse history from the Source Control panel.",
     image: "/screenshots/git-panel.webp",
     alt: "Source Control panel next to a git log, with a worktree branch in the sidebar",
     link: { href: "/gallery", label: "See the gallery →" },
@@ -73,9 +109,35 @@ const FEATURES: HomeFeature[] = [
   {
     title: "A Memo Pad for Every Session",
     description:
-      "Press ⌘J to write down what a session is for. Memos save as you type, stay with the session across restarts, and an AI working through the Control API can read them.",
+      "Press ⌘J to write down what a session is for. Memos save as you type, stay with the session across restarts, and an AI working through the Control API can read them. Press ⌘6 to see every memo in one place (Preview).",
     image: "/screenshots/session-memo.webp",
     alt: "Session memo pad open over a terminal",
+  },
+]
+
+// 그림 없이 한 줄로 소개하는 기능.
+const MORE_FEATURES: { title: string; description: string; href?: string }[] = [
+  {
+    title: "Several Macs (Preview)",
+    description: "Connect your Macs, then see their sessions and start new ones on any of them from one sidebar.",
+    href: "/docs/your-macs",
+  },
+  {
+    title: "Autocron",
+    description: "Start an agent, wake a bot or run a script on a schedule. Open a run later to see what it did.",
+  },
+  {
+    title: "Checklists",
+    description: "Keep a list that you and your agents both tick off. Press ⌘⇧J to open it.",
+  },
+  {
+    title: "Browser tab",
+    description: "Open a page beside your sessions. An agent can use it while you watch.",
+  },
+  {
+    title: "Usage alerts",
+    description:
+      "Get a warning before you reach a Claude Code or Codex limit. For Claude Code, first turn on Official Agent Hooks in Settings › Agents.",
   },
 ]
 
@@ -140,7 +202,7 @@ export default function LandingPage({
             </div>
             <div className="w-full max-w-[748.71px] lg:w-[748.71px] relative">
               <h1 className="w-full text-center flex justify-center flex-col text-[#37322F] text-[24px] xs:text-[28px] sm:text-[36px] md:text-[52px] lg:text-[80px] font-normal leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-24 font-serif px-2 sm:px-4 md:px-0">
-                <span className="sr-only">CLI Manager — </span>
+                <span className="sr-only">CLI Manager: </span>
                 Your CLI Agents,{" "}
                 <br />
                 All in One Place
@@ -151,9 +213,9 @@ export default function LandingPage({
             </div>
 
             <div className="w-full max-w-[506.08px] lg:w-[506.08px] text-center flex justify-center flex-col text-[rgba(55,50,47,0.80)] sm:text-lg md:text-xl leading-[1.4] sm:leading-[1.45] md:leading-[1.5] lg:leading-7 font-sans px-2 sm:px-4 md:px-0 lg:text-lg font-medium text-sm">
-              Claude Code, Codex, Antigravity — manage them all.{" "}
+              Claude Code, Codex, Antigravity and OpenCode together.{" "}
               <br className="hidden sm:block" />
-              Organize projects, switch editors, and stay in control of your desktop agents.
+              See which one needs you, answer it, and get back to work.
             </div>
           </div>
         </div>
@@ -305,7 +367,7 @@ export default function LandingPage({
               <div className="self-stretch text-center text-[#605A57] text-sm sm:text-base font-normal leading-6 sm:leading-7 font-sans">
                 Stop switching between terminals and losing context.{" "}
                 <br className="hidden sm:block" />
-                CLI Manager keeps everything organized in one powerful workspace.
+                CLI Manager keeps your agents and projects in one place.
               </div>
             </div>
           </div>
@@ -354,7 +416,7 @@ export default function LandingPage({
                       alt={feature.alt}
                       fill
                       sizes="(min-width: 768px) 60vw, 100vw"
-                      className="object-cover object-left-top"
+                      className={feature.imageClass ?? DEFAULT_IMAGE_CLASS}
                     />
                     <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white font-sans backdrop-blur-sm opacity-80 group-hover:opacity-100 transition-opacity">
                       <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -364,6 +426,23 @@ export default function LandingPage({
                 </div>
               </div>
             ))}
+
+            <ul className="w-full px-4 sm:px-6 md:px-12 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+              {MORE_FEATURES.map((feature) => (
+                <li key={feature.title} className="flex flex-col gap-1">
+                  <h3 className="text-[#37322F] text-base font-semibold font-sans">
+                    {feature.href ? (
+                      <Link href={feature.href} className="underline underline-offset-4 hover:text-[#605A57] transition-colors">
+                        {feature.title}
+                      </Link>
+                    ) : (
+                      feature.title
+                    )}
+                  </h3>
+                  <p className="text-[#605A57] text-sm sm:text-base leading-6 font-sans">{feature.description}</p>
+                </li>
+              ))}
+            </ul>
 
           </div>
         </div>

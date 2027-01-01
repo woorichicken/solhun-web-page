@@ -20,11 +20,11 @@ export default function DocumentationSection() {
   const [activeCard, setActiveCard] = useState(0)
   const [animationKey, setAnimationKey] = useState(0)
 
-  // 스크린샷: 데모 인스턴스에서 찍은 v1.38.0 화면(public/screenshots, scripts/app-screenshots) — 개인 경로·계정 없음
+  // 스크린샷: 데모 인스턴스에서 찍은 v1.71.0 화면(public/screenshots, scripts/app-screenshots) — 개인 경로·계정 없음
   const cards = [
     {
       title: "Run Every Agent Side by Side",
-      description: "Claude Code, Codex, Antigravity and shells in one sidebar.\nGroup projects into folders and name sessions by role.",
+      description: "Claude Code, Codex, Antigravity, OpenCode and shells in one sidebar.\nGroup projects into folders and name sessions by role.",
       image: "/screenshots/app-dashboard.webp",
     },
     {
@@ -34,12 +34,12 @@ export default function DocumentationSection() {
     },
     {
       title: "Review Before You Merge",
-      description: "Read the agent's diff in-app and send line comments\nback to its terminal with file and line numbers.",
+      description: "Read the agent's diff in-app and send line comments\nto the agent with file and line numbers.",
       image: "/screenshots/diff-review.webp",
     },
     {
       title: "Let an AI Drive a Session",
-      description: "The AI Control API opens terminals you can watch.\nTake over or disconnect the AI at any time.",
+      description: "The AI Control API opens terminals you can watch.\nType in them yourself, or turn the API off in Settings › Agents.",
       image: "/screenshots/ai-control-session.webp",
     },
   ]
@@ -75,7 +75,7 @@ export default function DocumentationSection() {
             CLI Manager Docs: Master Your AI Agent Workflow
           </h1>
           <div className="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
-            Orchestrate Claude Code, Codex and Antigravity together.
+            Orchestrate Claude Code, Codex, Antigravity and OpenCode together.
             <br />
             Maximize productivity with parallel workflows.
           </div>

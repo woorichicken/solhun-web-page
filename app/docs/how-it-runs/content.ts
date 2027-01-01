@@ -183,9 +183,10 @@ export const CONTENT: Record<Lang, Content> = {
       parts: [
         "[Sessions](api:states) — an agent opens a terminal, types into it and reads the screen",
         "[Roles](api:states) — a session can be marked as the lead, a worker, a talk or a watcher",
-        "[Related sessions](api:related) — the sidebar and the Map show which session works under which",
+        "[Related sessions](api:related) — the sidebar, the Map and Work show which session works under which",
         "[Inbox](api:inbox) — what only a human can do (a sign-in, a look, a question) waits here",
         "[Checklists](api:checklists) — a plan lives here instead of in a reply that scrolls away",
+        "[Text hooks](api:hooks) (Preview) — your text is added when a Claude Code conversation starts and after it is compacted",
       ],
       paras: [
         "How you arrange agents on top of them is up to you. Below is one arrangement that runs every day, with the personal details left out.",
@@ -314,11 +315,12 @@ export const CONTENT: Record<Lang, Content> = {
           "It answers its workers from the brief and the role card's permission table, and passes up only what it cannot decide.",
         ] },
         { id: "lead-work", label: "Lead → Work sessions", body: [
-          "Work sessions appear under their lead in the sidebar Tree and on the Map; once a lead opens a fifth, they are grouped into one session folder.",
+          "Work sessions appear under their lead in the sidebar Tree, on the Map and in Work, where Teams shows one card per team. Once a lead opens a fifth, they are grouped into one session folder.",
           "Two work sessions at once per lead, six work sessions per batch — and the launcher stops at nine sessions counting the leads. A work session reports to its lead, not to you.",
         ] },
         { id: "report", label: "Report cards ↑", body: [
           "A finished work session writes one card in the batch's `reports/` folder: a status line, what needs a decision, what stopped, and process notes.",
+          "CLI Manager can also type one line into the lead when a work session finishes: Settings › Agents › Tell the session above when one finishes (Preview, off by default).",
           "The lead adds its verdict. A weekly script reads every card and surfaces what repeats across batches.",
         ] },
       ],
@@ -340,7 +342,7 @@ export const CONTENT: Record<Lang, Content> = {
       session: ["Lead session", "rereads its guide after compaction"],
       points: [
         { id: "launcher", label: "Launcher", body: [
-          "A small script (`bin/team-lead.mjs`) opens the lead in a CLI Manager terminal with a lead role tag, so it shows up as a lead in the sidebar.",
+          "A small script (`bin/team-lead.mjs`) opens the lead in a CLI Manager terminal with the Lead role, so it shows up under Leads in the sidebar with the number of sessions below it.",
           "It checks that every file exists first, and refuses to open more sessions than the batch cap.",
         ] },
         { id: "role-card", label: "① Role card", body: [
@@ -359,7 +361,7 @@ export const CONTENT: Record<Lang, Content> = {
           "`flows/팀장/<lead>.md` — this lead's own flows. Added to the prompt only when a guide exists; the launcher takes `--guide <lead>`.",
         ] },
         { id: "lead-session", label: "Lead session", body: [
-          "Reads the files in that order and starts. After its context is compacted it rereads the guide — compaction keeps a summary, not the file.",
+          "Reads the files in that order and starts. After its context is compacted it rereads the guide — compaction keeps a summary, not the file. In Claude Code, a [text hook](api:hooks) (Preview) for the Lead role can remind it.",
         ] },
       ],
     },
@@ -439,9 +441,10 @@ export const CONTENT: Record<Lang, Content> = {
       parts: [
         "[세션](api:states) — 에이전트가 터미널을 열고, 입력하고, 화면을 읽는다",
         "[역할](api:states) — 세션에 팀장·작업·대화·지켜보기 표시를 붙인다",
-        "[관련 세션](api:related) — 어느 세션이 어느 세션 아래에서 일하는지 사이드바와 Map 에 보인다",
+        "[관련 세션](api:related) — 어느 세션이 어느 세션 아래에서 일하는지 사이드바 · Map · Work 에 보인다",
         "[인박스](api:inbox) — 사람만 할 수 있는 일(로그인 · 확인 · 질문)이 여기서 기다린다",
         "[체크리스트](api:checklists) — 계획을 흘러가는 답 대신 여기에 둔다",
+        "[글 훅](api:hooks)(미리보기) — Claude Code 대화가 시작할 때와 압축된 뒤에 정해 둔 글을 넣는다",
       ],
       paras: [
         "그 위에 에이전트를 어떻게 배치할지는 쓰는 사람 몫입니다. 아래는 매일 도는 배치 하나를 개인 정보만 빼고 옮긴 것입니다.",
@@ -570,11 +573,12 @@ export const CONTENT: Record<Lang, Content> = {
           "작업 세션의 질문은 지시문과 역할 카드의 권한 표로 먼저 답하고, 스스로 못 정하는 것만 올립니다.",
         ] },
         { id: "lead-work", label: "팀장 → 작업 세션", body: [
-          "작업 세션은 사이드바 Tree 와 Map 에서 팀장 아래에 보이고, 다섯 번째부터는 세션 폴더 하나로 묶입니다.",
+          "작업 세션은 사이드바 Tree · Map · Work 에서 팀장 아래에 보입니다. Work 의 Teams 는 팀마다 카드 하나로 보여 줍니다. 다섯 번째부터는 세션 폴더 하나로 묶입니다.",
           "팀장마다 동시에 작업 세션 2개, 배치 전체 작업 세션 6개까지 — 팀장까지 세면 런처가 9개에서 멈춥니다. 작업 세션은 사람이 아니라 자기 팀장에게 보고합니다.",
         ] },
         { id: "report", label: "보고 카드 ↑", body: [
           "끝난 작업 세션은 배치의 `reports/` 폴더에 카드 한 장을 씁니다: 상태 줄 · 정할 것 · 멈춘 일 · 프로세스 메모.",
+          "작업 세션이 끝나면 CLI Manager 가 팀장에게 한 줄을 넣게 할 수도 있습니다: Settings › Agents › Tell the session above when one finishes(미리보기, 기본 꺼짐).",
           "팀장이 판정을 붙입니다. 주간 스크립트가 모든 카드를 읽고 배치를 가로질러 되풀이되는 것을 찾아냅니다.",
         ] },
       ],
@@ -596,7 +600,7 @@ export const CONTENT: Record<Lang, Content> = {
       session: ["팀장 세션", "압축 뒤 가이드를 다시 읽는다"],
       points: [
         { id: "launcher", label: "런처", body: [
-          "작은 스크립트(`bin/team-lead.mjs`)가 CLI Manager 터미널에 팀장을 엽니다. 역할 태그가 붙어 사이드바에 팀장으로 보입니다.",
+          "작은 스크립트(`bin/team-lead.mjs`)가 CLI Manager 터미널에 팀장을 엽니다. Lead 역할이 붙어 사이드바의 Leads 에 아래 세션 수와 함께 보입니다.",
           "먼저 파일이 모두 있는지 보고, 배치 한도를 넘으면 열지 않습니다.",
         ] },
         { id: "role-card", label: "① 역할 카드", body: [
@@ -615,7 +619,7 @@ export const CONTENT: Record<Lang, Content> = {
           "`flows/팀장/<팀장>.md` — 그 팀장만의 흐름. 가이드가 있을 때만 프롬프트에 붙고, 런처는 `--guide <팀장>` 으로 받습니다.",
         ] },
         { id: "lead-session", label: "팀장 세션", body: [
-          "그 순서로 파일을 읽고 시작합니다. 문맥이 압축되면 가이드를 다시 읽습니다 — 압축은 요약을 남길 뿐 파일을 남기지 않습니다.",
+          "그 순서로 파일을 읽고 시작합니다. 문맥이 압축되면 가이드를 다시 읽습니다 — 압축은 요약을 남길 뿐 파일을 남기지 않습니다. Claude Code 라면 Lead 역할에 건 [글 훅](api:hooks)(미리보기)이 다시 읽으라고 알려 줄 수 있습니다.",
         ] },
       ],
     },

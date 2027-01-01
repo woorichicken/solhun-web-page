@@ -7,7 +7,7 @@ import DocumentationSection from "../../components/documentation-section"
 
 const DOCS_TITLE = "Documentation"
 const DOCS_DESCRIPTION =
-  "Learn how to use CLI Manager to organize Claude Code, Codex and Antigravity. Complete guides, tutorials, and API references."
+  "Learn how to use CLI Manager to organize Claude Code, Codex, Antigravity and OpenCode. Complete guides, tutorials, and API references."
 
 const DOCS_URL = `${SITE_URL}/docs`
 
@@ -28,7 +28,7 @@ const collectionPageJsonLd = {
   url: DOCS_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": DOCS_URL },
   inLanguage: "en",
-  dateModified: "2026-12-27",
+  dateModified: "2026-12-30",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -73,7 +73,7 @@ const GUIDES = [
     href: "/docs/plugins",
     title: "Writing a plugin",
     description:
-      "Add a panel or an @ menu group with a folder: the manifest, the server's JSON lines, the sandboxed panel, installing from a folder or GitHub, and a minimal example.",
+      "Add a panel or a message box menu with a folder: the manifest, the server's JSON lines, the sandboxed panel, installing from a folder or GitHub, and a minimal example.",
     badge: "Since v1.40",
   },
   {

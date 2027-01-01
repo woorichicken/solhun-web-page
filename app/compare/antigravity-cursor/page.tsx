@@ -7,12 +7,15 @@ import { PageWrapper } from "../../../components/page-wrapper"
 import { UnifiedEcosystemAnimation } from "../../../components/unified-ecosystem-animation"
 
 const comparisonData = [
-  { feature: "Agent workflow", comp: "Do you prefer editor-integrated agents or terminal sessions?", solhun: "Claude Code, Codex and custom CLI sessions" },
+  { feature: "Agent workflow", comp: "Do you prefer editor-integrated agents or terminal sessions?", solhun: "Claude Code, Codex, Antigravity CLI (Preview), OpenCode (Preview) and any other CLI" },
   { feature: "Project navigation", comp: "Can you find every active project and session quickly?", solhun: "Project folders and named sessions in one sidebar" },
   { feature: "Parallel changes", comp: "How will you isolate branches and working directories?", solhun: "Git worktrees with separate workspaces and sessions" },
   { feature: "Review", comp: "Where will you read diffs and send corrections?", solhun: "In-app diff review with comments sent to the agent" },
-  { feature: "Agent status", comp: "How will you notice an agent waiting for input?", solhun: "Status from supported Claude Code and Codex hooks" },
+  { feature: "Agent status", comp: "How will you notice an agent waiting for input?", solhun: "A status dot for Claude Code, Codex, Antigravity and OpenCode" },
   { feature: "Editor choice", comp: "Which editor do you want to use for manual changes?", solhun: "Open projects in your configured external editor" },
+  { feature: "Questions", comp: "Where do you answer when several agents ask at once?", solhun: "Work lists the questions in one place (Preview)" },
+  { feature: "Away from the Mac", comp: "Can you answer an agent when you are not at your desk?", solhun: "Phone access over Tailscale, off until you turn it on" },
+  { feature: "Scheduled work", comp: "How do you start an agent at a set time?", solhun: "Autocron jobs that run in sessions you can open" },
 ]
 
 export default function AntigravityCursorComparison() {
@@ -115,7 +118,7 @@ export default function AntigravityCursorComparison() {
         </motion.div>
 
         <p className="mb-8 text-sm leading-6 text-[#605A57]">
-          Reviewed December 17, 2026. This is a workflow checklist, not a benchmark or an exhaustive feature matrix.
+          Reviewed December 30, 2026. This is a workflow checklist, not a benchmark or an exhaustive feature matrix.
           Agent availability, plans and editor capabilities can change. CLI Manager does not include paid model access.
         </p>
 

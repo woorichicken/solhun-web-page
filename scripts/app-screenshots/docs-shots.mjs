@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { launchDemo, sizeWindow, capture, linkChat, CHAT_SESSION_ID, DEMO_ROOT } from './lib.mjs';
+import { launchDemo, sizeSharpWindow, capture, linkChat, CHAT_SESSION_ID, DEMO_ROOT } from './lib.mjs';
 
 const OUT = process.env.SHOTS_OUT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'screenshots', 'docs');
 const TMP = path.join(DEMO_ROOT, 'png');
@@ -27,10 +27,10 @@ async function closeTips() {
   }
 }
 
-async function shot(name, mode = 'main') {
+async function shot(name) {
   await sleep(700);
   const png = path.join(TMP, name + '.png');
-  await capture(app, png, mode);
+  await capture(app, png);
   execFileSync('magick', [png, '-resize', `${OUT_SIZE}!`, '-filter', 'Lanczos', path.join(TMP, name + '-r.png')]);
   execFileSync('cwebp', ['-q', '82', '-m', '6', '-quiet', path.join(TMP, name + '-r.png'), '-o', path.join(OUT, name + '.webp')]);
   console.log('shot', name);
@@ -41,7 +41,7 @@ const ok = (label, res) => console.log(label, res?.error ? `ERROR ${res.error.co
 const dismiss = async () => { await page.mouse.click(900, 500); await sleep(500); };
 
 try {
-  await sizeWindow(app, 1280, 800);
+  await sizeSharpWindow(app, 1280, 800);
   await sleep(2500);
 
   // 1 chat-view — 가짜 Claude Code 대화를 Chat view 로
@@ -63,7 +63,7 @@ try {
     text: 'Webhook retries are in and tests pass — please review the diff' }));
   await sleep(1000);
   await page.locator('[data-testid="inbox-button"][data-inbox-placement="sidebar"]').first().click();
-  await page.getByTestId('inbox-popover').waitFor({ timeout: 10_000 });
+  await page.locator('[data-inbox-page][data-active] [data-inbox-request]').first().waitFor({ timeout: 10_000 }); // a tab since v1.68
   await shot('inbox');
   await dismiss();
 
@@ -75,7 +75,7 @@ try {
   ok('check 2', await api('POST', '/v1/checklists/v2.4%20release/items/2', { done: true }));
   await select('git log');
   await page.getByTestId('checklist-chip').first().click();
-  await page.getByTestId('checklist-panel').waitFor({ timeout: 10_000 });
+  await page.getByTestId('checklist-title').first().waitFor({ timeout: 10_000 }); // a tab since v1.65
   await shot('checklists');
   await dismiss();
 

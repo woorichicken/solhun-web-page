@@ -222,7 +222,7 @@ export async function linkChat(api) {
 const pickWindow = ({ BrowserWindow }, mode) =>
   BrowserWindow.getAllWindows().find((w) => (mode === 'loop') === w.webContents.getURL().includes('mode=loop'));
 
-/** 창을 숨긴 채 크기만 맞춘다. 캡처는 webContents.capturePage() — 화면·포커스와 무관. */
+/** 창을 숨긴 채 크기만 맞춘다. 캡처는 화면·포커스와 무관하다. */
 export async function sizeWindow(app, width = 1280, height = 800, mode = 'main') {
   await app.evaluate((electron, o) => {
     const pick = new Function('return ' + o.pick)();
@@ -230,12 +230,30 @@ export async function sizeWindow(app, width = 1280, height = 800, mode = 'main')
   }, { width, height, mode, pick: pickWindow.toString() });
 }
 
-export async function capture(app, file, mode = 'main') {
-  const b64 = await app.evaluate(async (electron, o) => {
-    const pick = new Function('return ' + o.pick)();
-    const w = pick(electron, o.mode);
-    const img = await w.webContents.capturePage();
-    return img.toPNG().toString('base64');
-  }, { mode, pick: pickWindow.toString() });
-  fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+/** 사진 한 장의 화소 배율. 맥의 화면 배율에 맡기면 1배율 모니터가 달린 맥에서는 작게 찍혀, 키우면서 글자가 뭉갠다(2026-12-31 june). */
+export const PIXELS = 2;
+
+/** 창 크기를 맞추고, 어느 맥에서나 같은 배율로 그리게 한다. */
+export async function sizeSharpWindow(app, width, height) {
+  await sizeWindow(app, width, height);
+  const page = await app.firstWindow();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: PIXELS, mobile: false });
+}
+
+/** 화면·포커스와 무관하게 찍는다. Electron 의 일반 캡처는 배율을 줘도 1배로 나와서 CDP 의 clip.scale 로 찍는다. */
+export async function takePicture(page, options = { format: 'png' }) {
+  const cdp = await page.context().newCDPSession(page);
+  const { width, height } = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  const { data } = await cdp.send('Page.captureScreenshot', { ...options, clip: { x: 0, y: 0, width, height, scale: PIXELS } });
+  await cdp.detach();
+  return { picture: Buffer.from(data, 'base64'), width: width * PIXELS };
+}
+
+/** PNG 한 장. 배율이 안 걸렸으면 흐린 사진을 내지 않고 멈춘다. */
+export async function capture(app, file) {
+  const { picture, width } = await takePicture(await app.firstWindow());
+  const actual = picture.readUInt32BE(16);
+  if (actual !== width) throw new Error(`${path.basename(file)} is ${actual}px wide, expected ${width}px`);
+  fs.writeFileSync(file, picture);
 }

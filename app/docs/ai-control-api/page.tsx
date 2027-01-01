@@ -12,7 +12,7 @@ import { OpenAllGroupsButton, OpenLinkedGroup } from "./reference-groups"
 import { TOOLS_BY_GROUP } from "./tools"
 
 // What this page must match: CLImanger src/main (ControlApiServer.ts, controlApiMcp.ts, ControlApiService.ts) and
-// docs/architecture/control-api.md. Last read against v1.67.0 (2026-12-29).
+// docs/architecture/control-api.md. Last read against v1.68.0 (2026-12-30).
 // Routes and tool names are compared by scripts/check-control-api.mjs --ref <version>; the sentences are not.
 
 const PAGE_TITLE = "AI Control API"
@@ -60,7 +60,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-29",
+  dateModified: "2026-12-30",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -249,10 +249,10 @@ ID=$(node clim.mjs open ~/code/my-project --agent claude \\
      | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).session.id')
 
 node clim.mjs wait "$ID" --timeout 300           # wait until idle, then print the screen
-node clim.mjs send "$ID" "now commit it" --wait 300
-node clim.mjs send "$ID" --file ./brief.md       # long instructions: send a file
+node clim.mjs send "$ID" --agent-only "now commit it" --wait 300
+node clim.mjs send "$ID" --agent-only --file ./brief.md   # long instructions: send a file
 node clim.mjs read "$ID" --tail --lines 120      # include scrollback
-node clim.mjs send "$ID" --keys down,enter       # answer a menu with keys
+node clim.mjs send "$ID" --agent-only --keys down,enter   # answer a menu with keys
 node clim.mjs release "$ID"                      # hand it to the user (keeps running)
 node clim.mjs close "$ID"                        # kill it when you are done`
 
@@ -261,6 +261,10 @@ curl -s "\${H[@]}" -H "X-Caller-Session: $CLIMANAGER_SESSION_ID" ...
 
 # Claude Code .mcp.json — send it with every MCP call
 "headers": { "X-Caller-Session": "\${CLIMANAGER_SESSION_ID}" }`
+
+// The 1.68 tab pictures are shared with /changelog/1.68.0 and are 1800x1600
+const TAB_SHOT_WIDTH = 1800
+const TAB_SHOT_HEIGHT = 1600
 
 const INBOX_EXAMPLE = `curl -s "\${H[@]}" -H "X-Caller-Session: $CLIMANAGER_SESSION_ID" \\
      -d '{"kind":"login","text":"Sign in to the dashboard, then tell me","url":"https://example.com/login"}' \\
@@ -271,7 +275,7 @@ const NOTICE_EXAMPLE = `curl -s "\${H[@]}" -d '{"text":"The staging database is 
 curl -s "\${H[@]}" -X POST "$URL/v1/notices/$NOTICE_ID/release"      # end it early`
 
 const CHECKLIST_EXAMPLE = `curl -s "\${H[@]}" -H "X-Caller-Session: $CLIMANAGER_SESSION_ID" \\
-     -d '{"title":"v2.4 release","items":["Build","Publish"]}' "$URL/v1/checklists"        # plan in the header
+     -d '{"title":"v2.4 release","items":["Build","Publish"]}' "$URL/v1/checklists"        # a plan as a checklist
 curl -s "\${H[@]}" -d '{"done":true}' "$URL/v1/checklists/v2.4%20release/items/1"            # check item 1
 curl -s "\${H[@]}" -d '{"ask":{"text":"Publish now?","replies":["Yes","Wait"]}}' \\
      "$URL/v1/checklists/v2.4%20release/items/2"                                          # ask you about item 2`
@@ -440,12 +444,12 @@ export default function AiControlApiPage() {
               dependency-free Node script (<Code>clim.mjs</Code>) so an agent can drive CLI Manager without any MCP setup,
               and it teaches the agent the safety rules below. Install it into Claude Code, Codex or any agent that reads
               skills — the source is on GitHub at{" "}
-              <a href="https://github.com/woorichicken/climanager-session" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                woorichicken/climanager-session
+              <a href="https://github.com/woorichicken/skills/tree/main/skills/climanager-session" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                woorichicken/skills
               </a>{" "}
               (MIT):
             </P>
-            <CodeBlock>{`npx skills add woorichicken/climanager-session@climanager-session`}</CodeBlock>
+            <CodeBlock>{`npx skills add woorichicken/skills@climanager-session`}</CodeBlock>
             <P>
               Then ask your agent in plain words, for example “open <Code>~/code/api</Code> in CLI Manager with Claude Code and
               have it fix the failing test”. A typical run:
@@ -461,11 +465,17 @@ export default function AiControlApiPage() {
               head={["Exit code", "Meaning", "Next step"]}
               rows={[
                 ["0", "Success", "Continue"],
-                ["3", "The screen is waiting on a question or menu", "Read the screen and answer with --keys"],
-                ["4", "Session not found, or the user took it back", "Stop using it; open a new one if needed"],
+                ["3", "The screen is waiting on a question or menu", "Read the screen and answer with --agent-only --keys"],
+                ["4", "No such session, or it was released, closed or given a new terminal while you waited", "Stop using it and ask the user"],
                 ["5", "API off or app not running", "Ask the user to enable it in Settings → Agents"],
-                ["6", "send: the start of the text is not visible on screen — it may have been cut", "Read with --tail; if cut, send again with --file"],
+                ["6", "send: the start of the text is not visible on screen — it may have been cut", "Read with --tail and check the conversation before you think about sending it again"],
                 ["7", "Wait timed out — still running (also: close refused a busy session)", "Not a failure; wait again or report"],
+                ["8", "The text may have been typed, or the app still holds the first prompt", "Look at the session. Do not send again or press Enter"],
+                ["11", "close: the session has a memo", "Read it with memo before you decide to use --ignore-memo"],
+                ["12", "The first prompt or a guarded send was refused before it went in, or a remote file is too large", "Keep the same session. If the agent ended, leave the shell alone"],
+                ["14", "Another draft or a different paste is in the input box", "Leave it for the user"],
+                ["16", "This app cannot run a job on a condition", "Update the app or skip this run"],
+                ["17", "The job's conditions changed or could not be checked", "Look at the job and its session; do not just retry"],
                 ["2", "Usage error", "Fix the arguments"],
                 ["1", "Other API error (no_route = the app is too old for this command)", "Read the message; update CLI Manager"],
               ]}
@@ -551,6 +561,14 @@ export default function AiControlApiPage() {
                 <Code>set_session_labels</Code>, and filter the list by them. An unknown role is <Code>400 bad_role</Code>.
               </li>
               <li>
+                <Code>createdAt</Code> and <Code>terminalStarted</Code> — when the session was made, and whether its terminal
+                ever started on this Mac (since v1.68; <Code>null</Code> on older sessions).
+              </li>
+              <li>
+                <Code>pinned</Code>, <Code>bot</Code> (the bot this session is, or <Code>null</Code>) and <Code>remote</Code>{" "}
+                — the host, folder and connection of a session that runs on another machine, or <Code>null</Code>.
+              </li>
+              <li>
                 <Code>openedBy</Code> — see <To id="orchestrators">Who is calling</To>.
               </li>
               <li>
@@ -595,20 +613,24 @@ export default function AiControlApiPage() {
               head={["Answer", "Meaning", "What to do"]}
               rows={[
                 [<Code key="c">409 awaiting_input</Code>, "A question is on screen.", "Answer it with keys, or pass force: true."],
-                [<Code key="c">409 input_busy</Code>, "With refuseDraft: true — someone left text in the box.", "Wait for them; do not add to it."],
+                [<Code key="c">409 input_busy</Code>, "Someone left text in the box (with refuseDraft: true), or used the terminal while this was being sent.", "Wait for them; do not add to it."],
                 [<Code key="c">409 no_foreground</Code>, "With requireAgent: true — the agent has ended and only a shell is there.", "Start the agent again first."],
+                [<Code key="c">409 foreground_unknown</Code>, "With requireAgent: true — the app could not tell what is in front.", "Read the screen. If the agent is there, force: true types it anyway."],
                 [<Code key="c">409 agent_starting</Code>, "The app is still starting the agent.", "Send it again in a few seconds."],
                 [<Code key="c">409 screen_behind</Code>, "The app cannot read the screen right now.", "Ask the user to look at the terminal. Do not force it."],
+                [<Code key="c">409 host_lost</Code>, "The terminal's host stopped and took the shell down.", "Send Enter alone for a new shell. For a bot, open or wake it instead."],
+                [<Code key="c">409 restart_failed</Code>, "No new shell started after that.", "Send Enter again, or close it and open a new session."],
                 [<Code key="c">409 remote_disconnected</Code>, "The other machine is not connected.", "The session keeps running there; wait for the connection."],
               ]}
             />
             <P>
               <strong>A prompt given on open.</strong> Claude Code takes <Code>prompt</Code> together with its start command, so
               nothing is typed into its screen (since v1.61). For other agents, remote sessions and prompts that start with{" "}
-              <Code>/</Code>, it is typed once the program is up, the screen is quiet and no question is showing.{" "}
+              <Code>/</Code> or <Code>!</Code>, it is typed once the program is up, the screen is quiet and no question is showing.{" "}
               <Code>promptPending: true</Code> means it is not in yet and goes in by itself — usually after you answer a
-              folder-trust question — so do not send it again. <Code>promptSent: false</Code> with only a <Code>note</Code> means
-              it did not go in; <Code>promptRefused</Code> says why.
+              folder-trust question — so do not send it again. <Code>promptTyped: true</Code> means it was typed, but the app could
+              not confirm that it went in: read the screen and do not send it again. <Code>promptSent: false</Code> without
+              either of those means it did not go in; <Code>note</Code> or <Code>promptRefused</Code> says why.
             </P>
           </Section>
 
@@ -680,19 +702,25 @@ export default function AiControlApiPage() {
               </li>
               <li>
                 <Code>GET /v1/sessions/:id/conversations</Code> (MCP <Code>list_agent_conversations</Code>) — the Claude Code and
-                Codex conversations of the session&apos;s folder, up to 30, most recently changed first, each with its first
+                Codex conversations of the session&apos;s folder, up to 30, the running one first (<Code>running: true</Code>), then most
+                recently changed, each with its first
                 message masked and folded to one line, and <Code>linkedTo</Code> when another session already holds it.
               </li>
               <li>
-                <Code>POST /v1/sessions/:id/conversation</Code> (MCP <Code>connect_agent_conversation</Code>) connects one.{" "}
+                <Code>POST /v1/sessions/:id/conversation</Code> (MCP <Code>connect_agent_conversation</Code>) connects one. Leave out{" "}
+                <Code>agent</Code> and <Code>id</Code> to connect the conversation the running agent is on.{" "}
                 <Code>resume: true</Code> types the resume command but never presses Enter: read the screen first, then send{" "}
                 <Code>{`keys: ["enter"]`}</Code> yourself.
               </li>
               <li>
                 It refuses rather than overwrite anything: a different folder (<Code>409 cwd_mismatch</Code>), a
-                conversation held by another session (<Code>409 linked_elsewhere</Code>), an agent already running (
+                conversation held by another session (<Code>409 linked_elsewhere</Code>), an agent running another conversation (
                 <Code>409 agent_running</Code>), or a question or text already on the line (<Code>409 awaiting_input</Code>,{" "}
                 <Code>409 input_busy</Code>).
+              </li>
+              <li>
+                When the app cannot tell that the conversation is the running agent&apos;s, it answers{" "}
+                <Code>409 not_started_here</Code>; <Code>force: true</Code> connects it anyway.
               </li>
             </Bullets>
           </Section>
@@ -700,8 +728,9 @@ export default function AiControlApiPage() {
           <Section id="fork" title="Forking a conversation">
             <P>
               <Code>POST /v1/sessions/:id/fork</Code> (MCP <Code>fork_session</Code>) is the Chat view&apos;s{" "}
-              <strong>Fork</strong> button for an AI: a new session that continues the conversation, opened in the background
-              in the same workspace and session folder and named <Code>&lt;name&gt; · thread</Code>. An agent should only fork
+              <strong>Reply in thread</strong> button for an AI: a new session that continues the conversation, opened in the background
+              in the same workspace and session folder, named <Code>&lt;name&gt; · thread</Code> and given the role{" "}
+              <Code>work</Code>. An agent should only fork
               when you explicitly ask to split a conversation.
             </P>
             <Bullets>
@@ -714,8 +743,9 @@ export default function AiControlApiPage() {
                 six, secrets masked), followed by <Code>message</Code>.
               </li>
               <li>
-                <Code>message</Code> is typed once the agent is up; <Code>messageSent: false</Code> with a <Code>note</Code>{" "}
-                when it could not go in. <Code>turnIndex</Code> picks the reply (default: the latest).
+                <Code>message</Code> is typed once the agent is up. <Code>messagePending: true</Code> means it goes in by
+                itself — do not send it again. <Code>messageSent: false</Code> with a <Code>note</Code> alone means it could
+                not go in. <Code>turnIndex</Code> picks the reply (default: the latest).
               </li>
               <li>
                 Errors: <Code>409 no_conversation</Code>, <Code>409 turn_changed</Code>, <Code>413 too_large</Code>.
@@ -776,7 +806,7 @@ export default function AiControlApiPage() {
                 <Code>close_session</Code> with <Code>hand_to</Code>) copies the closing session&apos;s pairs to its successor.
               </li>
               <li>
-                With <strong>Tell the session above when one finishes</strong> on (Settings, off by default), the app types one
+                With <strong>Tell the session above when one finishes</strong> on (Settings → Agents, a Preview feature, off by default), the app types one
                 line into the lead when a session it gave work to is done.
               </li>
             </Bullets>
@@ -785,13 +815,15 @@ export default function AiControlApiPage() {
           <Section id="inbox" title="Inbox">
             <P>
               A session that needs your hands — a browser sign-in an agent cannot do, a result to look at, a question —
-              sends a request. It waits in the app&apos;s inbox (the bell in the sidebar header, with the unread count also on
-              the Dock icon) until you check it off.
+              sends a request. It waits in the <strong>Inbox</strong> tab, which the bell in the sidebar opens, until you press{" "}
+              <strong>Mark as read</strong>. The unread count is on the bell and on the Dock icon.
             </P>
             <DocsScreenshot
-              src="/screenshots/docs/inbox.webp"
-              alt="Inbox popover under the sidebar bell with requests from sessions"
-              caption="Three sessions asking for a hand — a sign-in, a question and a review. The orange dot marks each sender in the sidebar."
+              src="/changelog/1.68.0/inbox-tab-after.webp"
+              width={TAB_SHOT_WIDTH}
+              height={TAB_SHOT_HEIGHT}
+              alt="Inbox tab: three unread requests on the left, the chosen request and its session's Chat on the right"
+              caption="Three requests — a question, something to read and a sign-in. The one you choose opens beside its session's Chat."
             />
             <CodeBlock>{INBOX_EXAMPLE}</CodeBlock>
             <Bullets>
@@ -810,8 +842,8 @@ export default function AiControlApiPage() {
                 <Code>POST /v1/inbox/:id/read</Code> once it solved the problem itself.
               </li>
               <li>
-                The popover&apos;s <strong>Reply</strong> sends an answer to the session that asked. The request stays unread
-                until you check it off.
+                Answer in the session&apos;s Chat beside the request. The request stays unread until you press{" "}
+                <strong>Mark as read</strong>.
               </li>
               <li>There is no sound or system notification — twenty sessions asking at once would be noise.</li>
             </Bullets>
@@ -833,7 +865,9 @@ export default function AiControlApiPage() {
                 <Code>untilReleased: true</Code>. A session opened while it lasts gets it too.
               </li>
               <li>
-                The line reads <Code>[Notice · until MM-DD] … (No reply needed — keep doing what you were doing.)</Code>
+                The line reads <Code>[Notice · until MM-DD] … (No reply needed — keep doing what you were doing.)</Code> With{" "}
+                <Code>requestReply: true</Code> it ends with <Code>(Please reply after you finish what you are doing.)</Code>{" "}
+                instead (since v1.67).
               </li>
               <li>
                 A session reads the ones meant for it with <Code>GET /v1/notices?mine=1</Code> (MCP <Code>list_notices</Code> with{" "}
@@ -843,7 +877,9 @@ export default function AiControlApiPage() {
                 <Code>release_notice</Code> ends one early. Only the sessions you name get a release line.
               </li>
               <li>
-                A notice goes to your other Macs with CLI Manager too, unless you pass <Code>macs: &quot;this&quot;</Code>.
+                A notice for everyone, a tag or a role goes to your other Macs with CLI Manager too. One for named sessions
+                goes only to the Macs they run on, and one for a folder stays on this Mac.{" "}
+                <Code>macs: &quot;this&quot;</Code> keeps any notice here.
               </li>
             </Bullets>
           </Section>
@@ -879,19 +915,25 @@ export default function AiControlApiPage() {
 
           <Section id="checklists" title="Checklists">
             <P>
-              Titled lists with an optional deadline, usually for one project, shown as a chip in the main header (⌘⇧J). A
-              lead agent keeps its plan there instead of in a reply that scrolls away, and whoever finishes an item checks
+              Titled lists with an optional deadline, usually for one project. The chip in the main header and ⌘⇧J open the{" "}
+              <strong>Checklists</strong> tab. The chip shows an open checklist, usually the current project&apos;s; finished
+              ones stay in the tab. A lead agent keeps its plan there instead of in a reply that scrolls away, and whoever finishes an item checks
               it. A checklist belongs to no session.
             </P>
             <DocsScreenshot
-              src="/screenshots/docs/checklists.webp"
-              alt="Checklist panel opened from the header chip"
-              caption="The header chip shows how much is done; clicking it opens the checklist for the current project."
+              src="/changelog/1.68.0/checklist-star-after-full.webp"
+              width={TAB_SHOT_WIDTH}
+              height={TAB_SHOT_HEIGHT}
+              alt="Checklists tab: three open checklists on the left with the starred one first, its items on the right"
+              caption="The Checklists tab: every list on the left, the chosen one on the right. The header chip shows how much is done."
             />
             <CodeBlock>{CHECKLIST_EXAMPLE}</CodeBlock>
             <Bullets>
               <li>A checklist is named by id or title; an item by its number from 1 or its id.</li>
               <li>Creating one with the title of an open checklist reuses it and adds the items it lacks.</li>
+              <li>
+                <Code>starred: true</Code> puts a checklist first among the open ones or the finished ones (since v1.68).
+              </li>
               <li>
                 An item can be work: <Code>assignee</Code> (<Code>bot:&lt;name&gt;</Code> or <Code>session:&lt;id&gt;</Code>),{" "}
                 <Code>status</Code> (planned, working, waiting, needs_you, done, canceled) and <Code>doneMeans</Code>, what
@@ -899,7 +941,7 @@ export default function AiControlApiPage() {
               </li>
               <li>
                 <Code>checklist_ask</Code> puts a question to you on an item, with up to five one-tap replies. You answer in the
-                header panel; the item goes back to working and its assignee is told.
+                Checklists tab; the item goes back to working and its assignee is told.
               </li>
               <li>
                 <Code>checklist_items</Code> lists items across every checklist — an agent finds its own work with{" "}
@@ -920,7 +962,7 @@ export default function AiControlApiPage() {
             <P>
               A bot is an agent with a home: a folder with <Code>SOUL.md</Code> (who it is and what it does) and{" "}
               <Code>MEMORY.md</Code> (what it should remember). It has one session. Wake it with a message and it goes on where
-              it stopped. Look for <strong>Bots</strong> (Preview) in the sidebar. See the{" "}
+              it stopped. Look for <strong>Bots</strong>, beside <strong>Leads</strong>, in the sidebar (a Preview feature). See the{" "}
               <Link href="/docs/bots" className="underline underline-offset-2">Bots guide</Link> for setup.
             </P>
             <CodeBlock>{BOT_EXAMPLE}</CodeBlock>
@@ -986,6 +1028,10 @@ export default function AiControlApiPage() {
                 closed; the run row then offers <strong>Resume</strong>.
               </li>
               <li>
+                <Code>ownerBot</Code> lists a <Code>new</Code> or <Code>attach</Code> job on that bot&apos;s screen. The bot is
+                not woken.
+              </li>
+              <li>
                 <Code>schedule</Code> is a five-field cron in your Mac&apos;s local time, or <Code>@hourly</Code>{" "}
                 <Code>@daily</Code> <Code>@weekly</Code> <Code>@monthly</Code>.
               </li>
@@ -1046,7 +1092,9 @@ export default function AiControlApiPage() {
                 <Code>browser_cdp</Code> gives a Chrome DevTools endpoint for that one tab, for tools such as agent-browser (
                 <Code>AGENT_BROWSER_CDP</Code>) or Playwright (<Code>connectOverCDP</Code>).
               </li>
-              <li>Only http and https addresses, up to 20 tabs.</li>
+              <li>
+                Only http and https addresses, up to 20 tabs. The API never sees private tabs, the ones that run extensions.
+              </li>
             </Bullets>
           </Section>
 
@@ -1131,15 +1179,21 @@ export default function AiControlApiPage() {
             </P>
             <Approval
               runs="every open key — saved and applied at once, all or nothing — and quick replies, keyboard shortcuts and the Claude account name."
-              asks="the locked keys: the API's own switch and port, the phone server, agent monitoring hooks, showing documents in the chat, and the Chat settings other than quick replies (403 setting_locked)."
+              asks="the locked keys: the API's own switch and port, the phone server, agent monitoring hooks, showing documents in the chat, and the Chat settings other than quick replies, message visibility and text rules (403 setting_locked)."
             />
             <Bullets>
               <li>
-                Send only the keys that change; <Code>null</Code> goes back to the default. One bad key refuses the whole change.
+                Send only the keys that change; <Code>null</Code> goes back to the default, except for the few keys
+                that need a value (<Code>400 bad_setting</Code>). One bad key refuses the whole change.
               </li>
               <li>
                 Quick replies are the one-tap answers over an empty Chat box, at most 8. Each has its own route, so adding one
                 leaves the others alone.
+              </li>
+              <li>
+                In a group of Macs, <Code>/v1/quick-reply-source</Code> picks another Mac&apos;s list (since v1.68). While it is
+                used, adding, editing or removing here answers <Code>409 quick_replies_from_another_mac</Code>;{" "}
+                <Code>from: null</Code> goes back to this Mac&apos;s own list.
               </li>
               <li>
                 A shortcut needs ⌘, ⇧ or ⌥; Ctrl is left to the terminal. Keys another action has are{" "}
@@ -1289,7 +1343,8 @@ export default function AiControlApiPage() {
                 ["Can't connect", "The app is closed or the switch is off", "Settings → Agents → AI Control API"],
                 [<Code key="c">terminalStarted: false</Code>, "The app window is closed (running in the background)", "Open the window — sessions are created by it"],
                 [<Code key="c">promptPending: true</Code>, "The program is asking something first (often folder trust)", "Answer with keys; the prompt goes in by itself"],
-                [<Code key="c">promptSent: false</Code>, "The prompt did not go in — note says why", "Read the screen, then send it"],
+                [<Code key="c">promptTyped: true</Code>, "The prompt was typed, but not confirmed as sent", "Read the screen; do not send it again"],
+                [<Code key="c">promptSent: false</Code>, "The prompt did not go in (when neither promptPending nor promptTyped is there) — note says why", "Read the screen, then send it"],
                 ["Port already in use", "Another process holds the port", "Pick another port in Settings, then re-run the MCP command"],
                 ["Setting is missing", "App older than v1.9.0", "Update CLI Manager"],
                 [<Code key="c">404 no_route</Code>, "The app is older than the route you called", "Update CLI Manager — see the versions below"],
@@ -1328,6 +1383,7 @@ export default function AiControlApiPage() {
                 ["v1.65", "Text hooks, adding Macs to a group and previewing or removing a member"],
                 ["v1.66", "Read-only copies of bot notes from other Macs in a group"],
                 ["v1.67", "Hooks shared with a group of Macs, which messages Chat shows, checklist tags, notices that ask for a reply, pins"],
+                ["v1.68", "Quick replies from another Mac, checklist stars, when a session was made and whether its terminal ever started"],
               ]}
             />
             <P>

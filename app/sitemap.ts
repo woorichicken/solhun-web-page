@@ -24,11 +24,11 @@ interface SitemapPage {
 const CHANGELOG_PATH = "/changelog"
 
 const PAGES: SitemapPage[] = [
-  { path: "", updatedAt: "2026-12-26", changeFrequency: "weekly", priority: 1 },
+  { path: "", updatedAt: "2026-12-30", changeFrequency: "weekly", priority: 1 },
   { path: "/apps/fair-social-ops", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", updatedAt: "2026-12-26", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", updatedAt: "2026-09-14", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/docs", updatedAt: "2026-12-27", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/docs", updatedAt: "2026-12-30", changeFrequency: "weekly", priority: 0.7 },
   { path: "/guides", updatedAt: GUIDES_UPDATED_AT, changeFrequency: "monthly", priority: 0.8 },
   ...guides.map((guide): SitemapPage => ({
     path: `/guides/${guide.slug}`,
@@ -36,16 +36,16 @@ const PAGES: SitemapPage[] = [
     changeFrequency: "monthly",
     priority: 0.7,
   })),
-  { path: "/docs/ai-control-api", updatedAt: "2026-12-29", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/docs/bots", updatedAt: "2026-12-27", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/docs/your-macs", updatedAt: "2026-12-27", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/docs/how-it-runs", updatedAt: "2026-12-26", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/docs/plugins", updatedAt: "2026-12-26", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/docs/remote-hosts", updatedAt: "2026-12-27", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/docs/ai-control-api", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/docs/bots", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/docs/your-macs", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/docs/how-it-runs", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/docs/plugins", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/docs/remote-hosts", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
   { path: CHANGELOG_PATH, updatedAt: "2026-12-07", changeFrequency: "weekly", priority: 0.7 },
-  { path: "/gallery", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/compare/cli-agents", updatedAt: "2026-12-07", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/compare/antigravity-cursor", updatedAt: "2026-12-17", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/gallery", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/compare/cli-agents", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/compare/antigravity-cursor", updatedAt: "2026-12-30", changeFrequency: "monthly", priority: 0.6 },
 ]
 
 // Newest first.

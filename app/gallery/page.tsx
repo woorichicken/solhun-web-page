@@ -4,19 +4,129 @@ import { useState } from "react"
 import { PageWrapper } from "../../components/page-wrapper"
 import { ProductList, Product } from "../../components/product-list"
 import { ImageGallery } from "../../components/image-gallery"
-import { Bot, FlaskConical, GitBranch, GitCompare, Github, Network, StickyNote, Terminal } from "lucide-react"
+import {
+  Activity,
+  Bell,
+  Bot,
+  BotMessageSquare,
+  CalendarClock,
+  FlaskConical,
+  Gauge,
+  GitBranch,
+  GitCompare,
+  Github,
+  ListChecks,
+  ListTree,
+  MessageSquare,
+  Network,
+  Smartphone,
+  StickyNote,
+  Terminal,
+} from "lucide-react"
 
-// 스틸 이미지는 데모 인스턴스(가짜 프로젝트)에서 찍은 v1.38.0 화면(public/screenshots)으로 바꿨다.
-// 옛 전체 화면 캡처(worktree-*.png·main-*.png 등)는 개인 경로·실제 프로젝트명이 보여 뺐다.
-// 옛 녹화 영상(.mp4)은 개인 경로·실제 프로젝트명이 찍혀 있어 뺐다(2026-09-30). 데모 인스턴스로 다시 찍으면 첫 번째 자리에 넣는다.
+// /screenshots/ 는 데모 인스턴스(가짜 프로젝트)에서 찍은 화면, /changelog/<버전>/ 은 그 릴리스의 전후 그림이다.
+// 옛 전체 화면 캡처(worktree-*.png·main-*.png 등)와 녹화 영상(.mp4)은 개인 경로·실제 프로젝트명이 보여 뺐다.
 const products = [
+  {
+    id: "chat",
+    title: "Chat",
+    description: "Read an agent's answer as a conversation and reply to one part of it. New Claude Code and Codex sessions open here.",
+    image: "/changelog/1.63.0/chat-reply-after.webp",
+    logo: <MessageSquare />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.63.0/chat-reply-after-full.webp",
+      "/screenshots/app-dashboard.webp",
+    ]
+  },
+  {
+    id: "work",
+    title: "Work (Preview)",
+    description: "Questions from your agents come first. Answer them in the list, and see your bots and leads as a tree or as teams.",
+    image: "/changelog/1.67.0/work-tree-after.webp",
+    logo: <ListTree />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.67.0/work-tree-after-full.webp",
+      "/changelog/1.67.0/work-teams-after-full.webp",
+    ]
+  },
+  {
+    id: "inbox",
+    title: "Inbox",
+    description: "When an agent needs you to sign in, review or decide, its request waits here next to the conversation.",
+    image: "/changelog/1.68.0/inbox-tab-after.webp",
+    logo: <Bell />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.68.0/inbox-tab-after.webp",
+    ]
+  },
+  {
+    id: "bots",
+    title: "Bots (Preview)",
+    description: "Give a bot its own notes and list of work. Wake it yourself, on a schedule, or with a webhook.",
+    image: "/changelog/1.63.0/bot-jobs-after.webp",
+    logo: <BotMessageSquare />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.63.0/bot-jobs-after-full.webp",
+      "/changelog/1.68.0/sidebar-leads-after-full.webp",
+    ]
+  },
+  {
+    id: "phone",
+    title: "Phone",
+    description: "Read and answer your agents over Tailscale. Clear the Inbox, run scheduled jobs and find messages you starred.",
+    image: "/changelog/1.66.0/phone-stars-after.webp",
+    logo: <Smartphone />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.63.0/phone-inbox-after.webp",
+      "/changelog/1.63.0/phone-autocron-after.webp",
+      "/changelog/1.66.0/phone-stars-after-full.webp",
+    ]
+  },
+  {
+    id: "checklists",
+    title: "Checklists",
+    description: "Keep a list that you and your agents both tick off (⌘⇧J). Star the ones that matter, or copy them for an agent.",
+    image: "/changelog/1.68.0/checklist-star-after.webp",
+    logo: <ListChecks />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.68.0/checklist-star-after-full.webp",
+      "/changelog/1.68.0/checklist-copy-after-full.webp",
+    ]
+  },
+  {
+    id: "autocron",
+    title: "Autocron",
+    description: "Start an agent, wake a bot or run a script on a schedule. Find a job by name and run it right away.",
+    image: "/changelog/1.65.0/autocron-search-after.webp",
+    logo: <CalendarClock />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.65.0/autocron-search-after-full.webp",
+    ]
+  },
+  {
+    id: "system-monitor",
+    title: "System Monitor",
+    description: "See when your Mac slowed down, and which session or app was using it at that moment.",
+    image: "/changelog/1.63.0/system-monitor-after.webp",
+    logo: <Activity />,
+    badge: "New",
+    galleryImages: [
+      "/changelog/1.63.0/system-monitor-after-full.webp",
+    ]
+  },
   {
     id: "ai-control-api",
     title: "AI Control API",
-    description: "Let Claude Code, Codex or a script open sessions, send prompts and read the screen — in terminals you can watch and take over.",
+    description: "Let Claude Code, Codex or a script open sessions, send prompts and read the screen, in terminals you can watch and take over.",
     image: "/screenshots/ai-control-session.webp",
-    logo: <Bot className="h-5 w-5 text-emerald-600" />,
-    badge: "New",
+    logo: <Bot />,
     galleryImages: [
       "/screenshots/ai-control-session.webp",
       "/screenshots/settings-ai-control-api.webp",
@@ -24,23 +134,30 @@ const products = [
   },
   {
     id: "diff-review",
-    title: "Diff Review & Agent Hooks",
-    description: "Review agent changes in-app and send line comments back to its terminal. Official hooks tell you when an agent needs you.",
+    title: "Diff Review",
+    description: "Review an agent's changes in the app, pick lines and send a comment straight back to it.",
     image: "/screenshots/diff-review.webp",
-    logo: <GitCompare className="h-5 w-5 text-rose-600" />,
-    badge: "New",
+    logo: <GitCompare />,
     galleryImages: [
       "/screenshots/diff-review.webp",
+    ]
+  },
+  {
+    id: "usage-alerts",
+    title: "Usage Alerts",
+    description: "Get a warning before you reach a Claude Code or Codex limit. For Claude Code, first turn on Official Agent Hooks in Settings › Agents.",
+    image: "/screenshots/settings-agents-lower.webp",
+    logo: <Gauge />,
+    galleryImages: [
       "/screenshots/settings-agents-lower.webp",
     ]
   },
   {
     id: "1",
-    title: "Worktree Manager",
-    description: "Effortlessly manage Git worktrees for parallel AI agent workflows. Each worktree becomes its own workspace with its own sessions.",
+    title: "Worktrees",
+    description: "Give each agent its own Git worktree. Each one becomes a workspace with its own sessions.",
     image: "/screenshots/worktree-sidebar.webp",
-    logo: <GitBranch className="h-5 w-5 text-purple-600" />,
-    badge: "Popular",
+    logo: <GitBranch />,
     galleryImages: [
       "/screenshots/worktree-sidebar.webp",
       "/screenshots/git-panel.webp",
@@ -48,11 +165,10 @@ const products = [
   },
   {
     id: "2",
-    title: "Git & GitHub Integration",
-    description: "Stage, commit, push and browse history from the Source Control panel. Spot agent mistakes and roll back with confidence.",
+    title: "Git & GitHub",
+    description: "Stage, commit, push and browse history from the Source Control panel.",
     image: "/screenshots/git-panel.webp",
-    logo: <Github className="h-5 w-5 text-gray-800" />,
-    badge: "Essential",
+    logo: <Github />,
     galleryImages: [
       "/screenshots/git-panel.webp",
       "/screenshots/diff-review.webp",
@@ -60,10 +176,10 @@ const products = [
   },
   {
     id: "3",
-    title: "Port Manager",
-    description: "See which dev servers are listening in the port bar, filter the range you care about, and kill a stuck process in one click.",
+    title: "Ports",
+    description: "See which dev servers are listening in the bar at the bottom. Right-click a port to copy its URL or kill the process.",
     image: "/screenshots/dev-server.webp",
-    logo: <Network className="h-5 w-5 text-blue-500" />,
+    logo: <Network />,
     galleryImages: [
       "/screenshots/dev-server.webp",
       "/port-1.png",
@@ -73,9 +189,9 @@ const products = [
   {
     id: "4",
     title: "Terminal Templates",
-    description: "Save and reuse your favorite commands and agent configurations. Launch complex workflows with customizable templates.",
+    description: "Claude Code, Codex, Antigravity and OpenCode are ready in the + menu. Save your own commands as templates too.",
     image: "/template-1.png",
-    logo: <Terminal className="h-5 w-5 text-green-600" />,
+    logo: <Terminal />,
     galleryImages: [
       "/template-1.png",
       "/template-2.png",
@@ -83,23 +199,24 @@ const products = [
     ]
   },
   {
-    id: "5",
-    title: "Playground",
-    description: "Spin up a temporary workspace with one click and experiment with AI agents without touching your real projects.",
-    image: "/screenshots/playground.webp",
-    logo: <FlaskConical className="h-5 w-5 text-orange-500" />,
+    id: "session-memo",
+    title: "Session Memo",
+    description: "Every session has its own memo pad (⌘J). Notes save as you type. Press ⌘6 to see them all in one place (Preview).",
+    image: "/screenshots/session-memo.webp",
+    logo: <StickyNote />,
     galleryImages: [
-      "/screenshots/playground.webp",
+      "/screenshots/session-memo.webp",
+      "/changelog/1.65.0/important-memos-after-full.webp",
     ]
   },
   {
-    id: "session-memo",
-    title: "Session Memo",
-    description: "Every session gets its own memo pad (⌘J). Notes save as you type and stay with the session across restarts.",
-    image: "/screenshots/session-memo.webp",
-    logo: <StickyNote className="h-5 w-5 text-amber-500" />,
+    id: "5",
+    title: "Playground",
+    description: "Turn on Show Playground in Settings › Sidebar, then press New Playground for a scratch folder in Downloads.",
+    image: "/screenshots/playground.webp",
+    logo: <FlaskConical />,
     galleryImages: [
-      "/screenshots/session-memo.webp",
+      "/screenshots/playground.webp",
     ]
   },
 ]
@@ -138,12 +255,10 @@ export default function GalleryPage() {
               text="Gallery"
             />
             <h1 className="w-full max-w-[598.06px] lg:w-[598.06px] text-center flex justify-center flex-col text-[#49423D] text-xl sm:text-2xl md:text-3xl lg:text-5xl font-semibold leading-tight md:leading-[60px] font-sans tracking-tight">
-              Visualizing the Future of Development
+              See CLI Manager
             </h1>
             <div className="self-stretch text-center text-[#605A57] text-sm sm:text-base font-normal leading-6 sm:leading-7 font-sans">
-              Explore our innovative tools and interfaces designed
-              <br />
-              to enhance your AI-powered workflows.
+              Real screens from the app, one feature at a time.
             </div>
           </div>
         </div>

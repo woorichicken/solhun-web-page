@@ -49,7 +49,7 @@ const techArticleJsonLd = {
   url: PAGE_URL,
   mainEntityOfPage: { "@type": "WebPage", "@id": PAGE_URL },
   inLanguage: "en",
-  dateModified: "2026-12-27",
+  dateModified: "2026-12-30",
   author: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   publisher: { "@type": "Organization", name: "CLI Manager", url: SITE_URL },
   about: { "@type": "SoftwareApplication", name: "CLI Manager" },
@@ -98,6 +98,35 @@ const sections = [
           Look for <strong>Registered both ways</strong> in <strong>My Macs</strong>. Each new Mac registers
           with every member. The group shares notices, Autocron jobs, checklists, loops and the inbox.
         </p>
+        <p>
+          A group holds up to 10 Macs, each on version 1.62 or later. <strong>Update needed</strong> marks a Mac
+          with an older version.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "share",
+    label: "Share hooks and quick replies",
+    body: (
+      <>
+        <p>
+          A hook adds your text when a Claude Code conversation starts or is compacted. To use one on several
+          Macs, open <strong>Settings › Hooks</strong> (Preview), click <strong>New hook</strong> and
+          choose <strong>All Macs in group</strong> or <strong>Choose Macs</strong>. Each Mac needs
+          version 1.67 or later. To keep other Macs’ hooks off a Mac, turn off
+          {" "}<strong>Receive hooks from other Macs</strong> there.
+        </p>
+        <p>
+          To use another Mac’s quick replies, open <strong>Settings › Chat</strong> and choose the Mac
+          under <strong>Quick replies from</strong> (Preview). You edit that list on the Mac it belongs to. This
+          Mac’s own list is kept.
+        </p>
+        <p>
+          Each Mac also keeps{" "}
+          <Link href="/docs/bots#memory" className="underline underline-offset-2">read-only copies</Link> of the
+          notes of bots on the other Macs, so you can read them when a Mac is off.
+        </p>
       </>
     ),
   },
@@ -126,6 +155,11 @@ const sections = [
           {" "}<strong>From other Macs</strong>, even when the Mac you started from is off.
         </p>
         <p>
+          Sessions opened on the other Mac appear here too, in a folder named after that Mac, while
+          {" "}<strong>Keep Sessions Across Restarts</strong> is on there. You can read them and type in them.
+          Closing one here only takes it off this Mac. To end it, close it on the other Mac.
+        </p>
+        <p>
           To keep local sessions running too, turn on <strong>Keep Sessions Across Restarts</strong> in
           {" "}<strong>Settings › Terminal</strong> and click <strong>Save</strong> before opening them.
           Press ⌘Q and check the count on the quit button. For example, <strong>Quit, Keep 2 Sessions Running</strong>
@@ -143,6 +177,10 @@ const sections = [
         <p>
           In <strong>My Macs</strong>, click <strong>Remove from group…</strong> next to the Mac.
           Review the changes before you confirm with <strong>Remove from group</strong>.
+        </p>
+        <p>
+          Messages queued here for sessions on that Mac are discarded, so copy them first. Copies of bot memory
+          are deleted on both sides. Sessions running on that Mac continue there and leave the lists here.
         </p>
         <p>
           There’s no undo. Both sides lose their entries for each other, including saved folder

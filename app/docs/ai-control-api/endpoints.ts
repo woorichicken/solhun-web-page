@@ -43,7 +43,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "POST",
         path: "/v1/sessions",
         detail:
-          "path or workspaceId; template or command; name, prompt, deferNotices, refuseDraft, force, focus; folder, ephemeral, sessionFolder; role, tags; host, remoteCwd, sendCode (the project's committed files go to a new folder on the ssh host; not with remoteCwd) → { session, workspace, createdWorkspace, terminalStarted, promptSent, promptPending?, promptRefused?, note? }",
+          "path or workspaceId; template or command; name, prompt, deferNotices, refuseDraft, force, focus; folder, ephemeral, sessionFolder; role, tags; host, remoteCwd, sendCode (the project's committed files go to a new folder on the ssh host; not with remoteCwd) → { session, workspace, createdWorkspace, createdFolder, terminalStarted, promptSent, promptPending?, promptTyped?, promptRefused?, note? }",
       },
       { method: "GET", path: "/v1/sessions/:id", detail: "The session" },
       { method: "GET", path: "/v1/sessions/:id/output", detail: "?mode=screen|tail &lines= &controlledOnly=1 → { session, mode, cols, rows, lines[] }" },
@@ -51,7 +51,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "GET",
         path: "/v1/sessions/:id/turns",
         detail:
-          "?limit= (default 20, max 200) &before=<turn number> &controlledOnly=1 → { session, agent, conversationId, total, truncated, working, turns[] } — oldest first, read from the agent's transcript. before reads the page that ends just before that turn (from 0) and adds start. Not masked. 404 no_conversation",
+          "?limit= (default 20, max 200) &before=<turn number> &controlledOnly=1 → { session, agent, conversationId, total, truncated, working, turns[] } — oldest first, read from the agent's transcript. before reads the page that ends just before that turn (from 0) and adds start. Not masked. 404 no_conversation, or conversation_not_found before the first message",
       },
       {
         method: "POST",
@@ -106,8 +106,8 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     summary: "Connect or fork an agent's conversation",
     endpoints: [
       { method: "GET", path: "/v1/sessions/:id/conversations", detail: "Claude Code and Codex conversations for the session's folder (up to 30)" },
-      { method: "POST", path: "/v1/sessions/:id/conversation", detail: "agent, id, resume?, force? — connects one to the session" },
-      { method: "POST", path: "/v1/sessions/:id/fork", detail: "scope (whole | excerpt), message, quote, turnIndex → 201 { session, scope, messageSent, note? }" },
+      { method: "POST", path: "/v1/sessions/:id/conversation", detail: "agent?, id?, resume?, force? — connects one to the session; without id, the one its agent is on. 409 agent_running, not_started_here, no_running_agent, running_unknown" },
+      { method: "POST", path: "/v1/sessions/:id/fork", detail: "scope (whole | excerpt), message, quote, turnIndex → 201 { session, scope, messageSent, messagePending?, note? }" },
     ],
   },
   {
@@ -168,9 +168,9 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     summary: "Plans, assigned items, questions and answers",
     endpoints: [
       { method: "GET", path: "/v1/checklists", detail: "?status=open|done|all (default open) &project= &tag=" },
-      { method: "POST", path: "/v1/checklists", detail: "title, items?, due? (YYYY-MM-DD), project?, tags? — an open checklist of that title is reused" },
+      { method: "POST", path: "/v1/checklists", detail: "title, items?, due? (YYYY-MM-DD), project?, tags?, starred? — an open checklist of that title is reused" },
       { method: "GET", path: "/v1/checklists/:checklist", detail: "By id or title → { checklist, rev, headRev, itemRevs }" },
-      { method: "POST", path: "/v1/checklists/:checklist", detail: "title, tags (replaces the list, [] clears), due, project (null clears)" },
+      { method: "POST", path: "/v1/checklists/:checklist", detail: "title, tags (replaces the list, [] clears), starred, due, project (null clears)" },
       { method: "DELETE", path: "/v1/checklists/:checklist", detail: "Removes the checklist" },
       { method: "POST", path: "/v1/checklists/:checklist/items", detail: "items (one or a list, each a string or { text, assignee?, doneMeans?, due? }) or text — known text is skipped. due: YYYY-MM-DD or YYYY-MM-DD HH:MM, local time" },
       {
@@ -207,9 +207,9 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       { method: "GET", path: "/v1/bots/:name", detail: "One bot with its files, each with a revision" },
       { method: "POST", path: "/v1/bots/:name/open", detail: "Opens its session and types nothing → status live | resumed | opened" },
       { method: "POST", path: "/v1/bots/:name/wake", detail: "prompt → status typed | opened | resumed, and the session id" },
-      { method: "POST", path: "/v1/bots/:name/command", detail: "The program a wake starts" },
+      { method: "POST", path: "/v1/bots/:name/command", detail: "command, revision — the program a wake starts" },
       { method: "POST", path: "/v1/bots/:name/files/:file", detail: "Writes memory or soul, with the revision you read" },
-      { method: "POST", path: "/v1/bots/:name/profile", detail: "Display name and picture (PNG or GIF)" },
+      { method: "POST", path: "/v1/bots/:name/profile", detail: "displayName, picture (data URL) or picturePath — PNG, or GIF up to 512 px, 2 MB and 300 frames. null removes it" },
       { method: "GET", path: "/v1/bots/:name/picture", detail: "The picture the bot has" },
       { method: "GET", path: "/v1/bots/:name/memory", detail: "MEMORY.md and its tidy-up state" },
       { method: "POST", path: "/v1/bots/:name/memory/tidy", detail: "draft; ?dry=1 only checks it" },
@@ -229,13 +229,13 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       {
         method: "POST",
         path: "/v1/crons",
-        detail: "name, schedule, mode?, agent? | template?, cwd?, loopProjectId?, bot?, prompt, missed?, enabled?, runNow?",
+        detail: "name, schedule, mode?, agent? | template?, cwd?, loopProjectId?, bot?, ownerBot?, task?, prompt, missed?, enabled?, runNow?",
       },
       { method: "GET", path: "/v1/crons/:cron", detail: "By id or name" },
       { method: "POST", path: "/v1/crons/:cron", detail: "Only the fields that change" },
       { method: "DELETE", path: "/v1/crons/:cron", detail: "Deletes the job and its runs" },
       { method: "GET", path: "/v1/crons/:cron/runs", detail: "Runs, newest first" },
-      { method: "POST", path: "/v1/crons/:cron/run", detail: "Run now" },
+      { method: "POST", path: "/v1/crons/:cron/run", detail: "Run now. wait: false → 202 { started: true }. expect → 409 cron_changed when the job is not as you read it" },
       { method: "POST", path: "/v1/crons/:cron/pause", detail: "enabled → false" },
       { method: "POST", path: "/v1/crons/:cron/resume", detail: "enabled → true" },
     ],
@@ -252,8 +252,8 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       },
       { method: "POST", path: "/v1/loops", detail: "project (id, name or path), prompt? → 201 { loop }. 409 loop_running" },
       { method: "GET", path: "/v1/loops/:loop", detail: "By id or name" },
-      { method: "POST", path: "/v1/loops/:loop/start", detail: "prompt? — goes on with its conversation" },
-      { method: "POST", path: "/v1/loops/:loop/restart", detail: "prompt? — ends what runs in it first" },
+      { method: "POST", path: "/v1/loops/:loop/start", detail: "prompt? — goes on with its conversation. 409 loop_running, loop_starting, loop_not_started" },
+      { method: "POST", path: "/v1/loops/:loop/restart", detail: "prompt? — ends what runs in it first. 409 loop_not_ending, loop_starting, loop_not_started" },
       { method: "DELETE", path: "/v1/loops/:loop", detail: "Off the Loop tab, its terminal ended. The folder and the conversation stay" },
       {
         method: "GET",
@@ -324,7 +324,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       {
         method: "POST",
         path: "/v1/group/macs",
-        detail: "{ macs: [id or name] } → 201 { added, already, leftOut, group }. Use candidates that can already connect to each other. 409 needs_logins or needs_update.",
+        detail: "{ macs: [id or name] } → 201 { added, already, leftOut, group }. Use candidates that can already connect to each other. 409 needs_logins, needs_update, not_cli_manager, not_heard_yet or group_refused. 404 unknown_mac.",
       },
       {
         method: "GET",
@@ -349,7 +349,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       {
         method: "PATCH",
         path: "/v1/settings",
-        detail: "{ <key>: value } — all or nothing, null goes back to the default. 403 setting_locked, 400 unknown_setting",
+        detail: "{ <key>: value } — all or nothing, null goes back to the default. 403 setting_locked, 400 unknown_setting, bad_setting or other_route",
         alsoPost: true,
       },
       { method: "GET", path: "/v1/chat-visibility", detail: "How Chat shows each kind of message: { messageVisibility } with notice, autocron, finished, other, hook and taskResult" },
@@ -371,7 +371,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
       { method: "PATCH", path: "/v1/quick-replies/:reply", detail: "text?, color?, index? — by id or text", alsoPost: true },
       { method: "DELETE", path: "/v1/quick-replies/:reply", detail: "Removes it; the others stay" },
       { method: "GET", path: "/v1/quick-reply-source", detail: "Whose list this Mac uses, and the Macs you can pick → { from, macs, list, problem }" },
-      { method: "PATCH", path: "/v1/quick-reply-source", detail: "from: a Mac's id or name, or null for this Mac's own list" },
+      { method: "PATCH", path: "/v1/quick-reply-source", detail: "from: a Mac's id or name, or null for this Mac's own list. 404 mac_not_in_group, 409 ambiguous_mac" },
       { method: "GET", path: "/v1/keyboard-shortcuts", detail: "Every action with its keys, its default and whether it was changed" },
       { method: "GET", path: "/v1/keyboard-shortcuts/:action", detail: "One action" },
       { method: "PATCH", path: "/v1/keyboard-shortcuts/:action", detail: "modifiers, code. 409 shortcut_in_use", alsoPost: true },

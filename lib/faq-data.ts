@@ -7,12 +7,12 @@ export const faqData: FAQItem[] = [
   {
     question: "What is CLI Manager?",
     answer:
-      "CLI Manager is a free, open-source macOS desktop app for managing CLI agents and projects. Run Claude Code, Codex and other terminal tools side by side, name sessions by role, and review changes before merging.",
+      "CLI Manager is a free, open-source macOS app for running CLI agents across your projects. Run Claude Code, Codex, Antigravity, OpenCode and other terminal tools side by side, answer them in Chat or from your phone, and review their changes before merging.",
   },
   {
     question: "Which CLI tools are supported?",
     answer:
-      "You can add any CLI tool like Claude Code, Codex, Antigravity, and even apps. Switch freely between them with no vendor lock-in.",
+      "Claude Code, Codex, Antigravity and OpenCode are built in. CLI Manager shows their conversations and status, and picks the conversation up again after a restart. Antigravity and OpenCode support is in Preview. Any other command-line tool runs as a normal terminal session, and you can save its command as a template.",
   },
   {
     question: "Is it free to use?",
@@ -27,7 +27,22 @@ export const faqData: FAQItem[] = [
   {
     question: "Can an AI agent control CLI Manager?",
     answer:
-      "Yes. The AI Control API (Settings > Agents) is on by default since v1.52.0, and you can switch it off there. It lets Claude Code, Codex or a script open terminal sessions, send prompts and read the screen over a local-only, token-protected connection. While it is on, the agent can work in any session in the app — including ones you opened — and each session it works in turns green. To end its access, switch the API off in Settings > Agents.",
+      "Yes. The AI Control API (Settings > Agents) is on by default since v1.52.0, and you can switch it off there. It lets Claude Code, Codex or a script open terminal sessions, send prompts and read the screen over a local-only, token-protected connection. While it is on, the agent can work in any session in the app, including ones you opened. Each session it works in turns green. To end its access, switch the API off in Settings > Agents.",
+  },
+  {
+    question: "Can I use it from my phone?",
+    answer:
+      "Yes. Turn it on in Settings › Phone. You can read and answer your agents, see the Inbox and run scheduled jobs. Your phone reaches the Mac over Tailscale, and nothing is opened to the internet.",
+  },
+  {
+    question: "Can I use it with several Macs?",
+    answer:
+      "Yes, in Preview. Add your Macs in Settings › Remote hosts. You then see their sessions in one sidebar and can start new ones there. Notices, Autocron jobs, checklists, loops and the Inbox are shared between Macs in a group.",
+  },
+  {
+    question: "Do my sessions keep running when I quit the app?",
+    answer:
+      "They can. Turn on Keep Sessions Across Restarts in Settings › Terminal (Preview). When you quit, the app then offers to keep the sessions you opened after that, and picks them up when you open it again.",
   },
   {
     question: "Does CLI Manager keep my AI requests offline?",

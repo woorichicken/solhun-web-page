@@ -30,15 +30,16 @@ export const metadata: Metadata = {
     apple: "/solhun-icon.png",
   },
   title: {
-    default: "CLI Manager - Manage Claude Code, Codex & Antigravity",
+    default: "CLI Manager - Run Claude Code, Codex, Antigravity & OpenCode",
     template: "%s | CLI Manager"
   },
-  description: "Free, open-source macOS app to run Claude Code, Codex and Antigravity side by side. Organize projects, name agents by role, and let agents open sessions you can watch.",
+  description: "Free, open-source macOS app to run Claude Code, Codex, Antigravity and OpenCode side by side. See which agent needs you and answer it, also from your phone.",
   keywords: [
     "CLI Manager",
     "Claude Code",
     "Codex CLI",
     "Antigravity",
+    "OpenCode",
     "AI coding assistant",
     "CLI agent management",
     "developer tools",
@@ -69,7 +70,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     siteName: "CLI Manager",
     title: "CLI Manager - All Your CLI Agents in One Place",
-    description: "Run Claude Code, Codex and Antigravity side by side in one macOS app. Rename agents, organize projects, and switch editors instantly.",
+    description: "Run Claude Code, Codex, Antigravity and OpenCode side by side in one macOS app. See which agent needs you and answer it.",
     images: [
       {
         url: "/og-climanager.png",
@@ -82,7 +83,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CLI Manager - All Your CLI Agents in One Place",
-    description: "Run Claude Code, Codex and Antigravity side by side in one free, open-source macOS app.",
+    description: "Run Claude Code, Codex, Antigravity and OpenCode side by side in one free, open-source macOS app.",
     images: ["/og-climanager.png"],
   },
   verification: {

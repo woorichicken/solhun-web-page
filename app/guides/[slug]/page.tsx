@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PageWrapper } from "@/components/page-wrapper"
-import { guides, GUIDES_UPDATED_AT } from "@/lib/guides"
+import { guides, GUIDES_UPDATED_AT, GUIDES_UPDATED_LABEL } from "@/lib/guides"
 import { SITE_URL } from "@/lib/site"
 
 type GuidePageProps = { params: { slug: string } }
@@ -85,7 +85,7 @@ export default function GuidePage({ params }: GuidePageProps) {
             <header>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">{guide.title}</h1>
               <p className="mt-5 text-lg leading-8 text-[#605A57]">{guide.answer}</p>
-              <p className="mt-4 text-sm leading-6 text-[#605A57]">By CLI Manager · Updated <time dateTime={GUIDES_UPDATED_AT}>December 17, 2026</time></p>
+              <p className="mt-4 text-sm leading-6 text-[#605A57]">By CLI Manager · Updated <time dateTime={GUIDES_UPDATED_AT}>{GUIDES_UPDATED_LABEL}</time></p>
               <p className="mt-2 text-sm leading-6 text-[#605A57]"><strong>For:</strong> {guide.audience}</p>
             </header>
             <nav aria-label="On this page" className="my-8 rounded-xl border border-[rgba(55,50,47,0.15)] bg-white p-5 sm:p-6">

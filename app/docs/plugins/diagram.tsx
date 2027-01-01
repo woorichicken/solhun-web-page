@@ -1,6 +1,6 @@
 "use client"
 
-// 「Writing a plugin」 그림 한 장 — 폴더 → 세 구성 요소 → 앱이 모든 호출을 중계. 손으로 그린 인라인 SVG이고,
+// 「Writing a plugin」 그림 한 장 — 폴더 → 네 구성 요소 → 앱이 모든 호출을 중계. 손으로 그린 인라인 SVG이고,
 // 상자 · 화살표가 그림 아래 설명(Point)의 단추다. 폭 360 viewBox(폰 390px 에서도 글자 11px 이상). 글은 content.ts 에서 받는다.
 import type React from "react"
 import type { Content } from "./content"
@@ -12,6 +12,7 @@ const SOFT = "#F5F5F4"
 const ACTIVE_FILL = "#EAE4DE"
 const VIEW_WIDTH = 360
 const HEIGHT = 352
+const PART_WIDTH = 80
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace"
 const SMALL_FONT = 12.5
 const HIT_STROKE = 18
@@ -95,11 +96,12 @@ export function PluginPartsDiagram({ t, active, onSelect }: Props) {
   const m = "plugin-arrow"
   const is = (id: string) => active === id
   const L = (id: string) => t.points.find((p) => p.id === id)?.label ?? id
-  const partX = [8, 126, 244]
+  const partX = [8, 96, 184, 272]
   const parts: [string, [string, string]][] = [
     ["server", t.server],
     ["panel", t.panel],
     ["mentions", t.mentions],
+    ["usage", t.usage],
   ]
   return (
     <figure className="w-full flex flex-col items-center gap-2 m-0">
@@ -113,19 +115,19 @@ export function PluginPartsDiagram({ t, active, onSelect }: Props) {
         <Hot id="folder" label={L("folder")} onSelect={onSelect}>
           <Box x={40} y={8} w={280} h={52} lines={[t.folder[0], t.folder[1]]} mono fill={SOFT} active={is("folder")} />
           {partX.map((x) => (
-            <Arrow key={x} marker={m} x1={180 + (x - 126) * 0.5} y1={62} x2={x + 54} y2={108} active={is("folder")} />
+            <Arrow key={x} marker={m} x1={180 + (x + PART_WIDTH / 2 - 180) * 0.5} y1={62} x2={x + PART_WIDTH / 2} y2={108} active={is("folder")} />
           ))}
         </Hot>
         {parts.map(([id, lines], i) => (
           <Hot key={id} id={id} label={L(id)} onSelect={onSelect}>
-            <Box x={partX[i]} y={110} w={108} h={58} lines={[lines[0], lines[1]]} active={is(id)} />
+            <Box x={partX[i]} y={110} w={PART_WIDTH} h={58} lines={[lines[0], lines[1]]} active={is(id)} />
           </Hot>
         ))}
         <Hot id="relay" label={L("relay")} onSelect={onSelect}>
           {partX.map((x) => (
             <g key={x}>
-              <Arrow marker={m} x1={x + 40} y1={170} x2={x + 40} y2={216} active={is("relay")} />
-              <Arrow marker={m} x1={x + 68} y1={216} x2={x + 68} y2={170} active={is("relay")} />
+              <Arrow marker={m} x1={x + 28} y1={170} x2={x + 28} y2={216} active={is("relay")} />
+              <Arrow marker={m} x1={x + 52} y1={216} x2={x + 52} y2={170} active={is("relay")} />
             </g>
           ))}
           <Box x={8} y={218} w={344} h={50} lines={[t.app[0], t.app[1]]} fill={SOFT} active={is("relay")} />

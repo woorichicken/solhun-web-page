@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Turn a readme-demo.mjs take into demo.mp4 and demo.gif: cursor and key labels, then the window on a dark gradient.
+# Turn a readme-demo.mjs take into demo.mp4 and demo.gif (README) and hero.mp4 with its poster (site): cursor and key labels, then the window on a dark gradient.
 #   SSALT=<screenstudio-alternative-skill checkout> PYTHON=<python with Pillow> zsh readme-demo.sh <out folder>
 set -eu
 HERE=${0:A:h}
@@ -21,10 +21,17 @@ node ~/.claude/skills/demo-video/scripts/verify-demo.mjs raw.mp4 polished.mp4 de
 cat verify.log
 [ "${VERIFY:-0}" -eq 0 ] || exit "$VERIFY"
 
-"$PYTHON" "$HERE/readme-demo-frame.py" .
-ffmpeg -v error -y -i frame-bg.png -i polished.mp4 -i frame-mask.png -filter_complex \
-  "[1:v]scale=1480:-2:flags=lanczos,format=rgba[w];[2:v]format=gray[m];[w][m]alphamerge[r];[0:v]loop=-1:1:0[bg];[bg][r]overlay=60:50:shortest=1,format=yuv420p[v]" \
-  -map '[v]' -c:v libx264 -crf 14 -preset slow -r 30 -movflags +faststart demo.mp4
+# The README picture is 1600 wide. The site's first screen has a 936 x 552 box: same shape, twice the pixels.
+frame() { # name, window width, window height, canvas width, canvas height, crf
+  "$PYTHON" "$HERE/readme-demo-frame.py" . "$1" "$2" "$3" "$4" "$5"
+  ffmpeg -v error -y -i "$1-bg.png" -i polished.mp4 -i "$1-mask.png" -filter_complex \
+    "[1:v]scale=$2:-2:flags=lanczos,format=rgba[w];[2:v]format=gray[m];[w][m]alphamerge[r];[0:v]loop=-1:1:0[bg];[bg][r]overlay=(W-w)/2:(H-h)/2:shortest=1,format=yuv420p[v]" \
+    -map '[v]' -c:v libx264 -crf "$6" -preset slow -r 30 -movflags +faststart "$1.mp4"
+}
+frame demo 1480 925 1600 1026 14
+frame hero 1600 1000 1920 1132 20
+ffmpeg -v error -y -ss "${POSTER_AT:-7.5}" -i hero.mp4 -frames:v 1 hero-poster.png
+"$PYTHON" -c "from PIL import Image; Image.open('hero-poster.png').convert('RGB').save('hero-poster.webp', quality=88, method=6)"
 ffmpeg -v error -y -i demo.mp4 -filter_complex \
   "fps=12,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" demo.gif
-ls -la demo.mp4 demo.gif
+ls -la demo.mp4 demo.gif hero.mp4 hero-poster.webp
